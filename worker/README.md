@@ -1,5 +1,7 @@
 # 登船隊伍後端（Cloudflare Worker）
 
+**已部署**：<https://cgark-queue.taicqabot.workers.dev>（Vgw@taic.info 的 Cloudflare 帳號，D1 資料庫 `cgark-queue`，亞太區）。改了 `src/index.js` 或 `wrangler.toml` 之後，在這個資料夾執行 `npx wrangler deploy` 更新。
+
 讓「手機玩 play.html → 大螢幕 index.html 出現排隊登船」可以跨裝置運作。
 沒部署之前，網站只能在同一台電腦、同一個瀏覽器的兩個分頁之間示範。
 

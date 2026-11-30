@@ -9,7 +9,7 @@
  * blockedWords  暱稱裡出現這些字，會在大螢幕上改顯示成「新船員」。
  */
 window.ARK_CONFIG = {
-  queueUrl: '',
+  queueUrl: 'https://cgark-queue.taicqabot.workers.dev',
   playUrl: '',
   pollMs: 4000,
   blockedWords: []

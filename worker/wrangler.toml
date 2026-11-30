@@ -6,9 +6,9 @@ compatibility_date = "2026-11-01"
 
 [vars]
 # 允許呼叫的網站，逗號分隔（GitHub Pages 網址；本機測試可加 http://localhost:4340）
-ALLOWED_ORIGINS = "https://vgwtw.github.io"
+ALLOWED_ORIGINS = "https://vgwtw.github.io,http://localhost:4340"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "cgark-queue"
-database_id = "填入 wrangler d1 create 產生的 database_id"
+database_id = "030f13d2-8f27-4f7d-a486-8b015165f16c"

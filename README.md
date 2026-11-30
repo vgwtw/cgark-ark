@@ -14,7 +14,7 @@
 - 玩家在手機上玩完面試，暱稱和選的動物會送到廣播頁：牠會在旅運中心的碼頭排隊，一隻一隻走上舷梯登船，底下的跑馬燈顯示最新登船名單和總人數。
 - 有人排隊時，鏡頭一直對著碼頭的隊伍；沒人排隊時，鏡頭每 10～16 秒換一個畫面，輪流聚焦艙房的小事件（彩帶、燈光、大副廣播）、方舟全景、高雄港和夜空煙火。有人拖曳畫面時會暫停自動運鏡 40 秒。
 - 只有暱稱、動物和結局標題會送到大螢幕；姓名和 Email 留在玩家手機上。
-- **跨裝置需要後端**：程式在 [`worker/`](worker/README.md)（Cloudflare Worker），部署後把網址填進 [`docs/config.js`](docs/config.js) 的 `queueUrl`。沒填之前，只能在同一台電腦的同一個瀏覽器開兩個分頁示範（一個分頁玩 play.html，另一個看 index.html）。
+- **跨裝置後端**：[`worker/`](worker/README.md) 的 Cloudflare Worker 已部署在 <https://cgark-queue.taicqabot.workers.dev>（組織的 Cloudflare 帳號），網址寫在 [`docs/config.js`](docs/config.js) 的 `queueUrl`。把 `queueUrl` 清空就會退回「同一個瀏覽器兩個分頁」的示範模式。
 
 ## 怎麼改船員、業師和台詞
 
