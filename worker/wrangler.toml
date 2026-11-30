@@ -1,0 +1,14 @@
+# 夢想方舟登船隊伍後端（Cloudflare Worker + D1）
+# 部署步驟見 worker/README.md
+name = "cgark-queue"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# 允許呼叫的網站，逗號分隔（GitHub Pages 網址；本機測試可加 http://localhost:4340）
+ALLOWED_ORIGINS = "https://vgwtw.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cgark-queue"
+database_id = "填入 wrangler d1 create 產生的 database_id"

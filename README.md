@@ -4,7 +4,17 @@
 
 方舟從高雄港旅運中心出發：選一隻代表技能的動物上船，開船沿實際航道駛出高雄港，再沿途經過「實務訓練群島、新興科技海域、創業育成港灣、產業媒合大陸」四站。船上每間艙房可以點開看介紹，船員（產策成員）、業師和成對的動物都可以點，會說一句話。
 
-**線上版：<https://vgwtw.github.io/cgark-ark/>**
+## 兩個頁面
+
+| 頁面 | 給誰用 | 網址 |
+|---|---|---|
+| 方舟廣播頁 | 活動現場大螢幕 | <https://vgwtw.github.io/cgark-ark/?screen>（不加 `?screen` 是一般網頁版） |
+| 登船面試 | 玩家手機（掃大螢幕上的 QR 碼） | <https://vgwtw.github.io/cgark-ark/play.html> |
+
+- 玩家在手機上玩完面試，暱稱和選的動物會送到廣播頁：牠會在旅運中心的碼頭排隊，一隻一隻走上舷梯登船，底下的跑馬燈顯示最新登船名單和總人數。
+- 有人排隊時，鏡頭一直對著碼頭的隊伍；沒人排隊時，鏡頭每 10～16 秒換一個畫面，輪流聚焦艙房的小事件（彩帶、燈光、大副廣播）、方舟全景、高雄港和夜空煙火。有人拖曳畫面時會暫停自動運鏡 40 秒。
+- 只有暱稱、動物和結局標題會送到大螢幕；姓名和 Email 留在玩家手機上。
+- **跨裝置需要後端**：程式在 [`worker/`](worker/README.md)（Cloudflare Worker），部署後把網址填進 [`docs/config.js`](docs/config.js) 的 `queueUrl`。沒填之前，只能在同一台電腦的同一個瀏覽器開兩個分頁示範（一個分頁玩 play.html，另一個看 index.html）。
 
 ## 怎麼改船員、業師和台詞
 
@@ -15,7 +25,7 @@
 
 ## 登船面試（2027 新課程）
 
-開場輸入暱稱、選興趣動物 → 進面試間跟五位業師對話 → 依回答給結局與推薦兩門 2027 新課程 → 填姓名與 Email → 你的動物走上方舟並播放慶祝動畫。
+在 `play.html`：開場輸入暱稱、選興趣動物 → 進面試間跟五位業師對話 → 依回答給結局與推薦兩門 2027 新課程 → 填姓名與 Email → 播放慶祝動畫，你的動物同時出現在大螢幕的登船隊伍裡。
 
 - 業師、課程、題目、回應與結局都在 [`docs/interview-data.js`](docs/interview-data.js)，可以直接在 GitHub 上改。目前課名、課程簡介、業師姓名都是「待填」，題目與結局是草稿。
 - 題目可用 `{nick}`（暱稱）、`{skill}`（技能）、`{thing}`（依興趣換成的作品）替換字，讓不同興趣的玩家看到不同的問題。
@@ -27,7 +37,10 @@
 |---|---|
 | `index.html` | 頁面原始檔（Claude 網頁版用的格式，沒有 `<head>`） |
 | `docs/` | GitHub Pages 發布的網站 |
-| `docs/index.html` | 由 `tools/export_site.py` 從根目錄的 `index.html` 產生，**不要直接改** |
+| `docs/index.html`、`docs/play.html` | 由 `tools/export_site.py` 從根目錄的 `index.html` 產生，**不要直接改**（兩頁是同一份程式，play.html 只開面試） |
+| `docs/config.js` | 後端網址、QR 碼網址、暱稱過濾字（可以直接改） |
+| `docs/queue.js` | 遊戲頁和廣播頁之間傳送登船者的程式 |
+| `worker/` | 跨裝置登船隊伍的 Cloudflare Worker（尚未部署） |
 | `docs/roster.js` | 船員、業師、大副與動物對應技能的設定（可以直接改） |
 | `docs/harbor-data.js` | 高雄港岸線（由 `tools/osm/` 產生） |
 | `docs/harbor-buildings.js` | 港邊建築外框與高度（由 `tools/osm/` 產生） |
@@ -43,7 +56,7 @@
 python3 tools/export_site.py
 ```
 
-改了根目錄的 `index.html` 之後執行，更新 `docs/index.html`。
+改了根目錄的 `index.html` 之後執行，更新 `docs/index.html` 和 `docs/play.html`。
 
 ```bash
 python3 tools/build_models_bundle.py
@@ -67,4 +80,5 @@ python3 -m http.server 8000 --directory docs
 - 岸線與建築資料 © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors，依 [ODbL](https://opendatacommons.org/licenses/odbl/) 授權；`docs/harbor-data.js`、`docs/harbor-buildings.js` 與 `tools/osm/` 裡的資料為其衍生資料，同樣以 ODbL 提供
 - 3D 模型：[Kenney](https://kenney.nl)（Pirate Kit、Furniture Kit、Mini Characters、Cube Pets），CC0，授權檔見 `docs/models/LICENSE-*.txt`
 - 3D 引擎：[three.js](https://threejs.org) r147（MIT），由 CDN 載入
+- QR 碼：[qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4（MIT），由 CDN 載入
 - 地標造型參考建築師說明與 Wikimedia Commons、旅遊報導照片，為簡化示意，非實際比例模型

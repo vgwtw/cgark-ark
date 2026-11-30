@@ -1,0 +1,82 @@
+/* 夢想方舟：登船隊伍的傳送
+ *
+ * 遊戲頁（play.html）玩完呼叫 ArkQueue.send({nick, skill, title})；
+ * 方舟廣播頁（index.html）用 ArkQueue.subscribe(cb) 接收新的登船者。
+ *
+ * 只送暱稱、技能與結局標題，不送姓名和 Email。
+ * - 同一個瀏覽器：BroadcastChannel + localStorage（不需要後端，適合示範）
+ * - 跨裝置：config.js 填了 queueUrl 時，送到 Cloudflare Worker，廣播頁定時去問
+ */
+(function(){
+  const CFG = window.ARK_CONFIG || {};
+  const KEY = 'cgark-queue', MAX = 300;
+  const remote = String(CFG.queueUrl || '').replace(/\/+$/, '');
+  const blocked = (CFG.blockedWords || []).filter(Boolean).map(w => String(w).toLowerCase());
+  let bc = null;
+  try{ bc = new BroadcastChannel(KEY); }catch(e){}
+
+  function cleanNick(n){
+    n = String(n || '').replace(/[\u0000-\u001f\u007f<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+    if(!n || blocked.some(w => n.toLowerCase().includes(w))) return '新船員';
+    return n;
+  }
+  function clean(e){
+    return {
+      id: String(e.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 8))).slice(0, 32),
+      nick: cleanNick(e.nick),
+      skill: String(e.skill || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 20),
+      title: String(e.title || '').replace(/[<>&"]/g, '').slice(0, 40),
+      at: +e.at || Date.now()
+    };
+  }
+  function readLocal(){ try{ const l = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l : []; }catch(e){ return []; } }
+  function writeLocal(l){ try{ localStorage.setItem(KEY, JSON.stringify(l.slice(-MAX))); }catch(e){} }
+
+  async function send(entry){
+    const e = clean(entry);
+    const l = readLocal(); l.push(e); writeLocal(l);
+    if(bc) try{ bc.postMessage(e); }catch(er){}
+    if(remote){
+      const r = await fetch(remote + '/entries', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(e)});
+      if(!r.ok) throw new Error('queue ' + r.status);
+    }
+    return e;
+  }
+
+  /* cb(entry, {backlog}) ；backlog=true 是開頁前就已經登船的人（直接放上船，不排隊）。
+     回傳 {total()}：目前收過的人數（含 backlog）。 */
+  function subscribe(cb, opt = {}){
+    const seen = new Set(), backlogN = opt.backlog == null ? 12 : opt.backlog;
+    let total = 0, since = 0;
+    const deliver = (raw, backlog) => {
+      const e = clean(raw); if(seen.has(e.id)) return;
+      seen.add(e.id); total += 1; since = Math.max(since, e.at);
+      try{ cb(e, {backlog:!!backlog}); }catch(er){ console.warn(er); }
+    };
+    if(remote){
+      const poll = async first => {
+        try{
+          const r = await fetch(remote + '/entries?' + (first ? 'limit=' + backlogN : 'since=' + since), {cache:'no-store'});
+          if(r.ok){
+            const d = await r.json();
+            if(first && d.total != null) total = Math.max(0, d.total - (d.entries || []).length);
+            (d.entries || []).forEach(e => deliver(e, first));
+          }
+        }catch(er){}
+        setTimeout(() => poll(false), Math.max(1500, CFG.pollMs || 4000));
+      };
+      poll(true);
+    } else {
+      const l = readLocal();
+      total = Math.max(0, l.length - backlogN);
+      l.slice(-backlogN).forEach(e => deliver(e, true));
+    }
+    if(bc) bc.onmessage = ev => deliver(ev.data, false);
+    addEventListener('storage', ev => { if(ev.key === KEY) readLocal().slice(-20).forEach(e => deliver(e, false)); });
+    return {total: () => total};
+  }
+
+  function clearLocal(){ try{ localStorage.removeItem(KEY); }catch(e){} }
+
+  window.ArkQueue = {send, subscribe, clearLocal, remote: !!remote};
+})();

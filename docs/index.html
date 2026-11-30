@@ -260,6 +260,48 @@ body.in-game{overflow:hidden}
   .vn-top span{display:none}
 }
 
+/* two pages: play.html = interview only (phones); index.html = broadcast ark (?screen = big-screen kiosk) */
+body.mode-play,body.mode-screen{overflow:hidden}
+body.mode-play .stage,body.mode-screen .stage{position:fixed;inset:0;height:auto;margin:0;border-radius:0;border:0;z-index:30}
+body.mode-play .stage-ui,body.mode-play .voyage,body.mode-play #tags,body.mode-play #bubbles,body.mode-play #landmarks,body.mode-play .edit-banner,body.mode-play #chooserSkip,body.mode-play .qr-card,body.mode-play .ticker,body.mode-play .news{display:none}
+body.mode-play .chooser{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px)}
+body.mode-play .chooser h2{font-size:26px}
+body.mode-screen .stage-ui .btn{display:none}
+body.mode-screen .howto{display:none}
+.qr-card{position:absolute;right:12px;top:12px;z-index:3;display:grid;grid-template-columns:auto auto;gap:4px 12px;align-items:center;background:rgba(10,29,43,.86);border:1px solid rgba(255,200,87,.55);border-radius:16px;padding:10px 14px 10px 10px;color:var(--ink);text-decoration:none;max-width:calc(100% - 24px)}
+.qr-card .qr{grid-row:span 3;width:96px;height:96px;background:#fff;border-radius:8px;padding:4px;display:grid;place-items:center}
+.qr-card .qr svg,.qr-card .qr img{width:100%;height:100%;display:block}
+.qr-card b{font-family:var(--f-display);font-weight:400;font-size:20px;color:var(--lamp);line-height:1.2}
+.qr-card span{font-size:13px;color:var(--ink-dim)}
+.qr-card .count{font-family:var(--f-mono);font-size:13px;color:var(--ink)}
+.qr-card .count i{font-style:normal;color:var(--lamp);font-size:18px;font-weight:700}
+body.mode-screen .qr-card .qr{width:150px;height:150px}
+body.mode-screen .qr-card b{font-size:26px}
+.news{position:absolute;left:50%;bottom:104px;z-index:3;transform:translate(-50%,40px);transition:transform .5s cubic-bezier(.2,1.2,.4,1),opacity .4s;opacity:0;pointer-events:none;
+  background:var(--lamp);color:#2a1d05;border-radius:999px;padding:8px 18px;font-weight:700;font-size:16px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.news.show{transform:translate(-50%,0);opacity:1}
+.news small{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;margin-right:8px;opacity:.75}
+body.mode-screen .news{font-size:24px;padding:12px 28px;bottom:70px}
+.ticker{position:absolute;left:12px;right:12px;bottom:58px;z-index:3;display:flex;gap:10px;align-items:center;pointer-events:none;overflow:hidden}
+.ticker:empty{display:none}
+.ticker .tk-h{flex:none;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;color:var(--night);background:var(--lamp);border-radius:999px;padding:3px 10px;font-weight:700}
+.ticker .tk-l{display:flex;gap:8px;overflow:hidden;mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.ticker .tk{flex:none;display:flex;gap:6px;align-items:center;background:rgba(10,29,43,.82);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-size:13px;color:var(--ink);animation:tkIn .6s cubic-bezier(.2,1.3,.4,1)}
+.ticker .tk img{width:24px;height:24px;border-radius:50%;background:#fff1d6}
+.ticker .tk small{color:var(--ink-dim)}
+@keyframes tkIn{from{transform:translateY(20px);opacity:0}}
+body.mode-screen .ticker{bottom:16px}
+body.mode-screen .ticker .tk{font-size:16px}
+.bubble.guest{background:#fff1d6;color:#2a1d05}
+.bubble.guest.next{background:var(--lamp)}
+@media (max-width:760px){
+  .qr-card{grid-template-columns:auto;padding:8px 12px}
+  .qr-card .qr{display:none}
+  .qr-card b{font-size:16px}
+  .ticker{bottom:96px}
+  .news{font-size:13px;bottom:136px}
+}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 
@@ -290,6 +332,14 @@ body.in-game{overflow:hidden}
     <div class="layer" id="landmarks" aria-hidden="true"></div>
     <div class="layer" id="tags"></div>
     <div class="edit-banner" id="editBanner" hidden>造型編輯模式：點船員、業師或大副來換造型</div>
+    <a class="qr-card" id="qrCard" href="play.html" target="_blank" rel="noopener" hidden>
+      <span class="qr" id="qrBox" aria-hidden="true"></span>
+      <b>掃碼面試，登上方舟</b>
+      <span>手機玩完登船面試，你的動物就會出現在碼頭排隊上船</span>
+      <span class="count">已登船 <i id="boardCount">0</i> 人</span>
+    </a>
+    <div class="news" id="news" aria-live="polite"></div>
+    <div class="ticker" id="ticker" aria-label="最新登船名單"></div>
     <div class="chooser" id="chooser" role="dialog" aria-labelledby="chTitle">
       <h2 id="chTitle">上船之前，先來場面試！</h2>
       <p>取個暱稱，再選一個你最想學的技能，那隻動物就是你。五位業師在面試間等你。</p>
@@ -397,6 +447,9 @@ body.in-game{overflow:hidden}
 <script src="harbor-data.js"></script>
 <script src="harbor-buildings.js"></script>
 <script src="interview-data.js"></script>
+<script src="config.js"></script>
+<script src="queue.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -460,6 +513,14 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const rand = (a, b) => a + Math.random() * (b - a);
+
+/* page mode: 'show' = broadcast ark (index.html, ?screen for the big screen); 'play' = interview game only (play.html) */
+const QS = new URLSearchParams(location.search);
+const MODE = window.ARK_MODE || (QS.has('play') ? 'play' : 'show');
+const SCREEN = MODE === 'show' && QS.has('screen');
+document.body.classList.add('mode-' + MODE); if(SCREEN) document.body.classList.add('mode-screen');
+if(MODE === 'play'){ document.title = '登船面試｜夢想方舟 CG ARK'; }
+else { $('#chooser').hidden = true; $('#pickBtn').textContent = '玩登船面試'; }
 
 $('#chips').innerHTML = CABINS.map(c => `<button class="chip" type="button" data-id="${c.id}"><span class="c">${c.code}</span>${esc(c.name)}</button>`).join('');
 $('#tags').innerHTML = CABINS.map(c => `<button class="tag" type="button" data-id="${c.id}"><span class="c">${c.code}</span><span class="n">${esc(c.name)}</span></button>`).join('');
@@ -1059,6 +1120,8 @@ function build3D(){
 
   /* ---------- movers: everyone and everything that walks ---------- */
   const movers = [];
+  const isPet = p => p.kind === 'animal' || p.kind === 'you' || p.kind === 'guest';
+  const inWorld = p => p.mode === 'board' || p.mode === 'queue';   // on the quay or gangway, outside the ark
   function addMover(o){
     const m = Object.assign({path:[], wait:rand(0, 3), phase:rand(0, 6), act:null, actT:0, yaw:0, targetYaw:0, radius:.32, speed:1, mode:'roam'}, o);
     const b = document.createElement('div'); b.className = 'bubble' + (o.bubbleClass ? ' ' + o.bubbleClass : ''); bubbleLayer.appendChild(b); m.bubble = b;
@@ -1153,7 +1216,7 @@ function build3D(){
     if(p.kind === 'crew' || p.kind === 'mentor' || p.kind === 'guide'){
       const s = p.staff, tag = p.kind === 'mentor' ? '業師' : p.kind === 'guide' ? '大副' : '產策';
       say(p, `<b>${esc(s.name)}</b><small>${tag}・${esc(s.role)}</small>${esc(s.line)}`, 5200, true);
-    } else if(p.kind === 'animal' || p.kind === 'you'){
+    } else if(isPet(p)){
       say(p, `<b>${esc(p.info.name)}${p.info.skill ? '・' + esc(p.info.skill) : ''}</b>${esc(p.info.line)}`, 3600, true);
     } else say(p, pick(VISITOR_LINES));
     p.wait = Math.max(p.wait, 2.5); p.path = []; p.act = 'wave'; p.actT = 1.4; p.targetYaw = 0;
@@ -1161,7 +1224,7 @@ function build3D(){
   function idleAct(p){
     const r = Math.random();
     p.targetYaw = rand(-.5, .5);
-    if(p.kind === 'animal' || p.kind === 'you'){
+    if(isPet(p)){
       if(r < .25){ p.act = 'eat'; p.actT = 2.2; }
       else if(r < .4){ p.act = 'hop'; p.actT = 1.6; }
       else if(r < .5) say(p, esc(p.info.line));
@@ -1196,7 +1259,14 @@ function build3D(){
       if(!p.mesh) return;
       let walking = false;
       if(p.act){ p.actT -= dt; if(p.actT <= 0) p.act = null; }
-      if(!reduce && p.mode === 'board'){
+      if(p.mode === 'queue'){
+        // waiting on the quay: shuffle up to this guest's place in line
+        const sp = queueSlot(p);
+        const dx = sp[0] - p.wx, dz = sp[2] - p.wz, d = Math.hypot(dx, dz);
+        if(reduce || d > 30){ p.wx = sp[0]; p.wz = sp[2]; }
+        else if(d > .08){ const st = Math.min(d, p.speed * dt); p.wx += dx / d * st; p.wz += dz / d * st; p.targetYaw = Math.atan2(dx, dz); walking = true; }
+        else { p.targetYaw = Math.atan2(GANG_FOOT[0] - p.wx, GANG_FOOT[2] - p.wz); if(!p.act && Math.random() < dt * .08){ p.act = 'hop'; p.actT = 1.2; } }
+      } else if(!reduce && p.mode === 'board'){
         // walking the gangway in world space
         const w = p.route[0];
         if(w){
@@ -1220,11 +1290,11 @@ function build3D(){
       }
       let dy = p.targetYaw - p.yaw; while(dy > Math.PI) dy -= Math.PI * 2; while(dy < -Math.PI) dy += Math.PI * 2;
       p.yaw += dy * Math.min(1, dt * 8);
-      if(p.mode === 'board'){ p.mesh.position.set(p.wx, p.wy, p.wz); }
+      if(inWorld(p)){ p.mesh.position.set(p.wx, p.wy, p.wz); }
       else p.mesh.position.set(p.x, p.lane.y, p.z);
       p.mesh.rotation.y = p.yaw;
-      const ly = p.mode === 'board' ? null : p.lane.y;
-      const show = p.mode === 'board' || !focused || focused.deck === 'BR' || DECK_Y[focused.deck] === ly;
+      const ly = inWorld(p) ? null : p.lane.y;
+      const show = (inWorld(p) || !focused || focused.deck === 'BR' || DECK_Y[focused.deck] === ly) && !blocksEventCam(p);
       p.mesh.visible = show; if(!show && p.kind !== 'you') p.bubble.classList.remove('show');
       if(p.anim){
         driveAnim(p.anim, walking ? 'walk' : (p.act || 'idle'), dt, p.mode === 'follow' ? p.leader.speed : p.speed);
@@ -1901,14 +1971,14 @@ function build3D(){
     return G;
   }
   const STATIONS = [
-    {id:'harbor', name:'高雄港', build:buildHarbor, cap:'方舟停在高雄港邊。選一隻代表你想學的技能的動物，跟牠一起上船。'},
+    {id:'harbor', name:'高雄港', build:buildHarbor, cap:MODE === 'show' ? '方舟停在高雄港邊。掃 QR 碼玩登船面試，你的動物就會在碼頭排隊上船。' : '方舟停在高雄港邊。'},
     {id:'training', name:'實務訓練群島', build:buildTraining, cap:'實務課程訓練：把業界專案帶進課堂，建模、動畫、燈光、特效，一座島一門功夫。'},
     {id:'tech', name:'新興科技海域', build:buildTech, cap:'新興科技：虛擬製作、遊戲引擎與即時算圖，新技術在這片海上發光。'},
     {id:'startup', name:'創業育成港灣', build:buildStartup, cap:'創業育成：準備自己掌舵的團隊，在這裡找到第一座燈塔。'},
     {id:'industry', name:'產業媒合大陸', build:buildIndustry, cap:'產業媒合：作品靠岸，和業界正式接軌。'}
   ];
   let station = 'harbor', sailing = false, trans = null;
-  buildHarbor();
+  if(MODE !== 'play') buildHarbor();
   function showCaption(st){ $('#stName').textContent = st.name; $('#stCap').textContent = st.cap; document.querySelectorAll('.route button').forEach(b => b.classList.toggle('on', b.dataset.st === st.id)); }
   function goStation(id, fromExit){
     if(exit && !fromExit){ finishExit(); }
@@ -1957,7 +2027,7 @@ function build3D(){
       you = addMover({kind:'you', species:s.animal, info:{name:s.name, skill:s.skill, line:s.line}, lane:LANES.TOP, x:0, z:2, speed:1.3, radius:a.radius, height:a.height, anim:a.anim, bubbleClass:'you'});
       you.mesh = a.wrap; scene.add(a.wrap); you.nick = extra.nick || '你'; you.celebrate = extra.celebrate || null;
       you.bubble.innerHTML = `${esc(you.nick)}・${esc(s.skill)}`; you.bubble.classList.add('show');
-      if(sailing || reduce){ finishBoarding(you); }
+      if(sailing || reduce || MODE === 'play' || !sceneries.harbor){ finishBoarding(you); }
       else {
         you.mode = 'board'; you.wx = -34; you.wy = .6; you.wz = -7.5;
         you.route = [[-28, .6, -5.4], [-13.4, 7.85, -5.4], [-12.9, 7.85, -3.6], [-11.6, 7.85, -2.2], [-10.6, 7.85, 1.9]];
@@ -1969,6 +2039,7 @@ function build3D(){
   let boardingCam = false;
   function finishBoarding(p){
     if(p.mesh.parent === scene){ scene.remove(p.mesh); ark.add(p.mesh); }
+    if(p.kind === 'guest'){ guestBoarded(p); return; }
     p.mode = 'roam'; p.lane = LANES.TOP; p.x = -10.6; p.z = 1.9; p.wait = .6;
     say(p, `上船了！`, 2200);
     setTimeout(() => { p.bubble.innerHTML = `${esc(p.nick || '你')}・${esc(p.info.skill)}`; p.bubble.classList.add('show'); }, 2300);
@@ -2021,7 +2092,7 @@ function build3D(){
   }
   $('#departBtn').onclick = depart;
   $('#chooserSkip').onclick = () => { $('#chooser').hidden = true; };
-  $('#pickBtn').onclick = () => { $('#chooser').hidden = false; };
+  $('#pickBtn').onclick = () => { if(MODE === 'play') $('#chooser').hidden = false; else window.open(playURL(), '_blank', 'noopener'); };
   $('#routeBar').innerHTML = '<span>航線</span>' + STATIONS.map(s => `<button type="button" data-st="${s.id}">${esc(s.name)}</button>`).join('');
   $('#routeBar').addEventListener('click', e => { const b = e.target.closest('button[data-st]'); if(b) goStation(b.dataset.st); });
   showCaption(STATIONS[0]);
@@ -2252,9 +2323,14 @@ function build3D(){
     $('#fError').textContent = err; if(err) return;
     const entry = {nick:game.nick, skill:game.skill.id, name, email, scores:game.scores, result:game.result, at:new Date().toISOString()};
     try{ localStorage.setItem('ark-interview-entry', JSON.stringify(entry)); }catch(er){}
-    const nick = game.nick, skill = game.skill, result = game.result;
+    const nick = game.nick, skill = game.skill, result = game.result, title = fillText(IV.endings[result.top].title);
+    const c = {nick, title, courses:result.picks.map(id => IV.mentors.find(m => m.id === id).course.name), sent:null};
+    if(window.ArkQueue){
+      // only the nickname, animal and ending title go to the big screen; name and email stay here
+      c.sent = ArkQueue.send({nick, skill:skill.id, title}).then(() => true, err => { console.warn(err); return false; });
+    }
     quitGame();
-    chooseAnimal(skill.id, {nick, celebrate:{nick, title:fillText(IV.endings[result.top].title), courses:result.picks.map(id => IV.mentors.find(m => m.id === id).course.name)}});
+    chooseAnimal(skill.id, {nick, celebrate:c});
   });
 
   /* celebration when the player's animal reaches the deck */
@@ -2263,6 +2339,12 @@ function build3D(){
     $('#cTitle').textContent = `歡迎登船，${c.nick}！`;
     $('#cSub').textContent = c.title;
     $('#cCourses').innerHTML = c.courses.map(n => `<li>${esc(n)}</li>`).join('');
+    if(MODE === 'play'){
+      $('#cTitle').textContent = `面試通過，${c.nick}！`;
+      $('#cSub').textContent = `${c.title}。你的動物正在大螢幕的碼頭排隊登船，快去看！`;
+      if(c.sent) c.sent.then(ok => { if(!ok) $('#cSub').textContent = `${c.title}。登船訊號暫時送不出去，請稍後再試，或請工作人員協助。`; });
+      $('#cClose').textContent = '換一隻動物再玩一次';
+    }
     box_.hidden = false;
     const cv = $('#confetti'), cx = cv.getContext('2d'), {w, h} = viewSize();
     cv.width = w; cv.height = h;
@@ -2278,7 +2360,14 @@ function build3D(){
     };
     requestAnimationFrame(step);
   }
-  $('#cClose').onclick = () => { $('#celebrate').hidden = true; };
+  $('#cClose').onclick = () => {
+    $('#celebrate').hidden = true;
+    if(MODE === 'play'){
+      $('#entryForm').reset(); $('#fError').textContent = '';
+      pickedSkill = null; document.querySelectorAll('#chooserGrid .pick').forEach(x => x.setAttribute('aria-pressed', 'false')); refreshStart();
+      $('#chooser').hidden = false;
+    }
+  };
 
   /* ---------- camera framing ---------- */
   const OVER_TARGET = new THREE.Vector3(1, 4.2, 0);
@@ -2352,7 +2441,7 @@ function build3D(){
     const {w, h} = viewSize();
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); applyOffset();
     const big = !lastSize || Math.abs(lastSize.w - w) > 60 || Math.abs(lastSize.h - h) > 60;
-    if(big && !boardingCam){ lastSize = {w, h}; flyTo(focused ? cabinPose(focused) : (station === 'harbor' && !sailing && !you) ? harborPose() : overviewPose(), true); }
+    if(big && !boardingCam){ lastSize = {w, h}; flyTo(focused ? cabinPose(focused) : (station === 'harbor' && !sailing && !you && sceneries.harbor) ? harborPose() : overviewPose(), true); }
   }
   new ResizeObserver(resize).observe(stage);
   resize();
@@ -2372,7 +2461,7 @@ function build3D(){
     movers.forEach(p => {
       if(!p.mesh || !p.mesh.visible) return;
       const h = (p.height || 1.4) * .55;
-      if(p.mode === 'board') consider(p, pv.set(p.wx, p.wy + h, p.wz));
+      if(inWorld(p)) consider(p, pv.set(p.wx, p.wy + h, p.wz));
       else consider(p, ark.localToWorld(pv.set(p.x, p.lane.y + h, p.z)));
     });
     if(officer.on) consider(officer, officer.mesh.getWorldPosition(pv).add(new THREE.Vector3(0, .8, 0)));
@@ -2436,7 +2525,7 @@ function build3D(){
     movers.forEach(p => {
       if(!p.bubble.classList.contains('show') || !p.mesh) return;
       const h = (p.height || 1.4) + .35;
-      if(p.mode === 'board'){ head.set(p.wx, p.wy + h, p.wz); projectWorld(head, p.bubble, -4); }
+      if(inWorld(p)){ head.set(p.wx, p.wy + h, p.wz); projectWorld(head, p.bubble, p.mode === 'queue' ? -4 - (line.indexOf(p) % 2) * 24 : -4); }
       else { head.set(p.x, p.lane.y + h, p.z); project(head, p.bubble, -4); }
     });
     if(officer.on){ head.copy(officer.mesh.position); head.y += 1.8; project(head, officer.bubble, -4); }
@@ -2444,6 +2533,245 @@ function build3D(){
     if(H && !lmEls.length){ H.userData.landmarks.forEach(l => { const e = document.createElement('div'); e.className = 'lm' + (l.cls ? ' ' + l.cls : ''); e.textContent = l.name; $('#landmarks').appendChild(e); lmEls.push({e, l}); }); }
     if(showLm) H.updateMatrixWorld();
     lmEls.forEach(({e, l}) => { e.classList.toggle('off', !showLm); if(showLm){ head.copy(l.pos); H.localToWorld(head); projectWorld(head, e); } });
+  }
+
+  /* ================= broadcast (index.html): boarding queue on the quay + auto director ================= */
+  function playURL(){ const u = (window.ARK_CONFIG || {}).playUrl; return u || new URL('play.html', location.href).href; }
+  const guests = [], line = [];          // line = guests waiting on the quay, first in line at [0]
+  const GANG_FOOT = [-34, .6, -7.5];
+  const GANG_ROUTE = [[-28, .6, -5.4], [-13.4, 7.85, -5.4], [-12.9, 7.85, -3.6], [-11.6, 7.85, -2.2], [-10.6, 7.85, 1.9]];
+  const ROW = 10, MAX_ON_DECK = 30;
+  function queueSlot(p){
+    // a snaking line along the pier's front edge, right under the gangway (land is x -37..-5, z < -6 here)
+    const i = Math.max(0, line.indexOf(p)), r = Math.floor(i / ROW), k = i % ROW;
+    const kk = r % 2 ? ROW - 1 - k : k;
+    return [GANG_FOOT[0] + 1.6 + kk * 1.5, GANG_FOOT[1], GANG_FOOT[2] - 1.1 - r * 1.5];
+  }
+  const dockedForQueue = () => !!sceneries.harbor && sceneries.harbor.visible && !sailing && !exit && !trans && station === 'harbor';
+  const boardingNow = () => guests.filter(g => g.mode === 'board').length;
+  function placeOnDeck(p, ln){
+    ln = ln || pick([LANES.TOP, LANES.A, LANES.B, LANES.C]);
+    p.mode = 'roam'; p.lane = ln; p.x = rand(ln.x[0], ln.x[1]); p.z = rand(ln.cz[0], ln.cz[1]); p.path = []; p.wait = rand(.5, 3);
+    if(p.mesh.parent !== ark){ if(p.mesh.parent) p.mesh.parent.remove(p.mesh); ark.add(p.mesh); }
+  }
+  function guestBoarded(p){
+    p.mode = 'roam'; p.lane = LANES.TOP; p.x = -10.6; p.z = 1.9; p.wait = .8; p.path = [];
+    say(p, `<b>${esc(p.nick)}</b>上船了！`, 3000, true);
+    p.act = 'hop'; p.actT = 1.4;
+    p.relocateAt = performance.now() + rand(15000, 35000);
+    trimGuests();
+  }
+  function removeGuest(p){
+    if(p.mesh.parent) p.mesh.parent.remove(p.mesh);
+    p.bubble.remove(); clearTimeout(p.sayT);
+    movers.splice(movers.indexOf(p), 1); guests.splice(guests.indexOf(p), 1);
+  }
+  function trimGuests(){
+    const onDeck = guests.filter(g => !inWorld(g));
+    while(onDeck.length > MAX_ON_DECK) removeGuest(onDeck.shift());
+  }
+  const tickerItems = [];
+  function addTicker(e, s){
+    tickerItems.unshift(`<span class="tk"><img src="models/pets/icons/animal-${s.animal}.png" alt=""><b>${esc(e.nick)}</b><small>${esc(s.name)}・${esc(s.skill)}</small></span>`);
+    tickerItems.length = Math.min(tickerItems.length, 10);
+    $('#ticker').innerHTML = `<span class="tk-h">最新登船</span><span class="tk-l">${tickerItems.join('')}</span>`;
+  }
+  let queueSub = null;
+  const refreshCount = () => { if(queueSub) $('#boardCount').textContent = queueSub.total(); };
+  function addGuest(e, backlog){
+    const s = SKILLS.find(s => s.id === e.skill) || SKILLS[Math.abs([...e.nick].reduce((a, c) => a + c.charCodeAt(0), 0)) % SKILLS.length];
+    if(!s) return;
+    addTicker(e, s); refreshCount();
+    loadPet(s.animal).then(g => {
+      const a = makeAnimal(g, s.animal);
+      const p = addMover({kind:'guest', species:s.animal, info:{name:s.name, skill:s.skill, line:s.line}, lane:LANES.TOP, x:0, z:2, speed:1.5, radius:a.radius, height:a.height, anim:a.anim, bubbleClass:'guest'});
+      p.mesh = a.wrap; p.nick = e.nick; p.entry = e; p.relocateAt = Infinity;
+      p.bubble.innerHTML = `${esc(e.nick)}・${esc(s.skill)}`;
+      guests.push(p);
+      if(backlog || !dockedForQueue()){
+        placeOnDeck(p);
+        if(!backlog) say(p, `<b>${esc(e.nick)}</b>上船了！`, 3000, true);
+      } else {
+        line.push(p); scene.add(a.wrap); p.bubble.textContent = e.nick;
+        const sp = queueSlot(p); p.mode = 'queue'; p.wx = Math.min(-8, sp[0] + 9); p.wy = sp[1]; p.wz = sp[2]; p.yaw = p.targetYaw = -Math.PI / 2;
+        p.bubble.classList.add('show');
+        if(!backlog) showNews('新船員', `${e.nick}（${s.name}・${s.skill}）面試通過，到碼頭排隊登船！`, 4200);
+      }
+      trimGuests();
+    }).catch(err => console.warn(err));
+  }
+  let lastRelease = 0;
+  function updateQueue(now){
+    line.forEach((p, i) => p.bubble.classList.toggle('next', i === 0));
+    if(!line.length) return;
+    if(!dockedForQueue()){
+      // the ark left (or is leaving): everyone still waiting hops straight on board
+      line.splice(0).forEach(p => { p.bubble.classList.remove('next'); placeOnDeck(p, LANES.TOP); say(p, `<b>${esc(p.nick)}</b>趕上船了！`, 2600, true); });
+      return;
+    }
+    const head = line[0], sp = GANG_FOOT;
+    if(now - lastRelease < (reduce ? 400 : 2600) || Math.hypot(head.wx - sp[0], head.wz - sp[2]) > 3) return;
+    lastRelease = now; line.shift(); head.bubble.classList.remove('next');
+    head.bubble.innerHTML = `${esc(head.nick)}・${esc(head.info.skill)}`;
+    head.mode = 'board'; head.route = [GANG_FOOT.slice()].concat(GANG_ROUTE.map(w => w.slice()));
+    if(reduce){ head.route = []; finishBoarding(head); }
+  }
+
+  /* ---- little shows: confetti and fireworks ---- */
+  const PARTY = ['#ffc857', '#e4572e', '#2bb39a', '#5fb3e6', '#8e6cef', '#ef6f9b', '#f4f6f8'];
+  const bursts = [];
+  function burst(parent, origin, o = {}){
+    if(reduce) return;
+    const n = o.n || 90, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), vel = [];
+    const cols = (o.colors || PARTY).map(c => new THREE.Color(c));
+    for(let i = 0; i < n; i++){
+      pos[i * 3] = origin.x; pos[i * 3 + 1] = origin.y; pos[i * 3 + 2] = origin.z;
+      const c = cols[i % cols.length]; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+      const th = Math.random() * Math.PI * 2, ph = Math.acos(rand(-1, 1)), sp = rand(.35, 1) * (o.speed || 3);
+      vel.push([Math.sin(ph) * Math.cos(th) * sp, Math.cos(ph) * sp + (o.lift || 0), Math.sin(ph) * Math.sin(th) * sp]);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const P = new THREE.Points(g, new THREE.PointsMaterial({size:o.size || .14, vertexColors:true, transparent:true, depthWrite:false}));
+    parent.add(P);
+    bursts.push({P, parent, vel, life:0, dur:o.dur || 2.6, grav:o.grav == null ? 3 : o.grav, drag:o.drag == null ? .9 : o.drag});
+  }
+  animated.push((t, dt) => {
+    for(let i = bursts.length - 1; i >= 0; i--){
+      const b = bursts[i], a = b.P.geometry.attributes.position.array; b.life += dt;
+      const dr = Math.max(0, 1 - b.drag * dt);
+      b.vel.forEach((v, k) => { v[1] -= b.grav * dt; v[0] *= dr; v[1] *= dr; v[2] *= dr; a[k * 3] += v[0] * dt; a[k * 3 + 1] += v[1] * dt; a[k * 3 + 2] += v[2] * dt; });
+      b.P.geometry.attributes.position.needsUpdate = true;
+      b.P.material.opacity = 1 - Math.max(0, (b.life / b.dur - .6) / .4);
+      if(b.life >= b.dur){ b.parent.remove(b.P); b.P.geometry.dispose(); b.P.material.dispose(); bursts.splice(i, 1); }
+    }
+  });
+  function fireworks(count = 6){
+    for(let i = 0; i < count; i++) setTimeout(() => {
+      const c = pick(PARTY);
+      burst(scene, new THREE.Vector3(rand(-16, 16), rand(10, 14), rand(-16, -8)), {n:130, speed:6.5, size:.55, grav:2.2, drag:1.1, dur:2.8, colors:[c, c, '#ffffff', pick(PARTY)]});
+    }, i * 650 + rand(0, 300));
+  }
+
+  /* ---- news banner ---- */
+  let newsT = null;
+  function showNews(tag, text, ms = 6000){
+    const el = $('#news'); el.innerHTML = `<small>${esc(tag)}</small>${esc(text)}`; el.classList.add('show');
+    clearTimeout(newsT); newsT = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  /* ---- cabin events (playful, fictional little scenes) ---- */
+  const CABIN_EVENTS = {
+    bridge:    [{news:'大副宣布：今晚加開夜航', line:'各位船員，準備出航！', fx:'party'}, {news:'瞭望台看到下一座學習島', line:'右舷前方，看到島了！', fx:'flash'}],
+    training:  [{news:'全班的算圖跑完了', line:'算圖跑完了，大家辛苦了！', fx:'party'}, {news:'Houdini 特訓進行中', line:'這個節點接這裡，再跑一次。', fx:'calm'}],
+    skills:    [{news:'動畫課：走路循環大會考', line:'一、二、一、二，大家一起走！', fx:'party'}, {news:'燈光課正在打三點光', line:'主光、補光、輪廓光，就位！', fx:'flash'}],
+    mentors:   [{news:'業師開講：第一線的製作經驗', line:'在現場最常遇到的狀況是……', fx:'calm'}, {news:'作品健檢時間', line:'這一版很好，細節再收一點！', fx:'flash'}],
+    'vp-studio':[{news:'虛擬製作攝影棚開拍！', line:'燈光就位，攝影機開機！', fx:'flash'}, {news:'LED 牆換上新場景', line:'哇，背景整個換掉了！', fx:'party'}],
+    theater:   [{news:'4K 劇院：學員作品放映會', line:'燈暗了，放映開始！', fx:'flash'}, {news:'放映結束，全場鼓掌', line:'太精彩了，再放一次！', fx:'party'}],
+    cowork:    [{news:'創業團隊在練習提案', line:'我們想解決的問題是……', fx:'calm'}, {news:'團隊的原型做出來了', line:'成功了！快來試玩！', fx:'party'}],
+    industry:  [{news:'產業專案交件！', line:'客戶說這版通過了！', fx:'party'}, {news:'專案會議：對焦下一版', line:'這週要把鏡頭全部定下來。', fx:'calm'}],
+    boarding:  [{news:'新船員報到中', line:'歡迎登船，這邊請！', fx:'party'}],
+    contact:   [{news:'收到來自岸上的訊號', line:'這裡是方舟，收到請回答！', fx:'flash'}]
+  };
+  const director = {mode:'idle', until:0, pausedUntil:0, seq:0, order:[], ev:null};
+  function blocksEventCam(p){
+    // during a cabin event, hide whoever wanders through the corridor between the camera and the cabin
+    const E = director.ev; if(!E || inWorld(p) || p.z < CAB_FRONT - .1) return false;
+    const c = E.c, ln = c.deck === 'BR' ? LANES.TOP : LANES[c.deck];
+    return p.lane === ln && Math.abs(p.x - cabinOrigin(c).x) < 4.4;
+  }
+  function cabinFolks(c){
+    const o = cabinOrigin(c), ln = c.deck === 'BR' ? LANES.TOP : LANES[c.deck];
+    return movers.filter(p => p.mesh && !inWorld(p) && p.lane === ln && (c.deck === 'BR' ? Math.abs(p.x) < 4.7 : Math.abs(p.x - o.x) < 3.2));
+  }
+  function startCabinEvent(c){
+    const ev = pick(CABIN_EVENTS[c.id] || [{news:c.name, line:c.lead, fx:'calm'}]);
+    focused = c; applyOffset(); flyTo(cabinPose(c)); setLampState(c.id, null);
+    showNews(c.code + ' ' + c.name, ev.news, 9000);
+    const o = cabinOrigin(c), spotPos = lamps[c.id].pos.clone();
+    director.ev = {c, ev, t0:performance.now(), spotPos};
+    setTimeout(() => { if(director.ev && director.ev.c === c){ placeOfficer(c); officer.mesh.position.set(o.x - (c.deck === 'BR' ? 2.4 : 1.9), o.y, -1.5); officer.mesh.rotation.y = .35; say(officer, esc(ev.line), 5200, true); } }, 1300);
+    const folks = cabinFolks(c);
+    folks.forEach((p, i) => setTimeout(() => {
+      if(!director.ev || director.ev.c !== c) return;
+      p.path = []; p.wait = Math.max(p.wait, 3); p.act = ev.fx === 'party' ? 'hop' : 'wave'; p.actT = 1.8; p.targetYaw = 0;
+      if(i === 0 && !isPet(p)) say(p, esc(pick(ev.fx === 'party' ? ['太好了！', '耶！', '辛苦了！'] : ['收到！', '好喔！', '了解！'])), 2600);
+    }, 2200 + i * 350));
+    const at = new THREE.Vector3(o.x, o.y + 2.2, -1);
+    if(ev.fx === 'party') [1800, 5200, 8800].forEach(ms => setTimeout(() => { if(director.ev && director.ev.c === c) burst(ark, at, {n:150, speed:3.6, lift:.8, size:.13, grav:1.5, drag:.5, dur:3.4}); }, ms));
+    if(ev.fx === 'flash') [2000, 6500].forEach(ms => setTimeout(() => { if(director.ev && director.ev.c === c) burst(ark, at, {n:40, speed:1.6, size:.1, grav:.4, dur:1.6, colors:['#ffffff', '#fff2c8']}); }, ms));
+  }
+  function endCabinEvent(){
+    if(!director.ev) return;
+    director.ev = null; hideOfficer(); spot.color.set('#ffd9a0');
+    focused = null; applyOffset(); setLampState(null, activeHits);
+  }
+  animated.push(t => {
+    const E = director.ev; if(!E) return;
+    const k = (performance.now() - E.t0) / 1000;
+    spot.position.copy(E.spotPos);
+    if(E.ev.fx === 'party' && !reduce){ spot.color.setHSL((t * .35) % 1, .8, .62); spot.intensity = 1.6; }
+    else if(E.ev.fx === 'flash' && !reduce){ spot.color.set('#ffffff'); spot.intensity = (Math.sin(k * 23) > .95 || (k % 3.2) < .06) ? 1.9 : .8; }
+    else { spot.color.set('#ffd9a0'); spot.intensity = 1.2; }
+  });
+  function queuePose(){
+    // the line on the pier, the gangway above it and the ark's stern in one shot, seen from the water
+    const {w, h} = viewSize(), aspect = w / h, tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const rows = Math.ceil(Math.max(1, line.length) / ROW);
+    const target = new THREE.Vector3(-19.5, 5, -7 - rows * .5);
+    const dist = THREE.MathUtils.clamp(23 / (tan * Math.min(aspect, 2)), 36, 95);
+    return {pos: target.clone().addScaledVector(new THREE.Vector3(-.08, .42, 1).normalize(), dist), target};
+  }
+  const SHOTS = ['cabin', 'overview', 'cabin', 'harbor', 'cabin', 'fireworks'];
+  function nextShot(now){
+    endCabinEvent();
+    const kind = SHOTS[director.seq++ % SHOTS.length];
+    director.mode = kind;
+    if(kind === 'cabin'){
+      if(!director.order.length) director.order = CABINS.slice().sort(() => Math.random() - .5);
+      startCabinEvent(director.order.pop());
+      director.until = now + 16000;
+    } else if(kind === 'overview'){
+      flyTo(overviewPose()); director.until = now + 9000;
+      const crew = movers.filter(p => p.kind === 'crew' && p.mesh && p.mesh.visible);
+      if(crew.length) setTimeout(() => say(pick(crew), pick(CREW_LINES)), 1500);
+    } else if(kind === 'harbor'){
+      flyTo(harborPose()); director.until = now + 9000;
+      showNews('高雄港', '方舟停靠在旅運中心，掃 QR 碼面試就能登船', 7000);
+    } else {
+      flyTo(overviewPose()); director.until = now + 9000;
+      showNews('夜空煙火', '歡迎今天所有登船的新船員！', 6500);
+      setTimeout(() => fireworks(7), 1200);
+    }
+  }
+  function pauseDirector(ms = 40000){ director.pausedUntil = performance.now() + ms; if(director.ev && !$('#panel').classList.contains('open')) endCabinEvent(); director.mode = 'user'; }
+  function updateDirector(){
+    if(MODE !== 'show') return;
+    const now = performance.now();
+    updateQueue(now);
+    // boarded guests wander off to the lower decks when nobody is watching the gangway
+    if(director.mode !== 'queue') guests.forEach(g => { if(g.mode === 'roam' && g.relocateAt < now){ g.relocateAt = Infinity; if(Math.random() < .7) placeOnDeck(g); } });
+    if(editMode || now < director.pausedUntil || $('#panel').classList.contains('open') || !dockedForQueue()) return;
+    const busy = line.length > 0 || boardingNow() > 0;
+    if(busy){
+      if(director.mode !== 'queue'){ endCabinEvent(); director.mode = 'queue'; director.poseN = -1; showNews('登船時間', '新船員正在碼頭排隊登船！', 5000); }
+      if(director.poseN !== line.length && !fly){ director.poseN = line.length; flyTo(queuePose()); }
+      director.until = now + 4000;   // linger a moment after the last one is on board
+      return;
+    }
+    if(now < director.until) return;
+    nextShot(now);
+  }
+  if(MODE === 'show'){
+    controls.addEventListener('start', () => pauseDirector());
+    if(window.ArkQueue) queueSub = ArkQueue.subscribe((e, o) => addGuest(e, o.backlog), {backlog:12});
+    setInterval(refreshCount, 5000);
+    const card = $('#qrCard'); card.hidden = false; card.href = playURL();
+    try{
+      const qr = qrcode(0, 'M'); qr.addData(playURL()); qr.make();
+      $('#qrBox').innerHTML = qr.createSvgTag({cellSize:4, margin:1, scalable:true});
+    }catch(e){ $('#qrBox').hidden = true; }
+    director.until = performance.now() + 9000;   // let the opening harbour view breathe first
   }
 
   /* ---------- loop ---------- */
@@ -2462,6 +2790,7 @@ function build3D(){
     acc += dt;
     canvases.forEach(c => { c.acc = (c.acc || 0) + dt; if(c.acc > c.every){ c.acc = 0; if(!reduce || !c.tex.drawn){ c.tex.redraw(t); c.tex.drawn = true; } } });
     updatePeople(t, dt);
+    updateDirector();
     if(fly){
       fly.k = Math.min(1, (performance.now() - fly.start) / 1100); const e = fly.k < .5 ? 4 * fly.k ** 3 : 1 - (-2 * fly.k + 2) ** 3 / 2;
       camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e);
