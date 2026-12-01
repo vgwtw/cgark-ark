@@ -182,6 +182,23 @@
     bell(f, t, len, g, dest){ tone(f, t, Math.max(.6, len * 1.4), {type:'sine', gain:g * .9, dest}); tone(f * 2.76, t, .25, {type:'sine', gain:g * .18, dest}); },
     whistle(f, t, len, g, dest){ tone(f, t, Math.max(.16, len * .95), {type:'square', gain:g * .45, lp:1800, attack:.02, dest}); }
   };
+  // Drum-machine hi-hat: six detuned square waves (the classic metallic cymbal recipe) through a band-pass,
+  // with a soft 1 ms attack and a natural decay, instead of a bare noise blip that reads as a click.
+  const HAT_RATIOS = [2, 3, 4.16, 5.43, 6.79, 8.21];
+  function hat(t, g, len, dest){
+    const bp = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter(), env = ctx.createGain();
+    bp.type = 'bandpass'; bp.frequency.value = 10000; bp.Q.value = .8;
+    hp.type = 'highpass'; hp.frequency.value = 7000;
+    env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(g, t + .001);
+    env.gain.exponentialRampToValueAtTime(g * .25, t + len * .35); env.gain.exponentialRampToValueAtTime(.0001, t + len);
+    bp.connect(hp); hp.connect(env); env.connect(dest);
+    HAT_RATIOS.forEach(r => { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 40 * r; o.connect(bp); o.start(t); o.stop(t + len + .02); });
+  }
+  // Hand clap: three fast bursts a few ms apart, then a short reverb-like tail.
+  function clap(t, g, dest){
+    [0, .011, .022].forEach(d => noise(t + d, .02, {freq:1300, q:1.1, attack:.001, gain:g * .8, dest}));
+    noise(t + .03, .16, {freq:1200, q:.9, attack:.004, gain:g * .6, dest});
+  }
   // plays one 16th-note step of a song
   function playStep(tr, song, bi, k, t0, bus){
     const gv = GROOVES[tr.groove], bar = song.bars[bi], grid = 60 / tr.bpm / 4;
@@ -190,10 +207,10 @@
     if(bar.last){ if(k === 0) ch.forEach(n => tone(midi(n + 12), t, grid * 16, {type:'sine', attack:.05, gain:.02, dest:bus})); return; }
     // drums
     if(drums && gv.kick.includes(k) && !(fill && k > 12)) tone(150, t, .16, {type:'sine', slide:42, slideT:.12, gain:.32, dest:bus});
-    if(drums && (gv.clap.includes(k) || (fill && k >= 13))){ noise(t, .14, {freq:1700, q:.8, gain:fill && k > 12 ? .07 : .11, dest:bus}); noise(t + .012, .1, {freq:2400, q:1, gain:.05, dest:bus}); }
-    if(bar.build && k % (bar.b < 2 ? 4 : 2) === 0) noise(t, .03, {filter:'highpass', freq:6000, gain:.01 + .008 * bar.b, dest:bus});
-    if(gv.hat.includes(k) && !bar.outro) noise(t, .04, {filter:'highpass', freq:8000, gain:drums ? .035 : .018, dest:bus});
-    else if(gv.hat16 && drums) noise(t, .025, {filter:'highpass', freq:9000, gain:.012, dest:bus});
+    if(drums && (gv.clap.includes(k) || (fill && k >= 13))) clap(t, fill && k > 12 ? .07 : .11, bus);
+    if(bar.build && k % (bar.b < 2 ? 4 : 2) === 0) hat(t, .012 + .006 * bar.b, .06, bus);
+    if(gv.hat.includes(k) && !bar.outro) hat(t, drums ? .05 : .025, .09, bus);
+    else if(gv.hat16 && drums) hat(t, .016, .045, bus);
     // bass
     if(!bar.intro) gv.bass.forEach(([at, idx]) => { if(at === k){ const n = 36 + ch[0] % 12 + (ch[idx] - ch[0]); tone(midi(n), t, .2, {type:'triangle', gain:drums ? .11 : .07, lp:900, dest:bus}); tone(midi(n), t, .2, {type:'sine', gain:drums ? .07 : .05, dest:bus}); } });
     // chords
