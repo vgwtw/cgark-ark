@@ -1299,9 +1299,24 @@ function build3D(){
           else { const st = Math.min(d, p.speed * dt); p.wx += dx / d * st; p.wy += dy / d * st; p.wz += dz / d * st; p.targetYaw = Math.atan2(dx, dz); walking = true; }
         }
       } else if(!reduce && p.mode === 'follow'){
+        // trail the leader smoothly: a slowly turning anchor (so the spot doesn't swing through the leader when it
+        // turns on the spot), start/stop thresholds that differ (no walk-idle flicker), and ease into place
         const L = p.leader, back = .95 * (p.gap || 1);
-        const tx = L.x - Math.sin(L.yaw) * back + Math.cos(L.yaw) * .35, tz = L.z - Math.cos(L.yaw) * back - Math.sin(L.yaw) * .35;
-        if(Math.hypot(tx - p.x, tz - p.z) > .25){ stepTowards(p, tx, tz, dt, L.speed * 1.25); walking = true; }
+        if(p.lYaw == null){ p.lYaw = L.yaw; p.lx = L.x; p.lz = L.z; }
+        const mx = L.x - p.lx, mz = L.z - p.lz; p.lx = L.x; p.lz = L.z;
+        if(mx * mx + mz * mz > 1e-6){
+          // follow the direction the leader actually walks, not where it faces while standing
+          let dl = Math.atan2(mx, mz) - p.lYaw; while(dl > Math.PI) dl -= Math.PI * 2; while(dl < -Math.PI) dl += Math.PI * 2;
+          p.lYaw += dl * Math.min(1, dt * 5);
+        }
+        const tx = L.x - Math.sin(p.lYaw) * back + Math.cos(p.lYaw) * .35, tz = L.z - Math.cos(p.lYaw) * back - Math.sin(p.lYaw) * .35;
+        const d = Math.hypot(tx - p.x, tz - p.z);
+        if(p.chasing ? d < .12 : d > .7) p.chasing = !p.chasing;
+        if(p.chasing){
+          const sp = THREE.MathUtils.clamp(d * 2.2, .5, L.speed * 1.4);
+          stepTowards(p, tx, tz, dt, sp); walking = true;
+          if(d < .3) p.targetYaw = L.yaw;
+        }
         else if(!p.act) p.targetYaw = L.yaw;
         if(L.act && !p.act && Math.random() < .02){ p.act = L.act; p.actT = L.actT; }
       } else if(!reduce){
@@ -1509,7 +1524,11 @@ function build3D(){
   const CLIP_ANIMAL = {idle:'idle', walk:'walk', wave:'gesture-positive', hop:'dance', eat:'eat', photo:'idle'};
   function driveAnim(anim, key, dt, speed){
     let name = anim.clips[key] || 'idle'; if(!anim.actions[name]) name = 'idle';
-    if(anim.cur !== name){
+    anim.since = (anim.since || 0) + dt;
+    // walk <-> idle must hold a moment before switching again, or a clip restarting every frame looks like shaking
+    const quick = name === 'walk' || name === 'idle';
+    if(anim.cur !== name && (!anim.cur || !quick || anim.since > .35)){
+      anim.since = 0;
       const next = anim.actions[name], prev = anim.actions[anim.cur];
       next.reset(); next.setLoop(key === 'hop' && anim.clips === CLIP_PERSON ? THREE.LoopOnce : THREE.LoopRepeat); next.clampWhenFinished = true;
       next.fadeIn(.2).play(); if(prev) prev.fadeOut(.2);
