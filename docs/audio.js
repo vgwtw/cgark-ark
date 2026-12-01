@@ -19,6 +19,8 @@
   const midi = n => 440 * Math.pow(2, (n - 69) / 12);
 
   function unlock(){
+    // the gesture that first creates or wakes the audio only turns sound on (see toggle below)
+    if(!ctx || ctx.state !== 'running') unlockedAt = performance.now();
     if(!ctx){
       const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
       ctx = new AC();
@@ -31,7 +33,7 @@
       const d = noiseBuf.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
     const go = () => { if(want !== playing) startMusic(want); refresh(); };
-    if(ctx.state !== 'running'){ unlockedAt = performance.now(); ctx.resume().then(go, () => {}); } else go();
+    if(ctx.state !== 'running') ctx.resume().then(go, () => {}); else go();
   }
   ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, unlock, true));
   document.addEventListener('visibilitychange', () => {
@@ -73,7 +75,7 @@
     select(t){ tone(660, t, .1, {gain:.07}); tone(990, t + .07, .14, {gain:.07}); },
     blip(t){
       if(t - lastBlip < .055) return; lastBlip = t;
-      tone([620, 700, 780, 700][Math.floor(Math.random() * 4)], t, .045, {type:'square', gain:.018, lp:2400});
+      tone([620, 700, 780, 700][Math.floor(Math.random() * 4)], t, .07, {type:'triangle', attack:.003, gain:.03, lp:2400});
     },
     ding(t){ tone(1318, t, .5, {type:'sine', gain:.08}); tone(1046, t + .14, .7, {type:'sine', gain:.08}); },
     chime(t){ [72, 76, 79, 84].forEach((n, i) => { tone(midi(n), t + i * .1, .7, {type:'sine', gain:.07}); tone(midi(n + 12), t + i * .1, .35, {type:'triangle', gain:.02}); }); },
@@ -81,13 +83,13 @@
     horn(t){
       [110, 164.8].forEach(f => { tone(f, t, 1.6, {type:'sawtooth', attack:.12, gain:.06, lp:700}); tone(f * 1.005, t, 1.6, {type:'sawtooth', attack:.12, gain:.04, lp:700}); });
     },
-    pop(t){ for(let i = 0; i < 4; i++){ const s = t + i * .05 + Math.random() * .03; noise(s, .07, {freq:2400 + Math.random() * 1500, q:2, gain:.12}); tone(300, s, .08, {slide:900, gain:.04}); } },
+    pop(t){ for(let i = 0; i < 4; i++){ const s = t + i * .07 + Math.random() * .03, f = 700 + Math.random() * 300; tone(f, s, .09, {type:'sine', slide:f * .35, slideT:.05, attack:.002, gain:.12}); noise(s, .09, {filter:'lowpass', freq:3000, attack:.004, gain:.03}); } tone(500, t + .02, .18, {slide:1100, slideT:.12, attack:.01, gain:.035}); },
     firework(t){
       noise(t, .55, {filter:'highpass', freq:600, sweep:3500, attack:.4, gain:.03});
       noise(t + .55, 1.1, {filter:'lowpass', freq:500, sweep:120, gain:.25});
-      for(let i = 0; i < 9; i++) noise(t + .7 + Math.random() * .7, .03, {filter:'highpass', freq:4000, gain:.06});
+      for(let i = 0; i < 9; i++) hat(t + .7 + Math.random() * .8, .03 + Math.random() * .02, .12, sfxBus);
     },
-    shutter(t){ noise(t, .025, {filter:'highpass', freq:3000, gain:.12}); noise(t + .06, .04, {filter:'highpass', freq:2500, gain:.1}); },
+    shutter(t){ noise(t, .06, {freq:2200, q:.8, attack:.002, gain:.07}); tone(1400, t, .05, {type:'triangle', slide:700, attack:.002, gain:.03}); noise(t + .08, .08, {freq:1600, q:.8, attack:.003, gain:.06}); tone(900, t + .08, .06, {type:'triangle', slide:500, attack:.003, gain:.025}); },
     fanfare(t){
       [60, 64, 67].forEach((n, i) => tone(midi(n + 12), t + i * .1, .18, {gain:.08}));
       [60, 64, 67, 72].forEach(n => tone(midi(n + 12), t + .32, 1.1, {gain:.05, attack:.02}));

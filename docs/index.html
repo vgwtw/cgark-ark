@@ -2166,6 +2166,17 @@ function build3D(){
     exit.psi += (target - exit.psi) * Math.min(1, dt * 1.2);
     harborPoseFor(P, exit.psi);
   }
+  // back to the berth at the cruise terminal, undoing a departure so the ark counts as docked again
+  function dock(){
+    const H = sceneries.harbor; if(!H) return;
+    if(trans){ if(trans.prev) trans.prev.visible = false; trans.next.visible = false; trans = null; }
+    exit = null;
+    Object.keys(sceneries).forEach(id => { if(id !== 'harbor' && sceneries[id]) sceneries[id].visible = false; });
+    H.visible = true; harborPoseFor([0, 0], 0); H.userData.gang.visible = true;
+    sailing = false; station = 'harbor'; showCaption(STATIONS[0]); travel.target = .25;
+    $('#departBtn').hidden = false; $('#routeBar').hidden = true;
+    if(!focused) flyTo(harborPose());
+  }
   $('#departBtn').onclick = depart;
   $('#chooserSkip').onclick = () => { $('#chooser').hidden = true; };
   $('#pickBtn').onclick = () => { if(MODE === 'play') $('#chooser').hidden = false; else window.open(playURL(), '_blank', 'noopener'); };
@@ -2726,7 +2737,7 @@ function build3D(){
     // a new boarder beats whatever the screen was doing: drop the drag pause, close the cabin panel, sail home
     director.pausedUntil = 0;
     if($('#panel').classList.contains('open')) close();
-    if(station !== 'harbor' && !trans) goStation('harbor');
+    if(!dockedForQueue()) dock();
   }
   let lastRelease = 0;
   function updateQueue(now){
@@ -2801,7 +2812,8 @@ function build3D(){
     boarding:  [{news:'新船員報到中', line:'歡迎登船，這邊請！', fx:'party'}],
     contact:   [{news:'收到來自岸上的訊號', line:'這裡是方舟，收到請回答！', fx:'flash'}]
   };
-  const director = {mode:'idle', until:0, pausedUntil:0, seq:0, order:[], ev:null};
+  const director = {mode:'idle', until:0, pausedUntil:0, seq:0, order:[], ev:null, lastInput:performance.now()};
+  ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { director.lastInput = performance.now(); }, {capture:true, passive:true}));
   function blocksEventCam(p){
     // during a cabin event, hide whoever wanders through the corridor between the camera and the cabin
     const E = director.ev; if(!E || inWorld(p) || p.z < CAB_FRONT - .1) return false;
@@ -2884,6 +2896,12 @@ function build3D(){
     updateQueue(now);
     // boarded guests wander off to the lower decks when nobody is watching the gangway
     if(director.mode !== 'queue') guests.forEach(g => { if(g.mode === 'roam' && g.relocateAt < now){ g.relocateAt = Infinity; if(Math.random() < .7) placeOnDeck(g); } });
+    // nobody has touched the screen for a while: tidy up whatever a visitor left (open panel, tour, a voyage) and go back to the show
+    if(!editMode && now - director.lastInput > 45000 && ($('#panel').classList.contains('open') || !dockedForQueue())){
+      if($('#panel').classList.contains('open')) close();
+      if(!dockedForQueue()) dock();
+      director.pausedUntil = 0; director.until = now + 1500; director.lastInput = now;
+    }
     if(editMode || now < director.pausedUntil || $('#panel').classList.contains('open') || !dockedForQueue()) return;
     const busy = line.length > 0 || boardingNow() > 0;
     if(busy){
