@@ -194,22 +194,11 @@ body.in-game{overflow:hidden}
 .hot:not(.done):hover,.hot:focus-visible{background:var(--c);color:#0a1d2b;outline:none}
 .hot:not(.done):hover small,.hot:focus-visible small{color:#0a1d2b}
 .hot:not(.done){animation:hotpulse 1.8s ease-in-out infinite}
-/* satisfaction hearts above each mentor (filled by the answers that match that mentor's course) */
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.vn-moods{position:absolute;inset:0;pointer-events:none;z-index:2}
-.vn-moods[hidden]{display:none}
-.mood{position:absolute;left:0;top:0;display:flex;gap:3px;padding:4px 8px;border-radius:999px;background:rgba(10,29,43,.72);border:1.5px solid color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--c) 45%,transparent)}
-.mood i{width:18px;height:18px;display:block;background:rgba(255,255,255,.22);-webkit-mask:var(--heart) center/contain no-repeat;mask:var(--heart) center/contain no-repeat;transition:background .3s}
-.mood i.on{background:#ff6b8a}
-.mood i.pop{animation:heartpop .6s cubic-bezier(.2,1.6,.4,1)}
-.mood.cheer{animation:moodcheer .7s ease-out}
-.mood .fly{position:absolute;left:50%;top:-4px;width:22px;height:22px;margin-left:-11px;background:#ff6b8a;-webkit-mask:var(--heart) center/contain no-repeat;mask:var(--heart) center/contain no-repeat;animation:heartfly 1.3s ease-out forwards}
-@keyframes heartpop{0%{transform:scale(.3)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
-@keyframes moodcheer{30%{box-shadow:0 0 26px var(--c);border-color:var(--c)}}
-@keyframes heartfly{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-46px) scale(1.25);opacity:0}}
-:root{--heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-10-9.2C.4 8.7 2.3 4.5 6.3 4.5c2.3 0 3.9 1.3 5.7 3.4 1.8-2.1 3.4-3.4 5.7-3.4 4 0 5.9 4.2 4.3 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E")}
-@media (max-width:760px),(max-height:500px){.mood{padding:3px 6px;gap:2px}.mood i{width:14px;height:14px}}
-@media (prefers-reduced-motion:reduce){.mood i.pop,.mood.cheer,.mood .fly{animation:none}}
+.vn-hint{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2;pointer-events:none;background:rgba(10,29,43,.85);border:1px solid rgba(255,200,87,.6);color:var(--lamp);border-radius:999px;padding:8px 18px;font-weight:700;font-size:15px;white-space:nowrap;animation:hintbob 2.2s ease-in-out infinite}
+.vn-hint[hidden]{display:none}
+@keyframes hintbob{50%{transform:translate(-50%,-4px)}}
+@media (prefers-reduced-motion:reduce){.vn-hint{animation:none}}
 /* mentors glow in 3D and are tapped directly; the buttons stay only for keyboard users */
 .vn-hots .hot{opacity:0}
 .vn-hots .hot:focus-visible{opacity:1}
@@ -292,7 +281,7 @@ body.in-game{overflow:hidden}
 .rotate-hint .btn{margin-top:6px}
 @keyframes turnPhone{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){.rotate-hint .phone{animation:none;transform:rotate(-90deg)}}
-@media (orientation:portrait) and (max-width:760px){body.in-game:not(.rotate-ok) .rotate-hint{display:grid}}
+@media (orientation:portrait) and (max-width:760px){body.in-game:not(.rotate-ok):not(.in-result) .rotate-hint{display:grid}}
 
 /* sound toggle (sounds are made in docs/audio.js) */
 .snd{position:absolute;right:12px;bottom:60px;z-index:6;display:flex;gap:6px;align-items:center;font:inherit;font-size:13px;color:var(--ink);background:rgba(10,29,43,.86);border:1px solid var(--line);border-radius:999px;padding:7px;cursor:pointer}
@@ -404,7 +393,7 @@ body.mode-screen .ticker .tk{font-size:16px}
     <div class="vn" id="vnLayer" hidden>
       <div class="vn-top"><div><b id="vnTitle">登船面試</b><span id="vnIntro"></span></div><span class="vn-progress sr-only" id="vnProgress" aria-live="polite"></span><button class="btn ghost" id="vnQuit" type="button">離開面試</button></div>
       <div class="vn-loading" id="vnLoading">業師們正在就座…</div>
-      <div class="vn-moods" id="vnMoods" aria-hidden="true"></div>
+      <div class="vn-hint" id="vnHint" hidden>點一位業師，開始面試</div>
       <div class="vn-hots" id="vnHots" hidden></div>
       <div class="vn-dialog" id="vnDialog" hidden>
         <img class="vn-portrait" id="vnPortrait" alt="">
@@ -1188,7 +1177,7 @@ function build3D(){
 
   /* ---------- movers: everyone and everything that walks ---------- */
   const movers = [];
-  const isPet = p => p.kind === 'animal' || p.kind === 'you' || p.kind === 'guest';
+  const isPet = p => p.kind === 'animal' || p.kind === 'you' || p.kind === 'guest' || p.kind === 'crowd';
   const inWorld = p => p.mode === 'board' || p.mode === 'queue';   // on the quay or gangway, outside the ark
   function addMover(o){
     const m = Object.assign({path:[], wait:rand(0, 3), phase:rand(0, 6), act:null, actT:0, yaw:0, targetYaw:0, radius:.32, speed:1, mode:'roam'}, o);
@@ -1630,7 +1619,7 @@ function build3D(){
     } else swapMesh(p, makeCharacter(lookOf(p), p.kind));
   };
   const charsReady = Promise.all(BODIES.map(k => loadGLB('chars/character-' + k).then(g => { charLib[k] = {g, info:analyzeChar(g)}; }))).then(() => {
-    movers.forEach(p => { if(p.kind !== 'animal' && p.kind !== 'you') rebuildMover(p); });
+    movers.forEach(p => { if(!isPet(p)) rebuildMover(p); });
     rebuildMover(officer);
   }).catch(err => console.warn('Character models unavailable, keeping simple figures.', err));
 
@@ -2259,34 +2248,58 @@ function build3D(){
     if(kind === 'tie'){ box(g, w * .09, h * .2, w * .03, '#c0392b', 0, h * .18, fz * .98); box(g, w * .12, w * .07, w * .04, '#c0392b', 0, h * .3, fz * .98); }
     return h;
   }
-  // rim light: a fresnel glow added to the model's own materials (cloned, so the ark's animals stay plain)
-  function addRim(wrap, color){
-    const rim = {color:{value:new THREE.Color(color)}, k:{value:0}};
-    wrap.traverse(o => {
-      if(!o.isMesh) return;
-      const one = mt => {
-        if(!mt || !mt.isMeshStandardMaterial) return mt;
-        const c = mt.clone();
-        c.onBeforeCompile = sh => {
-          sh.uniforms.rimColor = rim.color; sh.uniforms.rimK = rim.k;
-          sh.fragmentShader = 'uniform vec3 rimColor;\nuniform float rimK;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
-            '#include <emissivemap_fragment>\n  totalEmissiveRadiance += rimColor * rimK * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 1.2);');
-        };
-        c.customProgramCacheKey = () => 'rim';
-        return c;
-      };
-      o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material);
+  // Happy face for a mentor whose questions are done: over each eye, a patch in the face's own colour
+  // (read from the model's colour map) with a "^" squint and a little blush. Eye layout measured from the
+  // Kenney cube-pet models: right eye x .06–.46 on the face plane z .635, mirrored for the left eye.
+  const EYE_Y = {lion:.642, tiger:.642};
+  function happyFace(wrap, species){
+    let body = null; wrap.traverse(o => { if(o.isMesh && o.name === 'body') body = o; });
+    const map = body && body.material && body.material.map; if(!map || !map.image) return null;
+    const x0 = .06, x1 = .46, y0 = EYE_Y[species] || .592, y1 = y0 + .32, zEye = .635;
+    const img = map.image, cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+    const c2 = cv.getContext('2d'); c2.drawImage(img, 0, 0);
+    const pix = c2.getImageData(0, 0, cv.width, cv.height).data;
+    const geo = body.geometry, pos = geo.attributes.position, uv = geo.attributes.uv, idx = geo.index;
+    const vi = n => idx ? idx.getX(n) : n, tris = (idx ? idx.count : pos.count) / 3;
+    const colourAt = (px, py) => {
+      // texture colour of the front-most forward-facing triangle on the eye plane under (px, py)
+      let best = null, bz = -1e9;
+      for(let t = 0; t < tris; t++){
+        const a = vi(t * 3), b = vi(t * 3 + 1), c = vi(t * 3 + 2);
+        const za = pos.getZ(a), zb = pos.getZ(b), zc = pos.getZ(c);
+        if(Math.max(za, zb, zc) - Math.min(za, zb, zc) > .01 || za < zEye - .02 || za > zEye + .06 || za < bz) continue;
+        const ax = pos.getX(a), ay = pos.getY(a), bx = pos.getX(b), by = pos.getY(b), cx = pos.getX(c), cy = pos.getY(c);
+        const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if(Math.abs(d) < 1e-9) continue;
+        const l1 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / d, l2 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / d, l3 = 1 - l1 - l2;
+        if(l1 < -1e-4 || l2 < -1e-4 || l3 < -1e-4) continue;
+        const u = l1 * uv.getX(a) + l2 * uv.getX(b) + l3 * uv.getX(c), v = l1 * uv.getY(a) + l2 * uv.getY(b) + l3 * uv.getY(c);
+        const X = Math.min(cv.width - 1, Math.max(0, Math.floor(u * cv.width))), Y = Math.min(cv.height - 1, Math.max(0, Math.floor((map.flipY ? 1 - v : v) * cv.height))), k = (Y * cv.width + X) * 4;
+        bz = za; best = [pix[k], pix[k + 1], pix[k + 2]];
+      }
+      return best;
+    };
+    // the most common colour around the eye (above, outside, inside, below)
+    const around = [[(x0 + x1) / 2, y1 + .03], [x1 + .03, (y0 + y1) / 2], [x0 - .03, (y0 + y1) / 2], [(x0 + x1) / 2, y0 - .03], [x1 + .02, y1 + .02]].map(([px, py]) => colourAt(px, py)).filter(Boolean);
+    const votes = {}; around.forEach(c => { const key = c.map(v => v >> 4).join(','); (votes[key] = votes[key] || {n:0, c}).n += 1; });
+    const skin = (Object.values(votes).sort((a, b) => b.n - a.n)[0] || {c:[224, 150, 90]}).c;
+    const lum = .3 * skin[0] + .59 * skin[1] + .11 * skin[2], ink = lum < 110 ? '#f3f3f7' : '#2f3240';
+    const W = 128, H = Math.round(128 * (y1 - y0 + .06) / (x1 - x0 + .06));
+    const g = new THREE.Group(); g.visible = false;
+    [-1, 1].forEach(side => {
+      const tex = canvasTex(W, H, g2 => {
+        g2.clearRect(0, 0, W, H);
+        g2.fillStyle = `rgb(${skin.join(',')})`; g2.beginPath();
+        if(g2.roundRect) g2.roundRect(2, 2, W - 4, H - 4, Math.min(W, H) * .42); else g2.rect(2, 2, W - 4, H - 4);
+        g2.fill();
+        g2.strokeStyle = ink; g2.lineWidth = W * .1; g2.lineCap = 'round';
+        g2.beginPath(); g2.moveTo(W * .2, H * .6); g2.quadraticCurveTo(W * .5, H * .08, W * .8, H * .6); g2.stroke();
+        g2.fillStyle = 'rgba(255,105,140,.6)'; g2.beginPath(); g2.ellipse(side > 0 ? W * .74 : W * .26, H * .86, W * .17, H * .09, 0, 0, 7); g2.fill();
+      });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + .06, y1 - y0 + .06), new THREE.MeshStandardMaterial({map:tex, transparent:true, roughness:.9, metalness:0}));
+      m.position.set(side * (x0 + x1) / 2, (y0 + y1) / 2, zEye + .006); g.add(m);
     });
-    return rim;
-  }
-  let haloTexture = null;
-  function haloTex(){
-    if(haloTexture) return haloTexture;
-    const c = document.createElement('canvas'); c.width = c.height = 128;
-    const g2 = c.getContext('2d'), gr = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-    g2.fillStyle = gr; g2.fillRect(0, 0, 128, 128);
-    return haloTexture = new THREE.CanvasTexture(c);
+    body.add(g);
+    return g;
   }
   function mentorAt(e){
     if(!game.active || !$('#vnDialog').hidden || !$('#vnResult').hidden) return null;
@@ -2343,20 +2356,16 @@ function build3D(){
       dressMentor(roomA.wrap, m.costume);
       roomA.wrap.scale.setScalar(2.1 / roomA.height);
       roomA.wrap.position.set(x, .45, -1.9); S.add(roomA.wrap);
-      const rim = addRim(roomA.wrap, m.color);
-      // soft coloured backlight behind the mentor, pulsing with the rim light
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex(), color:m.color, blending:THREE.AdditiveBlending, transparent:true, depthWrite:false, opacity:0}));
-      halo.scale.set(4.6, 4.6, 1); halo.position.set(x, 1.7, -2.9); S.add(halo);
+      const happy = happyFace(roomA.wrap, m.animal);
       const hitBox = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.4, 2.4), new THREE.MeshBasicMaterial({visible:false}));
       hitBox.position.set(x, 2, -1.6); hitBox.userData.mentor = m.id; S.add(hitBox);
       const pa = makeAnimal(g, m.animal); dressMentor(pa.wrap, m.costume);
       game.portraits[m.id] = renderPortrait(pa.wrap);
       const pl = panel(S, 2.6, .81, plaque(m.name, m.id + ' · 2027', m.color), x, .45, .26);
-      game.mentors.push({m, wrap:roomA.wrap, anim:roomA.anim, x, rim, halo, hitBox, head:new THREE.Vector3(x, 3.5, -1.9)});
+      game.mentors.push({m, wrap:roomA.wrap, anim:roomA.anim, x, happy, hitBox, head:new THREE.Vector3(x, 3.5, -1.9)});
     }
     const cam = new THREE.PerspectiveCamera(40, 1, .1, 200); cam.position.set(0, 3.5, 12.5); cam.lookAt(0, 1.9, -1.2);
     game.scene = S; game.camera = cam; game.built = true;
-    $('#vnMoods').innerHTML = game.mentors.map(o => `<div class="mood" data-id="${o.m.id}" style="--c:${o.m.color}"><i></i><i></i><i></i></div>`).join('');
     $('#vnHots').innerHTML = game.mentors.map(o => `<button type="button" class="hot" data-id="${o.m.id}" style="--c:${o.m.color}"><img src="${game.portraits[o.m.id]}" alt=""><span><b>${esc(o.m.name)}</b><small>${esc(o.m.course.name)}</small></span><i aria-hidden="true">✓</i></button>`).join('');
   }
   async function placePlayer(){
@@ -2372,17 +2381,6 @@ function build3D(){
       cam.position.set(0, 2.2 + dist * .1, dist); cam.lookAt(0, asp < .9 ? 2.4 : 1.9, -1.2); cam.updateProjectionMatrix();
     }
     game.mentors.forEach(o => { if(o.cheer > 0) o.cheer -= dt; driveAnim(o.anim, o.cheer > 0 ? 'hop' : game.current && game.current.m.id === o.m.id ? 'wave' : 'idle', dt, 1); });
-    const moodV = new THREE.Vector3();
-    document.querySelectorAll('#vnMoods .mood').forEach((el, i) => {
-      const o = game.mentors[i]; moodV.set(o.x, 3.75, -1.9).project(game.camera);
-      el.style.transform = `translate(${(moodV.x * .5 + .5) * w}px, ${(-moodV.y * .5 + .5) * h}px) translate(-50%,-100%)`;
-    });
-    const now = performance.now() / 1000, choosing = $('#vnDialog').hidden && $('#vnResult').hidden;
-    game.mentors.forEach((o, i) => {
-      const target = !choosing || game.done[o.m.id] ? 0 : game.hover === o.m.id ? 3.2 : reduce ? 1.8 : 1.3 + 1.1 * (.5 + .5 * Math.sin(now * 3 - i * .7));
-      o.rim.k.value += (target - o.rim.k.value) * Math.min(1, dt * 8);
-      o.halo.material.opacity = Math.min(.95, o.rim.k.value * .32);
-    });
     if(game.player) driveAnim(game.player.anim, 'idle', dt, 1);
     const v3 = new THREE.Vector3();
     document.querySelectorAll('#vnHots .hot').forEach((el, i) => {
@@ -2399,7 +2397,7 @@ function build3D(){
     el.onclick = () => { if(game.typing){ clearInterval(game.typing); game.typing = null; el.textContent = text; done && done(); } };
   }
   function showLine(o, text, buttons){
-    $('#vnDialog').hidden = false; $('#vnHots').hidden = true;
+    $('#vnDialog').hidden = false; $('#vnHots').hidden = true; $('#vnHint').hidden = true;
     $('#vnPortrait').src = game.portraits[o.m.id]; $('#vnDialog').style.setProperty('--c', o.m.color);
     $('#vnName').textContent = o.m.name; $('#vnCourse').textContent = o.m.course.name;
     const opts = $('#vnOptions'); opts.innerHTML = '';
@@ -2416,54 +2414,39 @@ function build3D(){
     const q = byI.question || m.question, options = byI.options || m.options;
     showLine(o, m.greet, [{label:'請問吧！', go:() => showLine(o, q, options.map(op => ({label:op.text, go:() => {
       Object.entries(op.score || {}).forEach(([k, v]) => game.scores[k] = (game.scores[k] || 0) + v);
-      refreshMoods(new Set(Object.keys(op.score || {}))); snd('chime');
-      game.done[id] = true;
+      game.done[id] = true; o.cheer = 2.2; if(o.happy) o.happy.visible = true; snd('chime');
       const left = IV.mentors.length - Object.keys(game.done).length;
       showLine(o, op.reply, [{label: left ? `謝謝！（還有 ${left} 位業師）` : '謝謝！看看我的面試結果', go:() => { closeDialog(); if(!left) showResult(); }}]);
     }})))}]);
   }
-  // satisfaction: each matching answer (3 points to a course) fills one of that mentor's three hearts
-  function refreshMoods(cheer){
-    game.mentors.forEach(o => {
-      const el = document.querySelector(`#vnMoods .mood[data-id="${o.m.id}"]`); if(!el) return;
-      const n = Math.min(3, Math.round((game.scores[o.m.id] || 0) / 3)), hearts = el.querySelectorAll('i');
-      hearts.forEach((hEl, k) => {
-        const was = hEl.classList.contains('on');
-        hEl.classList.toggle('on', k < n);
-        if(cheer && !was && k < n){ hEl.classList.remove('pop'); void hEl.offsetWidth; hEl.classList.add('pop'); }
-      });
-      if(cheer && cheer.has(o.m.id)){
-        o.cheer = 2.2; el.classList.remove('cheer'); void el.offsetWidth; el.classList.add('cheer');
-        if(!reduce){ const f = document.createElement('span'); f.className = 'fly'; el.appendChild(f); setTimeout(() => f.remove(), 1400); }
-      }
-    });
-  }
-  function closeDialog(){ clearInterval(game.typing); game.current = null; $('#vnDialog').hidden = true; $('#vnHots').hidden = false; $('#vnProgress').textContent = `已面試 ${Object.keys(game.done).length} / ${IV.mentors.length}・點發光的業師`; }
+  const resetFaces = () => game.mentors.forEach(o => { if(o.happy) o.happy.visible = !!game.done[o.m.id]; });
+  function closeDialog(){ clearInterval(game.typing); game.current = null; $('#vnDialog').hidden = true; $('#vnHots').hidden = false; $('#vnProgress').textContent = `已面試 ${Object.keys(game.done).length} / ${IV.mentors.length}`; $('#vnHint').hidden = Object.keys(game.done).length > 0; }
   function ranking(){ return IV.mentors.map((m, i) => ({m, s:game.scores[m.id] || 0, i})).sort((a, b) => b.s - a.s || a.i - b.i); }
   function showResult(){
     const r = ranking(), top = r[0].m, end = IV.endings[top.id] || {title:'', text:''};
     game.result = {top:top.id, picks:[r[0].m.id, r[1].m.id], title:end.title};
-    $('#vnHots').hidden = true; $('#vnMoods').hidden = true; $('#vnResult').hidden = false; snd('fanfare');
+    $('#vnHots').hidden = true; $('#vnHint').hidden = true; $('#vnResult').hidden = false; document.body.classList.add('in-result'); snd('fanfare');
     $('#rTitle').textContent = fillText(end.title); $('#rText').textContent = fillText(end.text);
     $('#rCourses').innerHTML = [r[0], r[1]].map((x, k) => `<li style="--c:${x.m.color}"><img src="${game.portraits[x.m.id]}" alt=""><div><small>${k ? '也很適合你' : '最推薦'}・${esc(x.m.name)}</small><b>${esc(x.m.course.name)}</b><span>${esc(x.m.course.blurb)}</span></div></li>`).join('');
     $('#fTitle').textContent = IV.form.title; $('#fNote').textContent = IV.form.note; $('#fConsentText').textContent = IV.form.consent;
-    $('#fName').focus({preventScroll:true});
+    // focus the heading, not the name field, so phones don't throw up the keyboard over the results
+    $('#vnResult').scrollTop = 0; $('#rTitle').setAttribute('tabindex', '-1'); $('#rTitle').focus({preventScroll:true});
   }
   async function startGame(){
     if(!IV){ $('#hint').textContent = '面試資料載入失敗，請重新整理。'; return; }
     $('#chooser').hidden = true;
     stage.classList.add('game'); document.body.classList.add('in-game');
     $('#vnLayer').hidden = false; $('#vnLoading').hidden = false; $('#vnResult').hidden = true; $('#vnDialog').hidden = true;
-    game.done = {}; game.scores = {}; game.result = null; refreshMoods();
+    game.done = {}; game.scores = {}; game.result = null; resetFaces(); document.body.classList.remove('in-result');
     try{ await charsReady; await buildRoom(); await placePlayer(); }
     catch(err){ console.warn(err); $('#vnLoading').textContent = '面試間載入失敗，請重新整理再試一次。'; return; }
-    game.active = true; $('#vnLoading').hidden = true; $('#vnHots').hidden = false; $('#vnMoods').hidden = false; refreshMoods();
+    game.active = true; $('#vnLoading').hidden = true; $('#vnHots').hidden = false; resetFaces();
     $('.vn-top').insertBefore($('#sndBtn'), $('#vnQuit')); snd('select');
     $('#vnTitle').textContent = `${game.nick}的登船面試`; $('#vnIntro').textContent = IV.intro; closeDialog();
   }
   function quitGame(){
     game.active = false; clearInterval(game.typing);
-    stage.classList.remove('game'); document.body.classList.remove('in-game'); $('#vnLayer').hidden = true;
+    stage.classList.remove('game'); document.body.classList.remove('in-game', 'in-result'); $('#vnLayer').hidden = true;
     stage.insertBefore($('#sndBtn'), $('#voyage'));
   }
   /* start screen */
@@ -2713,16 +2696,20 @@ function build3D(){
 
   /* ================= broadcast (index.html): boarding queue on the quay + auto director ================= */
   function playURL(){ const u = (window.ARK_CONFIG || {}).playUrl; return u || new URL('play.html', location.href).href; }
-  const guests = [], line = [];          // line = guests waiting on the quay, first in line at [0]
-  const GANG_FOOT = [-34, .6, -7.5];
+  // line = everyone waiting on the quay, first in line at [0]: players' animals (revealed) in front,
+  // then a crowd of mystery silhouettes that stands there all day; a finished interview turns the
+  // front-most silhouette into that player's animal
+  const guests = [], line = [];
+  const GANG_FOOT = [-28.7, .6, -6.9];   // where the ramp meets the pier
   const GANG_ROUTE = [[-28, .6, -5.4], [-13.4, 7.85, -5.4], [-12.9, 7.85, -3.6], [-11.6, 7.85, -2.2], [-10.6, 7.85, 1.9]];
-  const ROW = 10, MAX_ON_DECK = 30;
-  function queueSlot(p){
-    // a snaking line along the pier's front edge, right under the gangway (land is x -37..-5, z < -6 here)
-    const i = Math.max(0, line.indexOf(p)), r = Math.floor(i / ROW), k = i % ROW;
-    const kk = r % 2 ? ROW - 1 - k : k;
-    return [GANG_FOOT[0] + 1.6 + kk * 1.5, GANG_FOOT[1], GANG_FOOT[2] - 1.1 - r * 1.5];
+  const ROW = 6, CROWD = 15, MAX_ON_DECK = 30;
+  function slotAt(i){
+    // snake west from the foot of the gangway, then back east one row further from the edge (land is x -37..-5, z < -6)
+    const r = Math.floor(i / ROW), k = i % ROW, kk = r % 2 ? ROW - 1 - k : k;
+    return [GANG_FOOT[0] - kk * 1.45, GANG_FOOT[1], GANG_FOOT[2] - r * 1.5];
   }
+  const queueSlot = p => slotAt(Math.max(0, line.indexOf(p)));
+  const realsInLine = () => line.filter(p => !p.mystery).length;
   const dockedForQueue = () => !!sceneries.harbor && sceneries.harbor.visible && !sailing && !exit && !trans && station === 'harbor';
   const boardingNow = () => guests.filter(g => g.mode === 'board').length;
   function placeOnDeck(p, ln){
@@ -2772,10 +2759,19 @@ function build3D(){
         placeOnDeck(p);
         if(!backlog) say(p, `<b>${esc(e.nick)}</b>上船了！`, 3000, true);
       } else {
-        line.push(p); scene.add(a.wrap); p.bubble.textContent = e.nick;
-        const sp = queueSlot(p); p.mode = 'queue'; p.wx = Math.min(-8, sp[0] + 9); p.wy = sp[1]; p.wz = sp[2]; p.yaw = p.targetYaw = -Math.PI / 2;
+        const mi = line.findIndex(q => q.mystery);
+        scene.add(a.wrap); p.mode = 'queue'; p.bubble.textContent = e.nick;
+        if(mi >= 0){
+          // the front-most silhouette steps forward as this player's animal
+          const m = line[mi]; line[mi] = p;
+          p.wx = m.wx; p.wy = m.wy; p.wz = m.wz; p.yaw = p.targetYaw = m.yaw;
+          removeCrowd(m); reveal(p);
+        } else {
+          line.push(p);
+          const sp = queueSlot(p); p.wx = sp[0] - 4; p.wy = sp[1]; p.wz = sp[2] - 4; p.yaw = p.targetYaw = Math.PI / 2;
+        }
         p.bubble.classList.add('show');
-        if(!backlog){ showNews('新船員', `${e.nick}（${s.name}・${s.skill}）面試通過，到碼頭排隊登船！`, 4200); snd('chime'); }
+        showNews('新船員', `${e.nick}（${s.name}・${s.skill}）面試通過，到碼頭排隊登船！`, 4200); snd('chime');
       }
       trimGuests();
     }).catch(err => console.warn(err));
@@ -2786,21 +2782,72 @@ function build3D(){
     if($('#panel').classList.contains('open')) close();
     if(!dockedForQueue()) dock();
   }
-  let lastRelease = 0;
+  /* the mystery crowd */
+  const SILHOUETTE = new THREE.MeshLambertMaterial({color:'#2c3b4b', emissive:'#101b26'});
+  let crowdPending = 0;
+  function fillCrowd(walkIn){
+    if(MODE !== 'show') return;
+    while(line.length + crowdPending < CROWD){
+      crowdPending += 1;
+      const species = pick(SKILLS).animal;
+      loadPet(species).then(g => {
+        crowdPending -= 1;
+        const a = makeAnimal(g, species);
+        a.wrap.traverse(o => { if(o.isMesh) o.material = SILHOUETTE; });
+        const k = .7 / a.height; a.wrap.scale.setScalar(k);   // all the same height, so no species gives itself away
+        const m = addMover({kind:'crowd', species, info:{name:'神秘乘客', skill:'？', line:'我還在等面試結果…'}, lane:LANES.TOP, x:0, z:2, speed:1.3, radius:a.radius * k, height:.7, anim:a.anim, bubbleClass:'guest'});
+        m.mesh = a.wrap; m.mystery = true; m.mode = 'queue'; scene.add(a.wrap);
+        line.push(m);
+        const sp = queueSlot(m);
+        // the first crowd simply stands there; later ones stroll in from the back of the pier
+        if(walkIn){ m.wx = sp[0] + rand(-2, 2); m.wy = sp[1]; m.wz = sp[2] - 6; } else { m.wx = sp[0]; m.wy = sp[1]; m.wz = sp[2]; }
+        m.yaw = m.targetYaw = Math.atan2(GANG_FOOT[0] - m.wx, GANG_FOOT[2] - m.wz);
+      }).catch(err => { crowdPending -= 1; console.warn(err); });
+    }
+  }
+  function removeCrowd(m){
+    if(m.mesh.parent) m.mesh.parent.remove(m.mesh);
+    m.bubble.remove(); clearTimeout(m.sayT);
+    movers.splice(movers.indexOf(m), 1);
+  }
+  function reveal(p){
+    // a puff of sparkles, then the animal pops up to full size
+    burst(scene, new THREE.Vector3(p.wx, p.wy + .8, p.wz), {n:70, speed:2.6, lift:1, size:.16, grav:1.2, drag:.8, dur:1.6, colors:['#ffffff', '#ffc857', '#ff6b8a', '#5fb3e6']});
+    p.act = 'hop'; p.actT = 1.6;
+    if(reduce) return;
+    const t0 = performance.now();
+    const grow = () => {
+      const k = Math.min(1, (performance.now() - t0) / 450), e = 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
+      p.mesh.scale.setScalar(Math.max(.05, e));
+      if(k < 1) requestAnimationFrame(grow); else p.mesh.scale.setScalar(1);
+    };
+    p.mesh.scale.setScalar(.05); grow();
+  }
+  let lastRelease = 0, lastMurmur = 0;
   function updateQueue(now){
-    line.forEach((p, i) => p.bubble.classList.toggle('next', i === 0));
+    line.forEach((p, i) => p.bubble.classList.toggle('next', i === 0 && !p.mystery));
+    const docked = dockedForQueue();
+    line.forEach(p => { if(p.mystery) p.mesh.visible = docked; });
     if(!line.length) return;
-    if(!dockedForQueue()){
-      // the ark left (or is leaving): everyone still waiting hops straight on board
-      line.splice(0).forEach(p => { p.bubble.classList.remove('next'); placeOnDeck(p, LANES.TOP); say(p, `<b>${esc(p.nick)}</b>趕上船了！`, 2600, true); });
+    if(!docked){
+      // the ark left (or is leaving): players still waiting hop straight on board; the crowd stays on the quay
+      for(let i = line.length - 1; i >= 0; i--){
+        const p = line[i]; if(p.mystery) continue;
+        line.splice(i, 1); p.bubble.classList.remove('next'); placeOnDeck(p, LANES.TOP); say(p, `<b>${esc(p.nick)}</b>趕上船了！`, 2600, true);
+      }
       return;
     }
+    // now and then someone in the crowd wonders when it's their turn
+    if(now - lastMurmur > 5000 && Math.random() < .02){
+      const ms = line.filter(p => p.mystery); if(ms.length){ lastMurmur = now; say(pick(ms), pick(['？', '…', '輪到我了嗎？', '我也想上船！']), 1800); }
+    }
     const head = line[0], sp = GANG_FOOT;
-    if(now - lastRelease < (reduce ? 400 : 2600) || Math.hypot(head.wx - sp[0], head.wz - sp[2]) > 3) return;
+    if(head.mystery || now - lastRelease < (reduce ? 400 : 2600) || Math.hypot(head.wx - sp[0], head.wz - sp[2]) > 1.5) return;
     lastRelease = now; line.shift(); head.bubble.classList.remove('next');
     head.bubble.innerHTML = `${esc(head.nick)}・${esc(head.info.skill)}`;
-    head.mode = 'board'; head.route = [GANG_FOOT.slice()].concat(GANG_ROUTE.map(w => w.slice()));
+    head.mode = 'board'; head.route = GANG_ROUTE.map(w => w.slice());
     if(reduce){ head.route = []; finishBoarding(head); }
+    fillCrowd(true);
   }
 
   /* ---- little shows: confetti and fireworks ---- */
@@ -2909,8 +2956,7 @@ function build3D(){
   function queuePose(){
     // the line on the pier, the gangway above it and the ark's stern in one shot, seen from the water
     const {w, h} = viewSize(), aspect = w / h, tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const rows = Math.ceil(Math.max(1, line.length) / ROW);
-    const target = new THREE.Vector3(-19.5, 5, -7 - rows * .5);
+    const target = new THREE.Vector3(-23.5, 4.5, -8);
     const dist = THREE.MathUtils.clamp(23 / (tan * Math.min(aspect, 2)), 36, 95);
     return {pos: target.clone().addScaledVector(new THREE.Vector3(-.08, .42, 1).normalize(), dist), target};
   }
@@ -2950,10 +2996,10 @@ function build3D(){
       director.pausedUntil = 0; director.until = now + 1500; director.lastInput = now;
     }
     if(editMode || now < director.pausedUntil || $('#panel').classList.contains('open') || !dockedForQueue()) return;
-    const busy = line.length > 0 || boardingNow() > 0;
+    const busy = realsInLine() > 0 || boardingNow() > 0;
     if(busy){
       if(director.mode !== 'queue'){ endCabinEvent(); director.mode = 'queue'; director.poseN = -1; showNews('登船時間', '新船員正在碼頭排隊登船！', 5000); snd('horn'); }
-      if(director.poseN !== line.length && !fly){ director.poseN = line.length; flyTo(queuePose()); }
+      if(director.poseN !== realsInLine() && !fly){ director.poseN = realsInLine(); flyTo(queuePose()); }
       director.until = now + 4000;   // linger a moment after the last one is on board
       return;
     }
@@ -2963,6 +3009,7 @@ function build3D(){
   if(MODE === 'show'){
     controls.addEventListener('start', () => pauseDirector());
     if(window.ArkQueue) queueSub = ArkQueue.subscribe((e, o) => addGuest(e, o.backlog), {backlog:12});
+    fillCrowd(false);
     setInterval(refreshCount, 5000);
     const card = $('#qrCard'); card.hidden = false; card.href = playURL();
     try{

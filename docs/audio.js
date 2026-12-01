@@ -85,9 +85,14 @@
     },
     pop(t){ for(let i = 0; i < 4; i++){ const s = t + i * .07 + Math.random() * .03, f = 700 + Math.random() * 300; tone(f, s, .09, {type:'sine', slide:f * .35, slideT:.05, attack:.002, gain:.12}); noise(s, .09, {filter:'lowpass', freq:3000, attack:.004, gain:.03}); } tone(500, t + .02, .18, {slide:1100, slideT:.12, attack:.01, gain:.035}); },
     firework(t){
-      noise(t, .55, {filter:'highpass', freq:600, sweep:3500, attack:.4, gain:.03});
-      noise(t + .55, 1.1, {filter:'lowpass', freq:500, sweep:120, gain:.25});
-      for(let i = 0; i < 9; i++) hat(t + .7 + Math.random() * .8, .03 + Math.random() * .02, .12, sfxBus);
+      // rocket whistle going up, then a sharp crack with a low thump, then sparkling crackles
+      tone(900, t, .6, {type:'sine', slide:2300, slideT:.55, attack:.06, gain:.025});
+      tone(1800, t, .6, {type:'sine', slide:4600, slideT:.55, attack:.06, gain:.006});
+      const b = t + .62;
+      noise(b, .09, {filter:'lowpass', freq:5000, attack:.001, gain:.32});
+      noise(b, .25, {freq:900, q:.7, attack:.001, gain:.16});
+      tone(150, b, .45, {type:'sine', slide:40, slideT:.35, attack:.002, gain:.32});
+      for(let i = 0; i < 10; i++) hat(b + .12 + Math.random() * .7, .025 + Math.random() * .025, .1, sfxBus);
     },
     shutter(t){ noise(t, .06, {freq:2200, q:.8, attack:.002, gain:.07}); tone(1400, t, .05, {type:'triangle', slide:700, attack:.002, gain:.03}); noise(t + .08, .08, {freq:1600, q:.8, attack:.003, gain:.06}); tone(900, t + .08, .06, {type:'triangle', slide:500, attack:.003, gain:.025}); },
     fanfare(t){
