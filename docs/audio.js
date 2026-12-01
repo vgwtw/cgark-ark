@@ -13,7 +13,7 @@
   const KEY = 'cgark-mute';
   let ctx = null, master = null, musicBus = null, sfxBus = null, noiseBuf = null;
   let muted = false; try{ muted = localStorage.getItem(KEY) === '1'; }catch(e){}
-  let want = null, playing = null, sched = null, ambience = null, unlockedAt = -1e9;
+  let want = null, playing = null, sched = null, ambience = null, unlockedAt = -1e9, nowPlaying = '';
   const toggles = [];
 
   const midi = n => 440 * Math.pow(2, (n - 69) / 12);
@@ -100,94 +100,165 @@
   }
 
   /* ---------- background music ---------- */
-  // Both tunes run on a 16th-note grid, one chord per bar, I–V–vi–IV.
-  // harbor: island pop in F (off-beat chord "skank", marimba hook, light swing)
-  // interview: bouncy pop in C (four-on-the-floor kick, syncopated chord stabs, sparkle arpeggio)
-  const THEMES = {
-    harbor:{bpm:116, swing:.14, sea:true,
-      chords:[[53, 57, 60, 65], [48, 52, 55, 60], [50, 53, 57, 62], [46, 50, 53, 58]],
-      kick:[0, 7, 8], clap:[4, 12], hat:[2, 6, 10, 14], stab:[2, 6, 10, 14], stabLen:.09,
-      bass:[[0, 0], [3, 0], [6, 12], [8, 0], [11, 0], [14, 12]],
-      hook:[[0, 2], [3, 1], [6, 2], [8, 3], [10, 2], [12, 1], [14, 0]],
-      hook2:[[0, 3], [2, 2], [4, 1], [7, 2], [10, 0], [12, 1], [13, 2]]},
-    interview:{bpm:128, swing:0, sea:false,
-      chords:[[48, 52, 55, 60], [43, 47, 50, 55], [45, 48, 52, 57], [41, 45, 48, 53]],
-      kick:[0, 4, 8, 12], clap:[4, 12], hat:[2, 6, 10, 14], hat16:true, stab:[0, 3, 6, 10, 12], stabLen:.12,
-      bass:[[0, 0], [2, 12], [4, 0], [6, 12], [8, 0], [10, 12], [12, 0], [14, 12]],
-      hook:[[0, 3], [2, 2], [3, 3], [6, 1], [8, 2], [11, 3], [12, 2], [14, 1]],
-      hook2:[[0, 1], [3, 2], [6, 3], [8, 3], [10, 2], [12, 0], [14, 1]],
-      sparkle:true}
+  /* Playlists: each page cycles through several songs (shuffled, never the same one twice in a row).
+     Every song is ~1.5 minutes: intro, verse A, chorus B, A, B, a drum-less break, A and B an octave up,
+     A, B, outro. Melodies are written as scale degrees, 16 characters per bar (one per 16th note):
+       1–7 = degrees of the major scale, 8 9 a b c = 1 2 3 4 5 an octave higher, 0 = 7 an octave lower,
+       '-' = hold the previous note, '.' = rest.
+     Chords are scale degrees too (1 = I, 6 = vi …). Grooves are defined in GROOVES below. */
+  const TRACKS = {
+    breeze:  {title:'海風', key:53, bpm:116, groove:'island',  lead:'marimba', prog:[1, 5, 6, 4],
+      A:['3-5-8---5-3-5-6-', '7-5-7-9-7---5---', '6-8-6-5-3---1---', '4-6-8-6-6-5-4---'],
+      B:['8-7-8-9-8---5---', '7-6-7-9-5---2---', '6-5-6-8-a---8---', '8-6-4-6-8---6---']},
+    deck:    {title:'甲板派對', key:55, bpm:124, groove:'four', lead:'pluck', prog:[1, 6, 4, 5], sparkle:true,
+      A:['1-3-5-3-1-3-5-8-', '6---8-6-3---1---', '4-6-8-6-4-6-8---', '7-6-5-4-2-------'],
+      B:['8---5-8-a-8---5-', '6---8-6-3-------', '4-4-6-8-b-8-6-4-', '5---7---9-------']},
+    seagull: {title:'海鷗搖擺', key:58, bpm:108, groove:'shuffle', lead:'bell', prog:[1, 4, 5, 1],
+      A:['1-3-5-6-5---3---', '4-6-8-6-4---6---', '5-7-9-7-5-4-2---', '3-2-1-----------'],
+      B:['8-8-5-3-8-8-5-3-', '6-6-4-3-6-6-4---', '5-5-7-9-7-5-2---', '1-------3---5---']},
+    lantern: {title:'港邊市集', key:48, bpm:132, groove:'oompah', lead:'whistle', prog:[1, 4, 5, 1],
+      A:['5-5-5-3-5---8---', '6-6-6-4-6---8---', '7-7-7-5-9---7---', '8---5---3---1---'],
+      B:['3-4-5-8-5-4-3-1-', '4-5-6-8-6-4-1---', '2-4-5-7-9-7-5-4-', '3-------1-------']},
+    golden:  {title:'夕陽航線', key:50, bpm:112, groove:'halftime', lead:'marimba', prog:[6, 4, 1, 5],
+      A:['6---8-6-5-3---1-', '4---6-4-1-6---4-', '1---3-5-8-5---3-', '5---7-5-2-------'],
+      B:['3-3-1-3-6-5-3---', '4-4-6-8-6---4---', '5-5-3-5-8---5---', '7-7-5-7-9-------']},
+    ready:   {title:'準備面試', key:48, bpm:128, groove:'four', lead:'marimba', prog:[1, 5, 6, 4], sparkle:true,
+      A:['5-5-8-5-3-1-3-5-', '7-5-2-5-7---5---', '6-8-6-3-1-3-6---', '4-6-8-6-4---3-2-'],
+      B:['8-9-a-9-8---5---', '7-8-9-8-7---5---', '6-7-8-7-6---3---', '4-5-6-5-4-2-1---']},
+    quiz:    {title:'搶答時間', key:57, bpm:116, groove:'shuffle', lead:'pluck', prog:[1, 6, 2, 5],
+      A:['1-3-5-3-5-6-3-1-', '6-8-6-5-3---1---', '2-4-6-4-2-4-6---', '5-4-2-7-5-------'],
+      B:['8---7-6-5---3---', '6---8-6-3---1---', '4---6-8-6---4---', '5---7---9---7---']},
+    spotlight:{title:'聚光燈', key:55, bpm:120, groove:'island', lead:'bell', prog:[4, 5, 1, 6],
+      A:['4-6-8-6-4---6---', '5-7-9-7-5---2---', '3-5-8-5-3-1-3-5-', '6---8-6-3-------'],
+      B:['8-8-6-8-b---8---', '9-9-7-9-c---9---', '8-8-5-8-a-8-5-3-', '6-5-3-1-6-------']}
   };
-  function marimba(f, t, g, dest){
-    tone(f, t, .32, {type:'sine', gain:g, dest});
-    tone(f * 4, t, .06, {type:'sine', gain:g * .25, dest});
+  const PLAYLISTS = {
+    harbor:{tracks:['breeze', 'deck', 'seagull', 'lantern', 'golden'], sea:true},
+    interview:{tracks:['ready', 'quiz', 'spotlight'], sea:false}
+  };
+  // drum, bass and chord patterns on a 16-step bar; bass entries are [step, chord note: 0 root, 1 third, 2 fifth, 3 octave]
+  const GROOVES = {
+    island:  {swing:.14, kick:[0, 7, 8], clap:[4, 12], hat:[2, 6, 10, 14], stab:[2, 6, 10, 14], stabLen:.09,
+              bass:[[0, 0], [3, 0], [6, 3], [8, 0], [11, 0], [14, 3]]},
+    four:    {swing:0, kick:[0, 4, 8, 12], clap:[4, 12], hat:[2, 6, 10, 14], hat16:true, stab:[0, 3, 6, 10, 12], stabLen:.12,
+              bass:[[0, 0], [2, 3], [4, 0], [6, 3], [8, 0], [10, 3], [12, 0], [14, 3]]},
+    shuffle: {swing:.33, kick:[0, 8, 11], clap:[4, 12], hat:[0, 2, 4, 6, 8, 10, 12, 14], stab:[2, 10], stabLen:.14,
+              bass:[[0, 0], [4, 1], [8, 2], [12, 1]]},
+    oompah:  {swing:0, kick:[0, 8], clap:[], hat:[4, 12], stab:[4, 12], stabLen:.16,
+              bass:[[0, 0], [8, 2]]},
+    halftime:{swing:.1, kick:[0, 3, 10], clap:[8], hat:[0, 2, 4, 6, 8, 10, 12, 14], hat16:true, stab:[0, 11], stabLen:.4,
+              bass:[[0, 0], [3, 0], [10, 2], [14, 3]]}
+  };
+  const SCALE = [0, 2, 4, 5, 7, 9, 11];
+  const DEG = {'0':-1, '1':0, '2':2, '3':4, '4':5, '5':7, '6':9, '7':11, '8':12, '9':14, 'a':16, 'b':17, 'c':19};
+  function chordOf(tr, degree){
+    // diatonic triad in root position plus the octave, kept between F2 and E3 at the root
+    const i = degree - 1, deg = n => SCALE[(i + n) % 7] + 12 * Math.floor((i + n) / 7);
+    let root = 41 + ((tr.key + deg(0) - 41) % 12 + 12) % 12;
+    return [0, deg(2) - deg(0), deg(4) - deg(0), 12].map(o => root + o);
   }
-  function player(th, bus){
-    const eighth = 60 / th.bpm / 4;
-    return (t0, s) => {
-      const bar = Math.floor(s / 16), k = s % 16, ch = th.chords[bar % th.chords.length];
-      const t = t0 + (k % 2 ? th.swing * eighth : 0);
-      const fill = bar % 4 === 3 && k >= 12, intro = bar < 1;
-      const root = ch[0] % 12 + 36;
-      // drums
-      if(!intro && th.kick.includes(k) && !(fill && k > 12)) tone(150, t, .16, {type:'sine', slide:42, slideT:.12, gain:.32, dest:bus});
-      if(!intro && (th.clap.includes(k) || (fill && k >= 13))){ noise(t, .14, {freq:1700, q:.8, gain:fill && k > 12 ? .07 : .11, dest:bus}); noise(t + .012, .1, {freq:2400, q:1, gain:.05, dest:bus}); }
-      if(th.hat.includes(k)) noise(t, .04, {filter:'highpass', freq:8000, gain:.035, dest:bus});
-      else if(th.hat16 && !intro) noise(t, .025, {filter:'highpass', freq:9000, gain:.012, dest:bus});
-      // bouncing bass
-      th.bass.forEach(([at, up]) => { if(at === k && !intro){ tone(midi(root + up), t, .2, {type:'triangle', gain:.11, lp:900, dest:bus}); tone(midi(root + up), t, .2, {type:'sine', gain:.07, dest:bus}); } });
-      // chord stabs
-      if(th.stab.includes(k)) ch.forEach(n => tone(midi(n + 12), t, th.stabLen, {type:'triangle', gain:.022, lp:2600, dest:bus}));
-      // soft pad underneath, once per bar
-      if(k === 0) ch.forEach(n => tone(midi(n + 12), t, eighth * 16, {type:'sine', attack:.25, gain:.01, dest:bus}));
-      // hook melody: two alternating phrases, rests on the intro bar
-      if(!intro){
-        const hook = bar % 2 ? th.hook2 : th.hook;
-        hook.forEach(([at, i]) => { if(at === k) marimba(midi(ch[i] + 24), t, .05, bus); });
-      }
-      if(th.sparkle && k % 2 === 1 && bar % 2 === 1) tone(midi(ch[(k >> 1) % 4] + 36), t, .08, {type:'sine', gain:.012, dest:bus});
-    };
+  function parseMelody(bars){
+    const notes = [];
+    bars.join('').split('').forEach((c, i) => {
+      if(c in DEG) notes.push({at:i, semi:DEG[c], len:1});
+      else if(c === '-' && notes.length && notes[notes.length - 1].at + notes[notes.length - 1].len === i) notes[notes.length - 1].len += 1;
+    });
+    return notes;
+  }
+  function arrange(tr){
+    const mel = {A:parseMelody(tr.A), B:parseMelody(tr.B)}, bars = [];
+    const phrase = (m, o = {}) => { for(let b = 0; b < 4; b++) bars.push(Object.assign({mel:m, b, chord:tr.prog[b], drums:true}, o)); };
+    bars.push({b:0, chord:tr.prog[0], drums:false, intro:true}, {b:1, chord:tr.prog[1], drums:false, intro:true});
+    phrase('A'); phrase('B'); phrase('A'); phrase('B');
+    phrase('A', {drums:false}); phrase('B', {drums:false, build:true});
+    phrase('A', {up:true}); phrase('B', {up:true});
+    phrase('A'); phrase('B');
+    bars.push({b:0, chord:tr.prog[3], drums:false, outro:true}, {b:0, chord:1, drums:false, outro:true, last:true});
+    return {bars, mel};
+  }
+  const LEADS = {
+    marimba(f, t, len, g, dest){ tone(f, t, Math.max(.3, len), {type:'sine', gain:g, dest}); tone(f * 4, t, .06, {type:'sine', gain:g * .25, dest}); },
+    pluck(f, t, len, g, dest){ tone(f, t, Math.max(.18, len * .9), {type:'triangle', gain:g * 1.1, lp:3000, dest}); tone(f * 2, t, .1, {type:'sine', gain:g * .3, dest}); },
+    bell(f, t, len, g, dest){ tone(f, t, Math.max(.6, len * 1.4), {type:'sine', gain:g * .9, dest}); tone(f * 2.76, t, .25, {type:'sine', gain:g * .18, dest}); },
+    whistle(f, t, len, g, dest){ tone(f, t, Math.max(.16, len * .95), {type:'square', gain:g * .45, lp:1800, attack:.02, dest}); }
+  };
+  // plays one 16th-note step of a song
+  function playStep(tr, song, bi, k, t0, bus){
+    const gv = GROOVES[tr.groove], bar = song.bars[bi], grid = 60 / tr.bpm / 4;
+    const t = t0 + (k % 2 ? gv.swing * grid : 0), ch = chordOf(tr, bar.chord);
+    const drums = bar.drums, fill = drums && bar.b === 3 && k >= 12 && song.bars[bi + 1] && song.bars[bi + 1].drums !== false;
+    if(bar.last){ if(k === 0) ch.forEach(n => tone(midi(n + 12), t, grid * 16, {type:'sine', attack:.05, gain:.02, dest:bus})); return; }
+    // drums
+    if(drums && gv.kick.includes(k) && !(fill && k > 12)) tone(150, t, .16, {type:'sine', slide:42, slideT:.12, gain:.32, dest:bus});
+    if(drums && (gv.clap.includes(k) || (fill && k >= 13))){ noise(t, .14, {freq:1700, q:.8, gain:fill && k > 12 ? .07 : .11, dest:bus}); noise(t + .012, .1, {freq:2400, q:1, gain:.05, dest:bus}); }
+    if(bar.build && k % (bar.b < 2 ? 4 : 2) === 0) noise(t, .03, {filter:'highpass', freq:6000, gain:.01 + .008 * bar.b, dest:bus});
+    if(gv.hat.includes(k) && !bar.outro) noise(t, .04, {filter:'highpass', freq:8000, gain:drums ? .035 : .018, dest:bus});
+    else if(gv.hat16 && drums) noise(t, .025, {filter:'highpass', freq:9000, gain:.012, dest:bus});
+    // bass
+    if(!bar.intro) gv.bass.forEach(([at, idx]) => { if(at === k){ const n = 36 + ch[0] % 12 + (ch[idx] - ch[0]); tone(midi(n), t, .2, {type:'triangle', gain:drums ? .11 : .07, lp:900, dest:bus}); tone(midi(n), t, .2, {type:'sine', gain:drums ? .07 : .05, dest:bus}); } });
+    // chords
+    if(gv.stab.includes(k)) ch.forEach(n => tone(midi(n + 12), t, gv.stabLen, {type:'triangle', gain:.022, lp:2600, dest:bus}));
+    if(k === 0) ch.forEach(n => tone(midi(n + 12), t, grid * 16, {type:'sine', attack:.25, gain:drums ? .01 : .016, dest:bus}));
+    // melody
+    if(bar.mel){
+      const lead = LEADS[tr.lead], base = tr.key + 12 + (bar.up ? 12 : 0);
+      song.mel[bar.mel].forEach(nt => { if(nt.at === bar.b * 16 + k) lead(midi(base + nt.semi), t, nt.len * grid, bar.up ? .042 : .05, bus); });
+    }
+    if(tr.sparkle && drums && k % 2 === 1 && (bar.up || bar.mel === 'B')) tone(midi(ch[(k >> 1) % 4] + 36), t, .08, {type:'sine', gain:.012, dest:bus});
+  }
+  function shuffled(list, avoidFirst){
+    const a = list.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    if(a.length > 1 && a[0] === avoidFirst) a.push(a.shift());
+    return a;
   }
   function startMusic(name){
     stopMusic();
     playing = name;
     if(!name || !ctx) return;
-    const th = THEMES[name]; if(!th) return;
+    const pl = PLAYLISTS[name]; if(!pl) return;
     const bus = ctx.createGain(); bus.gain.setValueAtTime(0, ctx.currentTime); bus.gain.linearRampToValueAtTime(1, ctx.currentTime + 1.5); bus.connect(musicBus);
-    const grid = 60 / th.bpm / 4, play = player(th, bus);   // grid = one 16th note
-    let step = 0, next = ctx.currentTime + .1;
+    let order = shuffled(pl.tracks), oi = 0, tr = TRACKS[order[0]], song = arrange(tr), bi = 0, k = 0, next = ctx.currentTime + .1;
+    nowPlaying = tr.title;
     sched = setInterval(() => {
       if(!ctx || ctx.state !== 'running') return;
-      while(next < ctx.currentTime + .25){ play(next, step); step += 1; next += grid; }
+      while(next < ctx.currentTime + .25){
+        playStep(tr, song, bi, k, next, bus);
+        next += 60 / tr.bpm / 4; k += 1;
+        if(k === 16){
+          k = 0; bi += 1;
+          if(bi >= song.bars.length){
+            oi += 1; if(oi >= order.length){ order = shuffled(pl.tracks, order[order.length - 1]); oi = 0; }
+            tr = TRACKS[order[oi]]; song = arrange(tr); bi = 0; nowPlaying = tr.title;
+          }
+        }
+      }
     }, 50);
     sched.bus = bus;
-    if(th.sea) ambience = sea(bus);
+    if(pl.sea) ambience = sea(bus);
   }
   function sea(bus){
     // soft waves: low-passed noise that swells slowly
-    {
-      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
-      src.buffer = noiseBuf; src.loop = true; f.type = 'lowpass'; f.frequency.value = 420;
-      g.gain.value = .05; lfo.frequency.value = .09; lg.gain.value = .035; lfo.connect(lg); lg.connect(g.gain);
-      src.connect(f); f.connect(g); g.connect(bus); src.start(); lfo.start();
-      return [src, lfo];
-    }
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    src.buffer = noiseBuf; src.loop = true; f.type = 'lowpass'; f.frequency.value = 420;
+    g.gain.value = .05; lfo.frequency.value = .09; lg.gain.value = .035; lfo.connect(lg); lg.connect(g.gain);
+    src.connect(f); f.connect(g); g.connect(bus); src.start(); lfo.start();
+    return [src, lfo];
   }
-  // testing aid: renders `secs` seconds of a tune to an AudioBuffer (no sound card, no unlock needed)
-  async function render(name, secs = 20){
-    const th = THEMES[name]; if(!th) return null;
-    const saved = ctx, savedNoise = noiseBuf, oc = new OfflineAudioContext(2, 44100 * secs, 44100);
+  // testing aid: renders a song (by id, e.g. 'breeze') to an AudioBuffer, from bar `fromBar`, without needing a sound card
+  async function render(id, secs = 20, fromBar = 0){
+    const tr = TRACKS[id]; if(!tr) return null;
+    const saved = ctx, oc = new OfflineAudioContext(2, 44100 * secs, 44100);
     if(!noiseBuf){ noiseBuf = oc.createBuffer(1, 88200, 44100); const d = noiseBuf.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     ctx = oc;
     try{
       const comp = oc.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(oc.destination);
       const bus = oc.createGain(); bus.gain.value = .5; bus.connect(comp);
-      const grid = 60 / th.bpm / 4, play = player(th, bus);
-      for(let i = 0, t = .05; t < secs; i++, t += grid) play(t, i);
-      if(th.sea) sea(bus);
+      const song = arrange(tr), grid = 60 / tr.bpm / 4;
+      for(let i = fromBar * 16, t = .05; t < secs && i < song.bars.length * 16; i++, t += grid) playStep(tr, song, Math.floor(i / 16), i % 16, t, bus);
     } finally { ctx = saved; }
-    const buf = await oc.startRendering(); noiseBuf = savedNoise || noiseBuf; return buf;
+    return oc.startRendering();
   }
+  const songInfo = () => Object.entries(TRACKS).map(([id, tr]) => ({id, title:tr.title, bpm:tr.bpm, groove:tr.groove, bars:arrange(tr).bars.length, seconds:Math.round(arrange(tr).bars.length * 240 / tr.bpm)}));
   function stopMusic(){
     if(sched){
       clearInterval(sched); const bus = sched.bus, t = ctx.currentTime;
@@ -227,5 +298,5 @@
     refresh();
   }
 
-  window.ArkAudio = {music, sfx, toggle, render, get muted(){ return muted; }};
+  window.ArkAudio = {music, sfx, toggle, render, songs:songInfo, get nowPlaying(){ return nowPlaying; }, get muted(){ return muted; }};
 })();
