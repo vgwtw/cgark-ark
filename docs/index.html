@@ -206,6 +206,9 @@ body.in-game{overflow:hidden}
 .hot:not(.done):hover,.hot:focus-visible{background:var(--c);color:#0a1d2b;outline:none}
 .hot:not(.done):hover small,.hot:focus-visible small{color:#0a1d2b}
 .hot:not(.done){animation:hotpulse 1.8s ease-in-out infinite}
+/* mentors glow in 3D and are tapped directly; the buttons stay only for keyboard users */
+.vn-hots .hot{opacity:0}
+.vn-hots .hot:focus-visible{opacity:1}
 @keyframes hotpulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 35%,transparent),0 6px 20px rgba(0,0,0,.35)}}
 .vn-dialog{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);align-items:end;background:linear-gradient(90deg,rgba(10,29,43,.55),rgba(10,29,43,.2) 45%,rgba(10,29,43,.55))}
 .vn-portrait{align-self:end;justify-self:center;width:min(100%,480px);max-height:88%;object-fit:contain;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--c) 55%,transparent));animation:slidein .45s cubic-bezier(.2,.8,.2,1)}
@@ -220,8 +223,8 @@ body.in-game{overflow:hidden}
 .opt{font:inherit;font-size:16px;color:var(--ink);text-align:left;cursor:pointer;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .opt kbd{font-family:var(--f-mono);font-size:12px;background:var(--c);color:#0a1d2b;border-radius:6px;padding:1px 7px;flex:none}
 .opt:hover,.opt:focus-visible{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);outline:none}
-.vn-result{position:absolute;inset:0;overflow:auto;display:grid;place-items:start center;padding:calc(76px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));background:rgba(10,29,43,.78)}
-.vn-card{width:min(620px,100%);background:var(--panel);border:1px solid rgba(255,200,87,.5);border-radius:20px;padding:22px}
+.vn-result{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:start;padding:calc(76px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));background:rgba(10,29,43,.78)}
+.vn-card{box-sizing:border-box;width:min(620px,100%);min-width:0;background:var(--panel);border:1px solid rgba(255,200,87,.5);border-radius:20px;padding:22px}
 .eyebrow2{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:var(--lamp)}
 .vn-card h2{font-family:var(--f-display);font-weight:400;font-size:30px;margin:4px 0 6px;text-wrap:balance}
 .vn-card h3{font-size:15px;margin:18px 0 8px;color:var(--ink-dim)}
@@ -233,7 +236,7 @@ body.in-game{overflow:hidden}
 .rcourses span{display:block;font-size:13px;color:var(--ink-dim)}
 #entryForm{display:grid;gap:10px;border-top:1px solid var(--line);margin-top:18px}
 .ff{display:grid;gap:4px;font-size:13px;color:var(--ink-dim)}
-.ff input{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.ff input{box-sizing:border-box;width:100%;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
 .fc{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5}
 .fc input{margin-top:3px}
 .ferr{color:#ff9b85;font-size:13px;margin:0;min-height:1.2em}
@@ -251,14 +254,41 @@ body.in-game{overflow:hidden}
 .c-card .btn:disabled{opacity:.55;cursor:not-allowed}
 @media (max-width:760px){
   .vn-dialog{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;align-items:stretch}
-  .vn-portrait{max-height:100%;width:auto;height:100%;max-width:80%;align-self:end}
+  .vn-dialog{padding-top:calc(64px + env(safe-area-inset-top,0px))}
+  .vn-portrait{max-height:min(100%,30vh);width:auto;height:auto;max-width:60%;align-self:end}
   .vn-panel{margin:0 12px calc(12px + env(safe-area-inset-bottom,0px))}
   .vn-text{font-size:16px}
   .hot{padding:4px 8px 4px 4px}
   .hot img{width:30px;height:38px}
   .hot small{display:none}
-  .vn-top span{display:none}
+  .vn-top div span{display:none}
 }
+
+/* short landscape phones: keep the whole question on screen */
+@media (max-height:500px) and (orientation:landscape){
+  .vn-top{padding-top:6px;padding-bottom:6px}
+  .vn-top b{font-size:18px}
+  .vn-top div span{display:none}
+  .vn-dialog{grid-template-columns:minmax(0,30%) minmax(0,1fr)}
+  .vn-portrait{max-height:70%}
+  .vn-panel{margin-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:10px 14px 10px}
+  .vn-name{margin-bottom:2px}
+  .vn-name b{font-size:19px}
+  .vn-text{font-size:15px;line-height:1.5;min-height:0;margin-bottom:8px}
+  .vn-options{gap:6px}
+  .opt{font-size:14px;padding:6px 10px}
+  .vn-result{padding-top:calc(52px + env(safe-area-inset-top,0px))}
+}
+/* phones held upright: ask to turn sideways before the interview room */
+.rotate-hint{display:none;position:absolute;inset:0;z-index:8;pointer-events:auto;place-items:center;align-content:center;gap:14px;text-align:center;padding:24px;background:rgba(10,29,43,.96);color:var(--ink)}
+.rotate-hint b{font-family:var(--f-display);font-weight:400;font-size:24px;color:var(--lamp)}
+.rotate-hint p{margin:0;font-size:15px;color:var(--ink-dim);max-width:300px}
+.rotate-hint .phone{width:46px;height:78px;border:3px solid var(--lamp);border-radius:10px;position:relative;animation:turnPhone 2.4s ease-in-out infinite}
+.rotate-hint .phone::after{content:'';position:absolute;left:50%;bottom:6px;width:10px;height:3px;margin-left:-5px;border-radius:2px;background:var(--lamp)}
+.rotate-hint .btn{margin-top:6px}
+@keyframes turnPhone{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.rotate-hint .phone{animation:none;transform:rotate(-90deg)}}
+@media (orientation:portrait) and (max-width:760px){body.in-game:not(.rotate-ok) .rotate-hint{display:grid}}
 
 /* two pages: play.html = interview only (phones); index.html = broadcast ark (?screen = big-screen kiosk) */
 body.mode-play,body.mode-screen{overflow:hidden}
@@ -361,6 +391,12 @@ body.mode-screen .ticker .tk{font-size:16px}
           <p class="vn-text" id="vnText" aria-live="polite"></p>
           <div class="vn-options" id="vnOptions"></div>
         </div>
+      </div>
+      <div class="rotate-hint" id="rotateHint" role="dialog" aria-labelledby="rotTitle">
+        <div class="phone" aria-hidden="true"></div>
+        <b id="rotTitle">請把手機轉成橫向</b>
+        <p>面試間要橫著看才完整。轉不過來的話，請先關閉手機的「螢幕方向鎖定」。</p>
+        <button class="btn ghost" id="rotateOk" type="button">直向也要玩</button>
       </div>
       <div class="vn-result" id="vnResult" hidden>
         <div class="vn-card">
@@ -1245,7 +1281,7 @@ function build3D(){
     body.position.y = walking ? Math.abs(Math.cos(phase)) * .04 : 0;
     if(act === 'wave'){ arms[0].rotation.z = -2.5 + Math.sin(t * 12) * .35; arms[0].rotation.x = 0; }
     if(act === 'hop') body.position.y = Math.abs(Math.sin(actT * Math.PI * 2.2)) * .25;
-    if(act === 'photo'){ arms[0].rotation.x = -1.2; arms[1].rotation.x = -1.2; if(P.userData.flash) P.userData.flash.visible = Math.sin(t * 30) > .6 && actT > .5; }
+    if(act === 'photo'){ arms[0].rotation.x = -1.2; arms[1].rotation.x = -1.2; if(P.userData.flash) P.userData.flash.visible = (t % 1.8) < .1 && actT > .5; }
     else if(P.userData.flash) P.userData.flash.visible = false;
   }
   function stepTowards(p, tx, tz, dt, speed){
@@ -1298,7 +1334,7 @@ function build3D(){
       p.mesh.visible = show; if(!show && p.kind !== 'you') p.bubble.classList.remove('show');
       if(p.anim){
         driveAnim(p.anim, walking ? 'walk' : (p.act || 'idle'), dt, p.mode === 'follow' ? p.leader.speed : p.speed);
-        if(p.anim.flash) p.anim.flash.visible = p.act === 'photo' && p.actT > .4 && Math.sin(t * 30) > .5;
+        if(p.anim.flash) p.anim.flash.visible = p.act === 'photo' && p.actT > .4 && (t % 1.8) < .1;
       } else animatePerson(p.mesh, t, walking, p.phase, p.act, p.actT);
     });
     if(officer.on){ officer.anim ? driveAnim(officer.anim, reduce ? 'idle' : 'wave', dt, 1) : animatePerson(officerMesh, t, false, 0, reduce ? null : 'wave', 1); }
@@ -2161,6 +2197,35 @@ function build3D(){
     if(kind === 'tie'){ box(g, w * .09, h * .2, w * .03, '#c0392b', 0, h * .18, fz * .98); box(g, w * .12, w * .07, w * .04, '#c0392b', 0, h * .3, fz * .98); }
     return h;
   }
+  // rim light: a fresnel glow added to the model's own materials (cloned, so the ark's animals stay plain)
+  function addRim(wrap, color){
+    const rim = {color:{value:new THREE.Color(color)}, k:{value:0}};
+    wrap.traverse(o => {
+      if(!o.isMesh) return;
+      const one = mt => {
+        if(!mt || !mt.isMeshStandardMaterial) return mt;
+        const c = mt.clone();
+        c.onBeforeCompile = sh => {
+          sh.uniforms.rimColor = rim.color; sh.uniforms.rimK = rim.k;
+          sh.fragmentShader = 'uniform vec3 rimColor;\nuniform float rimK;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+            '#include <emissivemap_fragment>\n  totalEmissiveRadiance += rimColor * rimK * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 1.6);');
+        };
+        c.customProgramCacheKey = () => 'rim';
+        return c;
+      };
+      o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material);
+    });
+    return rim;
+  }
+  function mentorAt(e){
+    if(!game.active || !$('#vnDialog').hidden || !$('#vnResult').hidden) return null;
+    const r = renderer.domElement.getBoundingClientRect();
+    const ndc = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, game.camera);
+    const hit = rc.intersectObjects(game.mentors.map(o => o.hitBox), false)[0];
+    const id = hit && hit.object.userData.mentor;
+    return id && !game.done[id] ? id : null;
+  }
   function renderPortrait(wrap){
     const ps = new THREE.Scene();
     ps.add(new THREE.HemisphereLight('#ffffff', '#6f7d8c', 1.05));
@@ -2207,10 +2272,13 @@ function build3D(){
       dressMentor(roomA.wrap, m.costume);
       roomA.wrap.scale.setScalar(2.1 / roomA.height);
       roomA.wrap.position.set(x, .45, -1.9); S.add(roomA.wrap);
+      const rim = addRim(roomA.wrap, m.color);
+      const hitBox = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.4, 2.4), new THREE.MeshBasicMaterial({visible:false}));
+      hitBox.position.set(x, 2, -1.6); hitBox.userData.mentor = m.id; S.add(hitBox);
       const pa = makeAnimal(g, m.animal); dressMentor(pa.wrap, m.costume);
       game.portraits[m.id] = renderPortrait(pa.wrap);
       const pl = panel(S, 2.6, .81, plaque(m.name, m.id + ' · 2027', m.color), x, .45, .26);
-      game.mentors.push({m, wrap:roomA.wrap, anim:roomA.anim, x, head:new THREE.Vector3(x, 3.5, -1.9)});
+      game.mentors.push({m, wrap:roomA.wrap, anim:roomA.anim, x, rim, hitBox, head:new THREE.Vector3(x, 3.5, -1.9)});
     }
     const cam = new THREE.PerspectiveCamera(40, 1, .1, 200); cam.position.set(0, 3.5, 12.5); cam.lookAt(0, 1.9, -1.2);
     game.scene = S; game.camera = cam; game.built = true;
@@ -2229,6 +2297,11 @@ function build3D(){
       cam.position.set(0, 2.2 + dist * .1, dist); cam.lookAt(0, asp < .9 ? 2.4 : 1.9, -1.2); cam.updateProjectionMatrix();
     }
     game.mentors.forEach(o => driveAnim(o.anim, game.current && game.current.m.id === o.m.id ? 'wave' : 'idle', dt, 1));
+    const now = performance.now() / 1000, choosing = $('#vnDialog').hidden && $('#vnResult').hidden;
+    game.mentors.forEach((o, i) => {
+      const target = !choosing || game.done[o.m.id] ? 0 : game.hover === o.m.id ? 2.2 : reduce ? 1.2 : .9 + .7 * (.5 + .5 * Math.sin(now * 3 - i * .7));
+      o.rim.k.value += (target - o.rim.k.value) * Math.min(1, dt * 8);
+    });
     if(game.player) driveAnim(game.player.anim, 'idle', dt, 1);
     const v3 = new THREE.Vector3();
     document.querySelectorAll('#vnHots .hot').forEach((el, i) => {
@@ -2267,7 +2340,7 @@ function build3D(){
       showLine(o, op.reply, [{label: left ? `謝謝！（還有 ${left} 位業師）` : '謝謝！看看我的面試結果', go:() => { closeDialog(); if(!left) showResult(); }}]);
     }})))}]);
   }
-  function closeDialog(){ clearInterval(game.typing); game.current = null; $('#vnDialog').hidden = true; $('#vnHots').hidden = false; $('#vnProgress').textContent = `已面試 ${Object.keys(game.done).length} / ${IV.mentors.length}`; }
+  function closeDialog(){ clearInterval(game.typing); game.current = null; $('#vnDialog').hidden = true; $('#vnHots').hidden = false; $('#vnProgress').textContent = `已面試 ${Object.keys(game.done).length} / ${IV.mentors.length}・點發光的業師`; }
   function ranking(){ return IV.mentors.map((m, i) => ({m, s:game.scores[m.id] || 0, i})).sort((a, b) => b.s - a.s || a.i - b.i); }
   function showResult(){
     const r = ranking(), top = r[0].m, end = IV.endings[top.id] || {title:'', text:''};
@@ -2310,6 +2383,7 @@ function build3D(){
     startGame();
   });
   $('#vnQuit').onclick = () => { quitGame(); $('#chooser').hidden = false; };
+  $('#rotateOk').onclick = () => document.body.classList.add('rotate-ok');
   $('#vnHots').addEventListener('click', e => { const b = e.target.closest('.hot'); if(b) openMentor(b.dataset.id); });
   document.addEventListener('keydown', e => {
     if(!game.active || $('#vnDialog').hidden) return;
@@ -2481,6 +2555,7 @@ function build3D(){
   renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; renderer.domElement.style.cursor = 'grabbing'; });
   renderer.domElement.addEventListener('pointermove', e => {
     if(e.pointerType !== 'mouse') return;
+    if(game.active){ game.hover = mentorAt(e); renderer.domElement.classList.toggle('pointing', !!game.hover); return; }
     const who = moverAt(e), id = who ? null : pickAt(e);
     renderer.domElement.classList.toggle('pointing', !!who || !!id);
     if(id !== hoverId){
@@ -2491,6 +2566,7 @@ function build3D(){
   renderer.domElement.addEventListener('pointerup', e => {
     renderer.domElement.style.cursor = '';
     if(!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+    if(game.active){ const id = mentorAt(e); game.hover = null; if(id) openMentor(id); return; }
     const who = moverAt(e); if(who){ pickPerson(who); return; }
     const id = pickAt(e); if(id){ touring = false; open(CABINS.findIndex(c => c.id === id)); }
   });
@@ -2579,6 +2655,9 @@ function build3D(){
   let queueSub = null;
   const refreshCount = () => { if(queueSub) $('#boardCount').textContent = queueSub.total(); };
   function addGuest(e, backlog){
+    // someone who finished just before this page opened still gets to walk the gangway
+    if(backlog && Date.now() - e.at < 180000) backlog = false;
+    if(!backlog) wakeForGuest();
     const s = SKILLS.find(s => s.id === e.skill) || SKILLS[Math.abs([...e.nick].reduce((a, c) => a + c.charCodeAt(0), 0)) % SKILLS.length];
     if(!s) return;
     addTicker(e, s); refreshCount();
@@ -2599,6 +2678,12 @@ function build3D(){
       }
       trimGuests();
     }).catch(err => console.warn(err));
+  }
+  function wakeForGuest(){
+    // a new boarder beats whatever the screen was doing: drop the drag pause, close the cabin panel, sail home
+    director.pausedUntil = 0;
+    if($('#panel').classList.contains('open')) close();
+    if(station !== 'harbor' && !trans) goStation('harbor');
   }
   let lastRelease = 0;
   function updateQueue(now){
@@ -2706,12 +2791,17 @@ function build3D(){
     director.ev = null; hideOfficer(); spot.color.set('#ffd9a0');
     focused = null; applyOffset(); setLampState(null, activeHits);
   }
+  const WHITE = new THREE.Color('#ffffff');
   animated.push(t => {
     const E = director.ev; if(!E) return;
     const k = (performance.now() - E.t0) / 1000;
     spot.position.copy(E.spotPos);
     if(E.ev.fx === 'party' && !reduce){ spot.color.setHSL((t * .35) % 1, .8, .62); spot.intensity = 1.6; }
-    else if(E.ev.fx === 'flash' && !reduce){ spot.color.set('#ffffff'); spot.intensity = (Math.sin(k * 23) > .95 || (k % 3.2) < .06) ? 1.9 : .8; }
+    else if(E.ev.fx === 'flash' && !reduce){
+      // two soft camera-flash pulses (in time with the sparkles), not a strobe
+      const pulse = [2, 6.5].reduce((m, tp) => k >= tp ? Math.max(m, Math.exp(-(k - tp) * 3)) : m, 0);
+      spot.color.set('#ffe6c0').lerp(WHITE, pulse); spot.intensity = 1.1 + .7 * pulse;
+    }
     else { spot.color.set('#ffd9a0'); spot.intensity = 1.2; }
   });
   function queuePose(){
