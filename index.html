@@ -278,6 +278,22 @@ body.in-game{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.rotate-hint .phone{animation:none;transform:rotate(-90deg)}}
 @media (orientation:portrait) and (max-width:760px){body.in-game:not(.rotate-ok) .rotate-hint{display:grid}}
 
+/* sound toggle (sounds are made in docs/audio.js) */
+.snd{position:absolute;right:12px;bottom:60px;z-index:6;display:flex;gap:6px;align-items:center;font:inherit;font-size:13px;color:var(--ink);background:rgba(10,29,43,.86);border:1px solid var(--line);border-radius:999px;padding:7px;cursor:pointer}
+.snd svg{width:22px;height:22px;display:block}
+.snd .x{display:none}
+.snd:not(.on) .w{display:none}
+.snd:not(.on):not(.locked) .x{display:inline}
+.snd span{display:none;padding-right:6px}
+.snd.locked{border-color:var(--lamp);color:var(--lamp);animation:hotpulse 1.8s ease-in-out infinite;--c:var(--lamp)}
+.snd.locked span{display:inline}
+.snd:hover,.snd:focus-visible{border-color:var(--lamp);outline:none}
+.stage.game > .snd{display:none}
+.vn-top .snd{position:static;animation:none}
+body.mode-screen .snd{bottom:auto;top:12px;right:auto;left:50%;transform:translateX(-50%)}
+body.mode-screen .snd.on{opacity:.35}
+body.mode-play .snd{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
+
 /* two pages: play.html = interview only (phones); index.html = broadcast ark (?screen = big-screen kiosk) */
 body.mode-play,body.mode-screen{overflow:hidden}
 body.mode-play .stage,body.mode-screen .stage{position:fixed;inset:0;height:auto;margin:0;border-radius:0;border:0;z-index:30}
@@ -300,7 +316,7 @@ body.mode-screen .qr-card b{font-size:26px}
 .news.show{transform:translate(-50%,0);opacity:1}
 .news small{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;margin-right:8px;opacity:.75}
 body.mode-screen .news{font-size:24px;padding:12px 28px;bottom:70px}
-.ticker{position:absolute;left:12px;right:12px;bottom:58px;z-index:3;display:flex;gap:10px;align-items:center;pointer-events:none;overflow:hidden}
+.ticker{position:absolute;left:12px;right:64px;bottom:58px;z-index:3;display:flex;gap:10px;align-items:center;pointer-events:none;overflow:hidden}
 .ticker:empty{display:none}
 .ticker .tk-h{flex:none;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;color:var(--night);background:var(--lamp);border-radius:999px;padding:3px 10px;font-weight:700}
 .ticker .tk-l{display:flex;gap:8px;overflow:hidden;mask-image:linear-gradient(90deg,#000 85%,transparent)}
@@ -345,6 +361,7 @@ body.mode-screen .ticker .tk{font-size:16px}
 
   <section class="stage" id="stage" aria-label="方舟 3D 模型，可拖曳旋轉">
     <div class="loading" id="loading">方舟出港中…</div>
+    <button class="snd" id="sndBtn" type="button" aria-pressed="false" aria-label="開啟聲音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>點一下開啟聲音</span></button>
     <div class="voyage" id="voyage" aria-live="polite"><b id="stName">高雄港</b><span id="stCap"></span></div>
     <div class="layer" id="bubbles" aria-hidden="true"></div>
     <div class="layer" id="landmarks" aria-hidden="true"></div>
@@ -473,6 +490,7 @@ body.mode-screen .ticker .tk{font-size:16px}
 <script src="interview-data.js"></script>
 <script src="config.js"></script>
 <script src="queue.js"></script>
+<script src="audio.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -545,6 +563,9 @@ const SCREEN = MODE === 'show' && QS.has('screen');
 document.body.classList.add('mode-' + MODE); if(SCREEN) document.body.classList.add('mode-screen');
 if(MODE === 'play'){ document.title = '登船面試｜夢想方舟 CG ARK'; }
 else { $('#chooser').hidden = true; $('#pickBtn').textContent = '玩登船面試'; }
+const snd = n => { if(window.ArkAudio) ArkAudio.sfx(n); };
+if(window.ArkAudio){ ArkAudio.music(MODE === 'play' ? 'interview' : 'harbor'); ArkAudio.toggle($('#sndBtn')); }
+else $('#sndBtn').hidden = true;
 
 $('#chips').innerHTML = CABINS.map(c => `<button class="chip" type="button" data-id="${c.id}"><span class="c">${c.code}</span>${esc(c.name)}</button>`).join('');
 $('#tags').innerHTML = CABINS.map(c => `<button class="tag" type="button" data-id="${c.id}"><span class="c">${c.code}</span><span class="n">${esc(c.name)}</span></button>`).join('');
@@ -2321,7 +2342,7 @@ function build3D(){
   function typeText(el, text, done){
     clearInterval(game.typing); el.textContent = '';
     if(reduce){ el.textContent = text; done && done(); return; }
-    let i = 0; game.typing = setInterval(() => { i += 1; el.textContent = text.slice(0, i); if(i >= text.length){ clearInterval(game.typing); game.typing = null; done && done(); } }, 26);
+    let i = 0; game.typing = setInterval(() => { i += 1; el.textContent = text.slice(0, i); if(i % 2) snd('blip'); if(i >= text.length){ clearInterval(game.typing); game.typing = null; done && done(); } }, 26);
     el.onclick = () => { if(game.typing){ clearInterval(game.typing); game.typing = null; el.textContent = text; done && done(); } };
   }
   function showLine(o, text, buttons){
@@ -2331,13 +2352,13 @@ function build3D(){
     const opts = $('#vnOptions'); opts.innerHTML = '';
     typeText($('#vnText'), fillText(text), () => {
       opts.innerHTML = buttons.map((b, i) => `<button type="button" class="opt" data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(fillText(b.label))}</span></button>`).join('');
-      opts.onclick = e => { const bt = e.target.closest('.opt'); if(bt) buttons[+bt.dataset.i].go(); };
+      opts.onclick = e => { const bt = e.target.closest('.opt'); if(bt){ snd('tap'); buttons[+bt.dataset.i].go(); } };
       const first = opts.querySelector('.opt'); if(first) first.focus({preventScroll:true});
     });
   }
   function openMentor(id){
     const o = game.mentors.find(o => o.m.id === id); if(!o || game.done[id]) return;
-    game.current = o; const m = o.m;
+    game.current = o; const m = o.m; snd('select');
     const byI = (m.byInterest && game.skill && m.byInterest[game.skill.id]) || {};
     const q = byI.question || m.question, options = byI.options || m.options;
     showLine(o, m.greet, [{label:'請問吧！', go:() => showLine(o, q, options.map(op => ({label:op.text, go:() => {
@@ -2352,7 +2373,7 @@ function build3D(){
   function showResult(){
     const r = ranking(), top = r[0].m, end = IV.endings[top.id] || {title:'', text:''};
     game.result = {top:top.id, picks:[r[0].m.id, r[1].m.id], title:end.title};
-    $('#vnHots').hidden = true; $('#vnResult').hidden = false;
+    $('#vnHots').hidden = true; $('#vnResult').hidden = false; snd('fanfare');
     $('#rTitle').textContent = fillText(end.title); $('#rText').textContent = fillText(end.text);
     $('#rCourses').innerHTML = [r[0], r[1]].map((x, k) => `<li style="--c:${x.m.color}"><img src="${game.portraits[x.m.id]}" alt=""><div><small>${k ? '也很適合你' : '最推薦'}・${esc(x.m.name)}</small><b>${esc(x.m.course.name)}</b><span>${esc(x.m.course.blurb)}</span></div></li>`).join('');
     $('#fTitle').textContent = IV.form.title; $('#fNote').textContent = IV.form.note; $('#fConsentText').textContent = IV.form.consent;
@@ -2367,11 +2388,13 @@ function build3D(){
     try{ await charsReady; await buildRoom(); await placePlayer(); }
     catch(err){ console.warn(err); $('#vnLoading').textContent = '面試間載入失敗，請重新整理再試一次。'; return; }
     game.active = true; $('#vnLoading').hidden = true; $('#vnHots').hidden = false;
+    $('.vn-top').insertBefore($('#sndBtn'), $('#vnQuit')); snd('select');
     $('#vnTitle').textContent = `${game.nick}的登船面試`; $('#vnIntro').textContent = IV.intro; closeDialog();
   }
   function quitGame(){
     game.active = false; clearInterval(game.typing);
     stage.classList.remove('game'); document.body.classList.remove('in-game'); $('#vnLayer').hidden = true;
+    stage.insertBefore($('#sndBtn'), $('#voyage'));
   }
   /* start screen */
   let pickedSkill = null;
@@ -2379,7 +2402,7 @@ function build3D(){
   $('#chooserGrid').innerHTML = SKILLS.map(s => `<button type="button" class="pick" data-skill="${s.id}" aria-pressed="false"><img src="models/pets/icons/animal-${s.animal}.png" alt="" width="48" height="48"><span class="pn">${esc(s.name)}</span><span class="ps">${esc(s.skill)}</span><span class="pw">${esc(s.why)}</span></button>`).join('');
   $('#chooserGrid').addEventListener('click', e => {
     const b = e.target.closest('.pick'); if(!b) return;
-    pickedSkill = b.dataset.skill;
+    pickedSkill = b.dataset.skill; snd('tap');
     document.querySelectorAll('#chooserGrid .pick').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     refreshStart();
   });
@@ -2426,7 +2449,7 @@ function build3D(){
       if(c.sent) c.sent.then(ok => { if(!ok) $('#cSub').textContent = `${c.title}。登船訊號暫時送不出去，請稍後再試，或請工作人員協助。`; });
       $('#cClose').textContent = '換一隻動物再玩一次';
     }
-    box_.hidden = false;
+    box_.hidden = false; snd('fanfare'); setTimeout(() => snd('pop'), 350);
     const cv = $('#confetti'), cx = cv.getContext('2d'), {w, h} = viewSize();
     cv.width = w; cv.height = h;
     if(reduce) return;
@@ -2638,6 +2661,7 @@ function build3D(){
     if(p.mesh.parent !== ark){ if(p.mesh.parent) p.mesh.parent.remove(p.mesh); ark.add(p.mesh); }
   }
   function guestBoarded(p){
+    snd('board');
     p.mode = 'roam'; p.lane = LANES.TOP; p.x = -10.6; p.z = 1.9; p.wait = .8; p.path = [];
     say(p, `<b>${esc(p.nick)}</b>上船了！`, 3000, true);
     p.act = 'hop'; p.actT = 1.4;
@@ -2681,7 +2705,7 @@ function build3D(){
         line.push(p); scene.add(a.wrap); p.bubble.textContent = e.nick;
         const sp = queueSlot(p); p.mode = 'queue'; p.wx = Math.min(-8, sp[0] + 9); p.wy = sp[1]; p.wz = sp[2]; p.yaw = p.targetYaw = -Math.PI / 2;
         p.bubble.classList.add('show');
-        if(!backlog) showNews('新船員', `${e.nick}（${s.name}・${s.skill}）面試通過，到碼頭排隊登船！`, 4200);
+        if(!backlog){ showNews('新船員', `${e.nick}（${s.name}・${s.skill}）面試通過，到碼頭排隊登船！`, 4200); snd('chime'); }
       }
       trimGuests();
     }).catch(err => console.warn(err));
@@ -2741,7 +2765,7 @@ function build3D(){
   function fireworks(count = 6){
     for(let i = 0; i < count; i++) setTimeout(() => {
       const c = pick(PARTY);
-      burst(scene, new THREE.Vector3(rand(-16, 16), rand(10, 14), rand(-16, -8)), {n:130, speed:6.5, size:.55, grav:2.2, drag:1.1, dur:2.8, colors:[c, c, '#ffffff', pick(PARTY)]});
+      burst(scene, new THREE.Vector3(rand(-16, 16), rand(10, 14), rand(-16, -8)), {n:130, speed:6.5, size:.55, grav:2.2, drag:1.1, dur:2.8, colors:[c, c, '#ffffff', pick(PARTY)]}); snd('firework');
     }, i * 650 + rand(0, 300));
   }
 
@@ -2779,7 +2803,7 @@ function build3D(){
   function startCabinEvent(c){
     const ev = pick(CABIN_EVENTS[c.id] || [{news:c.name, line:c.lead, fx:'calm'}]);
     focused = c; applyOffset(); flyTo(cabinPose(c)); setLampState(c.id, null);
-    showNews(c.code + ' ' + c.name, ev.news, 9000);
+    showNews(c.code + ' ' + c.name, ev.news, 9000); snd('ding');
     const o = cabinOrigin(c), spotPos = lamps[c.id].pos.clone();
     director.ev = {c, ev, t0:performance.now(), spotPos};
     setTimeout(() => { if(director.ev && director.ev.c === c){ placeOfficer(c); officer.mesh.position.set(o.x - (c.deck === 'BR' ? 2.4 : 1.9), o.y, -1.5); officer.mesh.rotation.y = .35; say(officer, esc(ev.line), 5200, true); } }, 1300);
@@ -2790,8 +2814,8 @@ function build3D(){
       if(i === 0 && !isPet(p)) say(p, esc(pick(ev.fx === 'party' ? ['太好了！', '耶！', '辛苦了！'] : ['收到！', '好喔！', '了解！'])), 2600);
     }, 2200 + i * 350));
     const at = new THREE.Vector3(o.x, o.y + 2.2, -1);
-    if(ev.fx === 'party') [1800, 5200, 8800].forEach(ms => setTimeout(() => { if(director.ev && director.ev.c === c) burst(ark, at, {n:150, speed:3.6, lift:.8, size:.13, grav:1.5, drag:.5, dur:3.4}); }, ms));
-    if(ev.fx === 'flash') [2000, 6500].forEach(ms => setTimeout(() => { if(director.ev && director.ev.c === c) burst(ark, at, {n:40, speed:1.6, size:.1, grav:.4, dur:1.6, colors:['#ffffff', '#fff2c8']}); }, ms));
+    if(ev.fx === 'party') [1800, 5200, 8800].forEach(ms => setTimeout(() => { if(director.ev && director.ev.c === c) { burst(ark, at, {n:150, speed:3.6, lift:.8, size:.13, grav:1.5, drag:.5, dur:3.4}); snd('pop'); } }, ms));
+    if(ev.fx === 'flash') [2000, 6500].forEach(ms => setTimeout(() => { if(director.ev && director.ev.c === c) { burst(ark, at, {n:40, speed:1.6, size:.1, grav:.4, dur:1.6, colors:['#ffffff', '#fff2c8']}); snd('shutter'); } }, ms));
   }
   function endCabinEvent(){
     if(!director.ev) return;
@@ -2851,7 +2875,7 @@ function build3D(){
     if(editMode || now < director.pausedUntil || $('#panel').classList.contains('open') || !dockedForQueue()) return;
     const busy = line.length > 0 || boardingNow() > 0;
     if(busy){
-      if(director.mode !== 'queue'){ endCabinEvent(); director.mode = 'queue'; director.poseN = -1; showNews('登船時間', '新船員正在碼頭排隊登船！', 5000); }
+      if(director.mode !== 'queue'){ endCabinEvent(); director.mode = 'queue'; director.poseN = -1; showNews('登船時間', '新船員正在碼頭排隊登船！', 5000); snd('horn'); }
       if(director.poseN !== line.length && !fly){ director.poseN = line.length; flyTo(queuePose()); }
       director.until = now + 4000;   // linger a moment after the last one is on board
       return;

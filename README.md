@@ -14,6 +14,9 @@
 - 玩家在手機上玩完面試，暱稱和選的動物會送到廣播頁：牠會在旅運中心的碼頭排隊，一隻一隻走上舷梯登船，底下的跑馬燈顯示最新登船名單和總人數。
 - 有人排隊時，鏡頭一直對著碼頭的隊伍；沒人排隊時，鏡頭每 10～16 秒換一個畫面，輪流聚焦艙房的小事件（彩帶、燈光、大副廣播）、方舟全景、高雄港和夜空煙火。有人拖曳畫面時會暫停自動運鏡 40 秒。
 - 只有暱稱、動物和結局標題會送到大螢幕；姓名和 Email 留在玩家手機上。
+- **背景音樂與音效**：兩頁都有，全部在 [`docs/audio.js`](docs/audio.js) 用 Web Audio 即時合成（不需要音檔）。廣播頁是慢板港口音樂加海浪聲，新船員排隊有提示音、開始登船會鳴汽笛、彩帶和煙火有音效；遊戲頁是輕快的面試音樂，對話、點選、結果與登船慶祝各有音效。右下角（大螢幕在上方中間）有聲音開關，設定會記在瀏覽器。
+  - 瀏覽器規定要先點一下畫面才能出聲，所以大螢幕開好後請工作人員點一下「點一下開啟聲音」。若用 Chrome 全螢幕播放，也可以加上 `--autoplay-policy=no-user-gesture-required` 參數啟動，就不用點。
+  - iPhone 開著靜音模式時，網頁也會沒有聲音。
 - **跨裝置後端**：[`worker/`](worker/README.md) 的 Cloudflare Worker 已部署在 <https://cgark-queue.taicqabot.workers.dev>（組織的 Cloudflare 帳號），網址寫在 [`docs/config.js`](docs/config.js) 的 `queueUrl`。把 `queueUrl` 清空就會退回「同一個瀏覽器兩個分頁」的示範模式。
 
 ## 怎麼改船員、業師和台詞
@@ -40,7 +43,8 @@
 | `docs/index.html`、`docs/play.html` | 由 `tools/export_site.py` 從根目錄的 `index.html` 產生，**不要直接改**（兩頁是同一份程式，play.html 只開面試） |
 | `docs/config.js` | 後端網址、QR 碼網址、暱稱過濾字（可以直接改） |
 | `docs/queue.js` | 遊戲頁和廣播頁之間傳送登船者的程式 |
-| `worker/` | 跨裝置登船隊伍的 Cloudflare Worker（尚未部署） |
+| `docs/audio.js` | 背景音樂與音效（Web Audio 合成，可調音量、和弦與音色） |
+| `worker/` | 跨裝置登船隊伍的 Cloudflare Worker（已部署） |
 | `docs/roster.js` | 船員、業師、大副與動物對應技能的設定（可以直接改） |
 | `docs/harbor-data.js` | 高雄港岸線（由 `tools/osm/` 產生） |
 | `docs/harbor-buildings.js` | 港邊建築外框與高度（由 `tools/osm/` 產生） |
