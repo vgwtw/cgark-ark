@@ -1,0 +1,14 @@
+Sound effects in this folder
+
+firework-1.m4a  (from fw_06.ogg)
+firework-2.m4a  (from fw_05.ogg)
+firework-3.m4a  (from bang_10.ogg)
+popper-1.m4a    (from shot_02.ogg)
+popper-2.m4a    (from shot_03.ogg)
+
+Source: "25 CC0 bang / firework SFX" by rubberduck
+        https://opengameart.org/node/92774
+License: CC0 1.0 Universal (public domain dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes: converted from Ogg Vorbis to mono AAC (96 kbps), low-passed (fireworks at 6 kHz, poppers at 9 kHz), peak-normalised to -6 dBFS and given a 0.12 s fade-out.

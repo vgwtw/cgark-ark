@@ -43,6 +43,7 @@
 | `docs/index.html`、`docs/play.html` | 由 `tools/export_site.py` 從根目錄的 `index.html` 產生，**不要直接改**（兩頁是同一份程式，play.html 只開面試） |
 | `docs/config.js` | 後端網址、QR 碼網址、暱稱過濾字（可以直接改） |
 | `docs/queue.js` | 遊戲頁和廣播頁之間傳送登船者的程式 |
+| `docs/sfx/` | 錄製的煙火與拉炮音效（CC0） |
 | `docs/audio.js` | 背景音樂與音效（Web Audio 合成）。歌曲寫在 `TRACKS`，旋律用簡譜數字（1–7）每小節 16 格，可以直接改或新增歌曲，再加進 `PLAYLISTS` |
 | `worker/` | 跨裝置登船隊伍的 Cloudflare Worker（已部署） |
 | `docs/roster.js` | 船員、業師、大副與動物對應技能的設定（可以直接改） |
@@ -84,5 +85,6 @@ python3 -m http.server 8000 --directory docs
 - 岸線與建築資料 © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors，依 [ODbL](https://opendatacommons.org/licenses/odbl/) 授權；`docs/harbor-data.js`、`docs/harbor-buildings.js` 與 `tools/osm/` 裡的資料為其衍生資料，同樣以 ODbL 提供
 - 3D 模型：[Kenney](https://kenney.nl)（Pirate Kit、Furniture Kit、Mini Characters、Cube Pets），CC0，授權檔見 `docs/models/LICENSE-*.txt`
 - 3D 引擎：[three.js](https://threejs.org) r147（MIT），由 CDN 載入
+- 煙火與拉炮音效：[25 CC0 bang / firework SFX](https://opengameart.org/node/92774)（rubberduck，CC0），轉成 AAC 放在 `docs/sfx/`，說明見 `docs/sfx/LICENSE-sfx.txt`；其餘音樂與音效由 `docs/audio.js` 即時合成
 - QR 碼：[qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4（MIT），由 CDN 載入
 - 地標造型參考建築師說明與 Wikimedia Commons、旅遊報導照片，為簡化示意，非實際比例模型

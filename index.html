@@ -1211,7 +1211,8 @@ function build3D(){
   placeOfficer = (c) => {
     const o = cabinOrigin(c);
     officer.on = true; officerMesh.visible = true;
-    officerMesh.position.set(o.x + (c.deck === 'BR' ? 2.6 : 2.3), o.y, c.deck === 'BR' ? .3 : 1.3);
+    const ln = c.deck === 'BR' ? LANES.TOP : LANES[c.deck], [fx, fz] = freeSpot(ln, o.x + (c.deck === 'BR' ? 2.6 : 2.3), c.deck === 'BR' ? .3 : 1.3, .38);
+    officerMesh.position.set(fx, o.y, fz);
     officerMesh.rotation.y = -.35;
     officer.bubble.textContent = touring ? (CABINS.indexOf(c) === 0 ? '從艦橋開始！' : '這裡是' + c.name) : c.name;
     officer.bubble.classList.add('show');
@@ -1238,6 +1239,19 @@ function build3D(){
     const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / .2));
     for(let i = 0; i <= n; i++) if(blocked(ln, x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, r)) return true;
     return false;
+  }
+  // nearest point (searching outward in rings) where someone of radius r isn't standing in furniture
+  function freeSpot(ln, x, z, r){
+    if(!blocked(ln, x, z, r)) return [x, z];
+    const zMin = ln.iz[0], zMax = ln.cz[1];
+    for(let d = .15; d < 3; d += .15){
+      for(let a = 0; a < 16; a++){
+        const ang = a / 16 * Math.PI * 2, cx = x + Math.cos(ang) * d, cz = z + Math.sin(ang) * d;
+        if(cx < ln.x[0] || cx > ln.x[1] || cz < zMin || cz > zMax) continue;
+        if(!blocked(ln, cx, cz, r)) return [cx, cz];
+      }
+    }
+    return [x, z];
   }
   function planPath(p){
     const ln = p.lane, path = [];
@@ -1359,6 +1373,12 @@ function build3D(){
           if(stepTowards(p, tx, tz, dt, p.speed)){ p.path.shift(); if(!p.path.length){ p.wait = rand(1.5, 5); idleAct(p); } }
           else walking = true;
         } else p.wait = rand(.5, 2);
+      }
+      if(!inWorld(p) && p.lane && blocked(p.lane, p.x, p.z, p.radius * .6)){
+        // spawned, pushed or followed into a table or shelf: slide out to the nearest free spot
+        const [fx, fz] = freeSpot(p.lane, p.x, p.z, p.radius * .6 + .05), dx = fx - p.x, dz = fz - p.z, d = Math.hypot(dx, dz);
+        if(d > .001){ const st = Math.min(d, (reduce ? 99 : 2) * dt); p.x += dx / d * st; p.z += dz / d * st; }
+        if(p.path.length && blocked(p.lane, p.path[0][0], p.path[0][1], p.radius * .6)) p.path = [];
       }
       let dy = p.targetYaw - p.yaw; while(dy > Math.PI) dy -= Math.PI * 2; while(dy < -Math.PI) dy += Math.PI * 2;
       p.yaw += dy * Math.min(1, dt * 8);
@@ -2544,9 +2564,10 @@ function build3D(){
   function harborPose(){
     const {w, h} = viewSize(), aspect = w / h, tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     if(aspect < .9) return overviewPose();   // phones: start on the ship, the harbour is a drag away
-    const target = new THREE.Vector3(-10, 8, -34);
-    const dist = THREE.MathUtils.clamp(70 / (tan * aspect), 105, 200);
-    return {pos: target.clone().addScaledVector(new THREE.Vector3(.12, .5, 1).normalize(), dist), target};
+    // low and close: the ark at its berth with the terminal and the pier queue beside it (no empty high panorama)
+    const target = new THREE.Vector3(-8, 4, -4);
+    const dist = THREE.MathUtils.clamp(16 / (tan * Math.min(aspect, 2)), 26, 44);
+    return {pos: target.clone().addScaledVector(new THREE.Vector3(-.18, .3, 1).normalize(), dist), target};
   }
   function voyagePose(){
     const {w, h} = viewSize(), aspect = w / h, tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -2924,7 +2945,7 @@ function build3D(){
     showNews(c.code + ' ' + c.name, ev.news, 9000); snd('ding');
     const o = cabinOrigin(c), spotPos = lamps[c.id].pos.clone();
     director.ev = {c, ev, t0:performance.now(), spotPos};
-    setTimeout(() => { if(director.ev && director.ev.c === c){ placeOfficer(c); officer.mesh.position.set(o.x - (c.deck === 'BR' ? 2.4 : 1.9), o.y, -1.5); officer.mesh.rotation.y = .35; say(officer, esc(ev.line), 5200, true); } }, 1300);
+    setTimeout(() => { if(director.ev && director.ev.c === c){ placeOfficer(c); const ln = c.deck === 'BR' ? LANES.TOP : LANES[c.deck], [fx, fz] = freeSpot(ln, o.x - (c.deck === 'BR' ? 2.4 : 1.9), -1.5, .38); officer.mesh.position.set(fx, o.y, fz); officer.mesh.rotation.y = .35; say(officer, esc(ev.line), 5200, true); } }, 1300);
     const folks = cabinFolks(c);
     folks.forEach((p, i) => setTimeout(() => {
       if(!director.ev || director.ev.c !== c) return;

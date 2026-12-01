@@ -11,7 +11,7 @@
  */
 (function(){
   const KEY = 'cgark-mute';
-  let ctx = null, master = null, musicBus = null, sfxBus = null, noiseBuf = null;
+  let ctx = null, master = null, musicBus = null, sfxBus = null, sampleBus = null, noiseBuf = null;
   let muted = false; try{ muted = localStorage.getItem(KEY) === '1'; }catch(e){}
   let want = null, playing = null, sched = null, ambience = null, unlockedAt = -1e9, nowPlaying = '';
   const toggles = [];
@@ -29,10 +29,14 @@
       master.connect(comp); comp.connect(ctx.destination);
       musicBus = ctx.createGain(); musicBus.gain.value = .5; musicBus.connect(master);
       sfxBus = ctx.createGain(); sfxBus.gain.value = .8; sfxBus.connect(master);
+      // recorded effects get their own limiter and a gentle top-end roll-off, so overlapping fireworks never distort
+      const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -12; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .2;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500; lp.Q.value = .5;
+      sampleBus = ctx.createGain(); sampleBus.gain.value = .9; sampleBus.connect(lp); lp.connect(lim); lim.connect(sfxBus);
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    const go = () => { if(want !== playing) startMusic(want); refresh(); };
+    const go = () => { if(want !== playing) startMusic(want); loadSamples(); refresh(); };
     if(ctx.state !== 'running') ctx.resume().then(go, () => {}); else go();
   }
   ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, unlock, true));
@@ -101,9 +105,40 @@
       [72, 76, 79, 84].forEach((n, i) => tone(midi(n + 12), t + .32 + i * .07, .6, {type:'sine', gain:.035}));
     }
   };
+  /* Recorded effects (CC0, see sfx/LICENSE-sfx.txt). They load after the first tap; until then, or if a
+     file can't be decoded, the code-made sounds above play instead. */
+  const SAMPLE_FILES = {
+    firework:{files:['sfx/firework-1.m4a', 'sfx/firework-2.m4a', 'sfx/firework-3.m4a'], gain:.75, rate:[.9, 1.02]},
+    pop:{files:['sfx/popper-1.m4a', 'sfx/popper-2.m4a'], gain:.6, rate:[1, 1.12], twice:true}
+  };
+  const samples = {};
+  let samplesLoading = false;
+  function loadSamples(){
+    if(samplesLoading || !ctx) return; samplesLoading = true;
+    Object.entries(SAMPLE_FILES).forEach(([name, def]) => {
+      def.files.forEach(url => fetch(url).then(r => { if(!r.ok) throw new Error(url + ' ' + r.status); return r.arrayBuffer(); })
+        .then(ab => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))
+        .then(buf => (samples[name] = samples[name] || []).push(buf))
+        .catch(err => console.warn('sound file unavailable, using the built-in sound', err)));
+    });
+  }
+  function playSample(buf, t, gain, rate){
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf; src.playbackRate.value = rate; g.gain.value = gain;
+    src.connect(g); g.connect(sampleBus); src.start(t);
+  }
   function sfx(name){
-    if(!ready() || !SFX[name]) return;
-    try{ SFX[name](ctx.currentTime + .01); }catch(e){}
+    if(!ready()) return;
+    const t = ctx.currentTime + .01, def = SAMPLE_FILES[name], bufs = samples[name];
+    try{
+      if(def && bufs && bufs.length){
+        const r = () => def.rate[0] + Math.random() * (def.rate[1] - def.rate[0]);
+        playSample(bufs[Math.floor(Math.random() * bufs.length)], t, def.gain, r());
+        if(def.twice) playSample(bufs[Math.floor(Math.random() * bufs.length)], t + .09 + Math.random() * .06, def.gain * .7, r());
+        return;
+      }
+      if(SFX[name]) SFX[name](t);
+    }catch(e){}
   }
 
   /* ---------- background music ---------- */
