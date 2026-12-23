@@ -209,13 +209,25 @@ body.in-game{overflow:hidden}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .vn-hint{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2;pointer-events:none;background:rgba(10,29,43,.85);border:1px solid rgba(255,200,87,.6);color:var(--lamp);border-radius:999px;padding:8px 18px;font-weight:700;font-size:15px;white-space:nowrap;animation:hintbob 2.2s ease-in-out infinite}
 .vn-hint[hidden]{display:none}
+/* a mentor's own mini game, opened over the room; our bar stays above it so it never covers the game's buttons */
+.vn-embed{position:absolute;inset:0;z-index:9;pointer-events:auto;display:grid;grid-template-rows:auto minmax(0,1fr);background:#16212c}
+.vn-embed[hidden]{display:none}
+.emb-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(5px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 5px max(12px,env(safe-area-inset-left,0px))}
+.emb-bar b{font-family:var(--f-display);font-weight:400;font-size:17px;color:var(--lamp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emb-bar .btn{padding:5px 14px;font-size:14px;white-space:nowrap;flex:none}
+.emb-body{position:relative;min-height:0}
+.emb-body p{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;color:var(--ink-dim)}
+.emb-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* once enough mentors are done: the way out to the results */
+.vn-finish{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2;pointer-events:auto;white-space:nowrap}
+.vn-finish[hidden]{display:none}
 @keyframes hintbob{50%{transform:translate(-50%,-4px)}}
 @media (prefers-reduced-motion:reduce){.vn-hint{animation:none}}
 /* mentors glow in 3D and are tapped directly; the buttons stay only for keyboard users */
 .vn-hots .hot{opacity:0}
 .vn-hots .hot:focus-visible{opacity:1}
 @keyframes hotpulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 35%,transparent),0 6px 20px rgba(0,0,0,.35)}}
-.vn-dialog{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);align-items:end;background:linear-gradient(90deg,rgba(10,29,43,.55),rgba(10,29,43,.2) 45%,rgba(10,29,43,.55))}
+.vn-dialog{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,42%) minmax(0,1fr);align-items:end;background:linear-gradient(90deg,rgba(10,29,43,.55),rgba(10,29,43,.2) 45%,rgba(10,29,43,.55))}
 .vn-portrait{align-self:end;justify-self:center;width:min(100%,480px);max-height:88%;object-fit:contain;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--c) 55%,transparent));animation:slidein .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes slidein{from{transform:translateX(-60px);opacity:0}}
 .vn-panel{margin:0 max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 0;background:rgba(16,42,58,.95);border:2px solid var(--c);border-radius:18px;padding:18px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:rise .35s ease-out}
@@ -225,6 +237,17 @@ body.in-game{overflow:hidden}
 .vn-name small{font-size:12px;color:var(--ink-dim)}
 .vn-text{font-size:18px;line-height:1.7;min-height:3.4em;margin:0 0 12px;cursor:pointer}
 .vn-options{display:grid;gap:8px}
+/* long questions scroll inside the panel; name row stays put */
+.vn-panel{box-sizing:border-box;min-width:0;max-height:calc(100% - 84px - env(safe-area-inset-top,0px));display:flex;flex-direction:column}
+.vn-scroll{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;margin:0 -6px;padding:0 6px 2px}
+.vn-tag{display:block;font-size:19px;line-height:1.4;color:var(--c);margin-bottom:4px}
+.vn-tag[hidden]{display:none}
+.vn-step{margin-left:auto;font-family:var(--f-mono);font-size:12px;color:var(--ink-dim)}
+.vn-swap{font:inherit;font-size:12px;color:var(--ink-dim);background:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px;cursor:pointer}
+.vn-swap:hover,.vn-swap:focus-visible{color:var(--ink);border-color:var(--c);outline:none}
+.opt[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 28%,transparent)}
+.opt.go{justify-content:center;font-weight:700}
+.opt:disabled{opacity:.45;cursor:not-allowed}
 .opt{font:inherit;font-size:16px;color:var(--ink);text-align:left;cursor:pointer;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .opt kbd{font-family:var(--f-mono);font-size:12px;background:var(--c);color:#0a1d2b;border-radius:6px;padding:1px 7px;flex:none}
 .opt:hover,.opt:focus-visible{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);outline:none}
@@ -261,7 +284,7 @@ body.in-game{overflow:hidden}
   .vn-dialog{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;align-items:stretch}
   .vn-dialog{padding-top:calc(64px + env(safe-area-inset-top,0px))}
   .vn-portrait{max-height:min(100%,30vh);width:auto;height:auto;max-width:60%;align-self:end}
-  .vn-panel{margin:0 12px calc(12px + env(safe-area-inset-bottom,0px))}
+  .vn-panel{margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));max-height:66vh;max-height:66dvh}
   .vn-text{font-size:16px}
   .hot{padding:4px 8px 4px 4px}
   .hot img{width:30px;height:38px}
@@ -281,6 +304,11 @@ body.in-game{overflow:hidden}
   .vn-name b{font-size:19px}
   .vn-text{font-size:15px;line-height:1.5;min-height:0;margin-bottom:8px}
   .vn-options{gap:6px}
+  .vn-panel{max-height:calc(100% - 58px)}
+  .c-card{box-sizing:border-box;max-height:calc(100% - 16px);overflow-y:auto;gap:4px;padding:12px 20px}
+  .c-card h2{font-size:22px;margin:0}
+  .c-card .btn{padding-top:7px;padding-bottom:7px}
+  .vn-tag{font-size:16px;margin-bottom:2px}
   .opt{font-size:14px;padding:6px 10px}
   .vn-result{padding-top:calc(52px + env(safe-area-inset-top,0px))}
 }
@@ -394,7 +422,7 @@ body.mode-screen .ticker .tk{font-size:16px}
     <div class="ticker" id="ticker" aria-label="最新登船名單"></div>
     <div class="chooser" id="chooser" role="dialog" aria-labelledby="chTitle">
       <h2 id="chTitle">上船之前，先來場面試！</h2>
-      <p>取個暱稱，再選一個你最想學的技能，那隻動物就是你。五位業師在面試間等你。</p>
+      <p>取個暱稱，再選一個你最想學的技能，那隻動物就是你。五位業師在面試間等你，聊完一位就能登船。</p>
       <form id="startForm" novalidate>
         <label class="nickf" for="nick"><span>你的暱稱</span><input id="nick" type="text" maxlength="12" autocomplete="nickname" placeholder="例如：小島"></label>
         <div class="picks" id="chooserGrid" role="group" aria-label="選擇你的興趣動物"></div>
@@ -406,14 +434,22 @@ body.mode-screen .ticker .tk{font-size:16px}
       <div class="vn-top"><div><b id="vnTitle">登船面試</b><span id="vnIntro"></span></div><span class="vn-progress sr-only" id="vnProgress" aria-live="polite"></span><button class="btn ghost" id="vnQuit" type="button">離開面試</button></div>
       <div class="vn-loading" id="vnLoading">業師們正在就座…</div>
       <div class="vn-hint" id="vnHint" hidden>點一位業師，開始面試</div>
+      <button class="btn vn-finish" id="vnFinish" type="button" hidden></button>
       <div class="vn-hots" id="vnHots" hidden></div>
       <div class="vn-dialog" id="vnDialog" hidden>
         <img class="vn-portrait" id="vnPortrait" alt="">
         <div class="vn-panel">
-          <div class="vn-name"><b id="vnName"></b><small id="vnCourse"></small></div>
+          <div class="vn-name"><b id="vnName"></b><small id="vnCourse"></small><span class="vn-step" id="vnStep"></span><button class="vn-swap" id="vnSwap" type="button">換一位聊</button></div>
+          <div class="vn-scroll" id="vnScroll">
+          <b class="vn-tag" id="vnTag" hidden></b>
           <p class="vn-text" id="vnText" aria-live="polite"></p>
           <div class="vn-options" id="vnOptions"></div>
+          </div>
         </div>
+      </div>
+      <div class="vn-embed" id="vnEmbed" role="dialog" aria-labelledby="embName" hidden>
+        <div class="emb-bar"><b id="embName"></b><button class="btn" id="embBack" type="button"></button></div>
+        <div class="emb-body"><p id="embWait" role="status"></p><div id="embFrame"></div></div>
       </div>
       <div class="rotate-hint" id="rotateHint" role="dialog" aria-labelledby="rotTitle">
         <div class="phone" aria-hidden="true"></div>
@@ -426,7 +462,7 @@ body.mode-screen .ticker .tk{font-size:16px}
           <small class="eyebrow2">面試結果</small>
           <h2 id="rTitle"></h2>
           <p id="rText"></p>
-          <h3>推薦你的 2027 新課程</h3>
+          <h3>方舟上適合你的方向</h3>
           <ul class="rcourses" id="rCourses"></ul>
           <form id="entryForm" novalidate>
             <h3 id="fTitle"></h3>
@@ -446,7 +482,7 @@ body.mode-screen .ticker .tk{font-size:16px}
       <div class="c-card" role="dialog" aria-labelledby="cTitle">
         <h2 id="cTitle"></h2>
         <p id="cSub"></p>
-        <small>推薦課程</small>
+        <small>適合你的方向</small>
         <ul id="cCourses"></ul>
         <button class="btn ghost" type="button" disabled title="Discord 登入即將開放">用 Discord 登船領抽獎資格（即將開放）</button>
         <button class="btn" id="cClose" type="button">在方舟上逛逛</button>
@@ -1655,6 +1691,105 @@ function build3D(){
 
   /* animals: pairs of every species, plus the one the visitor picks */
   const petLib = {};
+  /* mentors the Kenney pack doesn't have (shark, sloth, pig), built in the same chunky cube-pet style.
+     Same shape as a loaded glTF ({scene, animations}), so makeAnimal() and driveAnim() treat them alike. */
+  function roundBox(w, h, d, r, color, parent, x = 0, y = 0, z = 0){
+    const g = new THREE.BoxGeometry(w, h, d, 8, 8, 8), P = g.attributes.position, N = g.attributes.normal, v = new THREE.Vector3(), c = new THREE.Vector3();
+    const ix = w / 2 - r, iy = h / 2 - r, iz = d / 2 - r;
+    for(let i = 0; i < P.count; i++){
+      v.fromBufferAttribute(P, i); c.set(THREE.MathUtils.clamp(v.x, -ix, ix), THREE.MathUtils.clamp(v.y, -iy, iy), THREE.MathUtils.clamp(v.z, -iz, iz));
+      v.sub(c).normalize(); N.setXYZ(i, v.x, v.y, v.z); v.multiplyScalar(r).add(c); P.setXYZ(i, v.x, v.y, v.z);
+    }
+    const m = new THREE.Mesh(g, mat(color)); m.position.set(x, y, z); parent.add(m); return m;
+  }
+  function wedge(points, depth, color, parent){   // a flat shape with thickness: fins, ears, wings
+    const sh = new THREE.Shape(); points.forEach(([x, y], i) => i ? sh.lineTo(x, y) : sh.moveTo(x, y));
+    const g = new THREE.ExtrudeGeometry(sh, {depth, bevelEnabled:true, bevelSize:.03, bevelThickness:.03, bevelSegments:2}); g.translate(0, 0, -depth / 2);
+    const m = new THREE.Mesh(g, mat(color)); parent.add(m); return m;
+  }
+  function disc(rx, ry, color, parent, x, y, z){ const m = new THREE.Mesh(new THREE.CircleGeometry(1, 28), mat(color)); m.scale.set(rx, ry, 1); m.position.set(x, y, z); parent.add(m); return m; }
+  function arcLine(r, tube, len, color, parent, x, y, z, rot){ const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 8, 18, len), mat(color)); m.position.set(x, y, z); m.rotation.z = rot; parent.add(m); return m; }
+  function cubePet(build, bodyColor, legColor){
+    const scene = new THREE.Group(), root = new THREE.Group(), body = new THREE.Group(); body.name = 'body'; scene.add(root); root.add(body);
+    [[-.34, .32], [.34, .32], [-.34, -.32], [.34, -.32]].forEach(([x, z]) => roundBox(.34, .36, .36, .09, legColor || bodyColor, root, x, .18, z));
+    roundBox(1.26, 1.02, 1.24, .2, bodyColor, body, 0, .8, 0);
+    const open = new THREE.Group(), happy = new THREE.Group(); open.name = 'eyesOpen'; happy.name = 'eyesHappy'; happy.visible = false; body.add(open, happy);
+    build({root, body, open, happy, front:.62});
+    const Q = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z)).toArray();
+    const pos = (t, ys) => new THREE.VectorKeyframeTrack('body.position', t, ys.flatMap(y => [0, y, 0]));
+    const rot = (t, es) => new THREE.QuaternionKeyframeTrack('body.quaternion', t, es.flatMap(e => Q(...e)));
+    const clip = (name, dur, tracks) => new THREE.AnimationClip(name, dur, tracks);
+    return {scene, animations:[
+      clip('idle', 2.4, [pos([0, 1.2, 2.4], [0, .035, 0]), rot([0, 1.2, 2.4], [[0, 0, 0], [0, 0, .012], [0, 0, 0]])]),
+      clip('walk', .6, [pos([0, .15, .3, .45, .6], [0, .07, 0, .07, 0]), rot([0, .15, .45, .6], [[0, 0, 0], [0, 0, .06], [0, 0, -.06], [0, 0, 0]])]),
+      clip('gesture-positive', 1.2, [pos([0, .3, .6, .9, 1.2], [0, .05, 0, .05, 0]), rot([0, .3, .6, .9, 1.2], [[0, 0, 0], [.12, 0, 0], [0, 0, 0], [.12, 0, 0], [0, 0, 0]])]),
+      clip('dance', .9, [pos([0, .22, .45, .67, .9], [0, .24, 0, .24, 0]), rot([0, .22, .45, .67, .9], [[0, 0, 0], [0, .2, .14], [0, 0, 0], [0, -.2, -.14], [0, 0, 0]])])
+    ]};
+  }
+  function petEyes(k, y, ink, blush, white = '#ffffff'){
+    [-1, 1].forEach(s => {
+      disc(.2, .165, white, k.open, s * .27, y, k.front + .012); disc(.115, .12, ink, k.open, s * .2, y, k.front + .02); disc(.032, .034, '#ffffff', k.open, s * .2 + .04, y + .045, k.front + .026);
+      arcLine(.125, .026, Math.PI, ink, k.happy, s * .27, y - .05, k.front + .012, 0); disc(.1, .055, blush, k.happy, s * .42, y - .17, k.front + .012);
+    });
+  }
+  const HOMEMADE = {
+    shark(){
+      return cubePet(k => {
+        roundBox(1.18, .42, 1.1, .16, '#eef4f8', k.body, 0, .5, .09);                                   // pale belly
+        petEyes(k, .92, '#1d2530', '#ff8fa6');
+        arcLine(.2, .024, Math.PI, '#1d2530', k.body, 0, .7, k.front + .03, Math.PI);                   // grin
+        [-.12, 0, .12].forEach(x => { const t = new THREE.Mesh(new THREE.ConeGeometry(.045, .09, 4), mat('#ffffff')); t.rotation.x = Math.PI; t.position.set(x, .645 - (x ? .0 : .03), k.front + .035); k.body.add(t); });
+        [-1, 1].forEach(s => { [0, .11, .22].forEach(o => box(k.body, .02, .2, .03, '#2f5f86', s * .632, .84, .2 - o));      // gills
+          const f = wedge([[0, 0], [.42, -.2], [.1, -.32]], .1, '#3f78a5', k.body); f.scale.x = s; f.position.set(s * .58, .66, 0); f.rotation.y = s * .35; });
+        const fin = wedge([[-.3, 0], [.28, 0], [-.22, .5]], .12, '#3f78a5', k.body); fin.rotation.y = -Math.PI / 2; fin.position.set(0, 1.28, -.16);
+        const tail = wedge([[0, 0], [.42, .5], [.24, .02], [.36, -.34]], .1, '#3f78a5', k.body); tail.rotation.y = Math.PI / 2; tail.position.set(0, .78, -.58);
+        const hat = new THREE.Group(); k.body.add(hat); hat.position.set(0, 1.3, .3); hat.rotation.set(.1, 0, -.08);            // the fedora of someone who works behind the scenes
+        cyl(hat, .5, .5, .045, '#1b2028', 0, .02, 0); cyl(hat, .27, .32, .28, '#1b2028', 0, .17, 0); cyl(hat, .325, .33, .07, '#c0392b', 0, .08, 0);
+      }, '#5b97c4', '#4a86b3');
+    },
+    sloth(){
+      return cubePet(k => {
+        roundBox(1.06, .76, .2, .09, '#ead9b8', k.body, 0, .8, .58); k.front = .682;                                            // pale face
+        [-1, 1].forEach(s => { const p = disc(.27, .19, '#5d4632', k.body, s * .3, .87, k.front + .006); p.rotation.z = s * -.35; });   // sleepy eye patches
+        [-1, 1].forEach(s => {
+          disc(.13, .12, '#ffffff', k.open, s * .25, .88, k.front + .014); disc(.085, .085, '#1f1a16', k.open, s * .23, .875, k.front + .02); disc(.026, .026, '#ffffff', k.open, s * .23 + .03, .91, k.front + .026);
+          box(k.open, .27, .1, .012, '#5d4632', s * .25, .97, k.front + .026);                                                   // heavy eyelids
+          arcLine(.1, .024, Math.PI, '#fff6e4', k.happy, s * .26, .84, k.front + .018, 0); disc(.09, .05, '#ff9db0', k.happy, s * .4, .64, k.front + .012);
+        });
+        sphere(k.body, .085, '#3b2a20', 0, .73, k.front + .02).scale.y = .75;
+        arcLine(.15, .02, Math.PI * .8, '#3b2a20', k.body, 0, .68, k.front + .012, Math.PI * 1.1);
+        [-1, 1].forEach(s => { const a = roundBox(.24, .86, .3, .11, '#8d6e50', k.body, s * .7, .62, .2); a.rotation.z = s * .16;
+          [-.07, 0, .07].forEach(o => box(k.body, .035, .13, .05, '#f3ead6', s * .77 + o, .16, .32));
+          const w = wedge([[0, 0], [.5, .42], [.62, .1], [.44, -.12], [.5, -.4], [.1, -.22]], .03, '#cfeffb', k.body); w.scale.x = s; w.position.set(s * .5, .95, -.5); w.rotation.y = s * .3; });  // fairy wings
+        [0, 1, 2, 3, 4, 5, 6].forEach(i => { const a = -1.2 + i * .4, f = sphere(k.body, .085, ['#ff9db0', '#ffd86b', '#ffffff'][i % 3], Math.sin(a) * .48, 1.33, Math.cos(a) * .42); f.scale.y = .7; });     // flower crown
+      }, '#a3825f', '#8d6e50');
+    },
+    pippin(){   // the art director from the mentor's own pixel game, redrawn as a cube character
+      return cubePet(k => {
+        roundBox(1.3, .36, 1.28, .14, '#8a9434', k.body, 0, .42, 0);                                                         // green tunic
+        petEyes(k, .9, '#2a1c22', '#ff9a86');
+        [-1, 1].forEach(s => { const r = new THREE.Mesh(new THREE.TorusGeometry(.215, .028, 8, 26), mat('#1d1a22')); r.position.set(s * .27, .9, k.front + .04); k.body.add(r);
+          const e = wedge([[0, -.12], [.34, .16], [.02, .16]], .07, '#f0ac7c', k.body); e.scale.x = s; e.position.set(s * .6, .86, .1); });
+        box(k.body, .13, .035, .03, '#1d1a22', 0, .93, k.front + .04);
+        sphere(k.body, .07, '#e79a6b', 0, .76, k.front + .03); arcLine(.12, .02, Math.PI * .8, '#8c3b2a', k.body, .02, .72, k.front + .012, Math.PI * 1.1);
+        const curls = ['#e8501f', '#f26a2a', '#c93d18'];                                                                    // a big head of red curls
+        for(let i = 0; i < 46; i++){ const a = i * 2.4, r = Math.sqrt((i + .5) / 46), x = Math.cos(a) * r * .66, z = Math.sin(a) * r * .62 - .06; sphere(k.body, .15 + (i % 3) * .025, curls[i % 3], x, 1.36 + (1 - r * r) * .2 + (i % 4) * .02, z); }
+        [-1, 1].forEach(s => [[.62, 1.14, .1], [.64, 1.12, -.2], [.62, .95, -.42], [.3, 1.24, .6]].forEach(([x, y, z], i) => sphere(k.body, .15, curls[(i + 1) % 3], s * x, y, z)));
+        const pen = cyl(k.body, .028, .028, .42, '#ffc94d', .7, 1.06, .3); pen.rotation.x = 1.25;                             // pencil behind the ear
+      }, '#f6bd8e', '#5b4630');
+    },
+    pig(){
+      return cubePet(k => {
+        petEyes(k, .92, '#33232b', '#ff6f91');
+        const sn = cyl(k.body, .23, .23, .16, '#f7aabd', 0, .68, k.front + .06); sn.rotation.x = Math.PI / 2; sn.scale.x = 1.2;
+        [-1, 1].forEach(s => { disc(.045, .07, '#b34f6b', k.body, s * .09, .68, k.front + .146);
+          const e = wedge([[-.2, 0], [.2, 0], [.06 * s, .34]], .08, '#dd6f8c', k.body); e.position.set(s * .42, 1.24, .22); e.rotation.set(.45, 0, s * -.28); });
+        const t = arcLine(.1, .035, Math.PI * 1.7, '#ef7f9b', k.body, 0, .9, -.68, 0); t.rotation.y = .6;
+        const be = sphere(k.body, .42, '#33363f', -.1, 1.33, .02, {ws:18, hs:10}); be.scale.y = .34; sphere(k.body, .05, '#33363f', -.1, 1.49, .02);     // art director's beret
+      }, '#f093aa', '#e07f98');
+    }
+  };
+  Object.keys(HOMEMADE).forEach(k => Object.defineProperty(petLib, k, {configurable:true, get(){ const v = Promise.resolve().then(HOMEMADE[k]); Object.defineProperty(petLib, k, {value:v}); return v; }}));
   const loadPet = key => petLib[key] || (petLib[key] = loadGLB('pets/animal-' + key));
   const PAIR_PLAN = {TOP:['giraffe','cow','penguin'], A:['beaver','parrot'], B:['fox','monkey','panda'], C:['elephant','bunny']};
   function animalInfo(key){
@@ -2262,10 +2397,10 @@ function build3D(){
   if(editMode){ $('#editBanner').hidden = false; }
 
   /* ================= 登船面試：interview game ================= */
-  const IV = window.ARK_INTERVIEW || null, THINGS = window.ARK_THINGS || {};
-  const game = {active:false, built:false, scene:null, camera:null, mentors:[], player:null, done:{}, scores:{}, nick:'', skill:null, portraits:{}, current:null, typing:null};
-  const fillText = str => String(str || '').replace(/\{nick\}/g, game.nick).replace(/\{skill\}/g, game.skill ? game.skill.skill : '').replace(/\{thing\}/g, (game.skill && THINGS[game.skill.id]) || '一件作品');
-  Object.assign(ANIMAL_H, {lion:.8, tiger:.8, polar:.9, deer:.9});
+  const IV = window.ARK_INTERVIEW || null;
+  const game = {active:false, built:false, scene:null, camera:null, mentors:[], player:null, done:{}, answers:{}, vars:{}, nick:'', skill:null, portraits:{}, current:null, typing:null};
+  const fillText = str => String(str || '').replace(/\{(\w+)\}/g, (all, k) => k === 'nick' ? game.nick : game.vars[k] != null ? game.vars[k] : all);
+  Object.assign(ANIMAL_H, {lion:.8, tiger:.8, polar:.9, deer:.9, shark:.9, sloth:.9, pig:.8, pippin:.9});
 
   function dressMentor(wrap, kind){
     wrap.updateMatrixWorld(true);
@@ -2275,15 +2410,18 @@ function build3D(){
     if(kind === 'headset'){ const arc = new THREE.Mesh(new THREE.TorusGeometry(w * .36, w * .035, 6, 18, Math.PI), mat('#222')); arc.position.set(0, h * .78, fz * .35); g.add(arc); [-1, 1].forEach(s => box(g, w * .1, w * .16, w * .16, '#222', s * w * .36, h * .78, fz * .35)); box(g, w * .03, w * .03, w * .3, '#222', -w * .3, h * .62, fz * .55); sphere(g, w * .045, '#e4572e', -w * .3, h * .62, fz * .72); }
     if(kind === 'bowtie'){ [-1, 1].forEach(s => { const c = new THREE.Mesh(new THREE.ConeGeometry(w * .08, w * .14, 4), mat('#1f3b63')); c.rotation.z = s * Math.PI / 2; c.position.set(s * w * .07, h * .3, fz * .98); g.add(c); }); sphere(g, w * .035, '#1f3b63', 0, h * .3, fz); }
     if(kind === 'beret'){ const be = sphere(g, w * .3, '#7a2236', w * .05, h * .8, fz * .3, {ws:14, hs:8}); be.scale.y = .32; }
+    if(kind === 'douli'){ const hat = new THREE.Mesh(new THREE.ConeGeometry(w * .46, h * .26, 20), mat('#d9b36a')); hat.position.set(0, h * 1.07, 0); hat.rotation.z = -.06; g.add(hat); }
     if(kind === 'tie'){ box(g, w * .09, h * .2, w * .03, '#c0392b', 0, h * .18, fz * .98); box(g, w * .12, w * .07, w * .04, '#c0392b', 0, h * .3, fz * .98); }
     return h;
   }
   // Happy face for a mentor whose questions are done: over each eye, a patch in the face's own colour
   // (read from the model's colour map) with a "^" squint and a little blush. Eye layout measured from the
   // Kenney cube-pet models: right eye x .06–.46 on the face plane z .635, mirrored for the left eye.
-  const EYE_Y = {lion:.642, tiger:.642};
+  const EYE_Y = {lion:.642, tiger:.642, monkey:.545};
   function happyFace(wrap, species){
-    let body = null; wrap.traverse(o => { if(o.isMesh && o.name === 'body') body = o; });
+    let body = null, open = null, own = null;
+    wrap.traverse(o => { if(o.isMesh && o.name === 'body') body = o; if(o.name === 'eyesOpen') open = o; if(o.name === 'eyesHappy') own = o; });
+    if(own) return {get visible(){ return own.visible; }, set visible(v){ own.visible = v; open.visible = !v; }};   // the homemade pets carry both faces
     const map = body && body.material && body.material.map; if(!map || !map.image) return null;
     const x0 = .06, x1 = .46, y0 = EYE_Y[species] || .592, y1 = y0 + .32, zEye = .635;
     const img = map.image, cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
@@ -2360,7 +2498,7 @@ function build3D(){
     return cv.toDataURL('image/png');
   }
   function plaque(text, sub, color){
-    return canvasTex(512, 160, g2 => { g2.fillStyle = '#f4ead6'; g2.fillRect(0, 0, 512, 160); g2.fillStyle = color; g2.fillRect(0, 0, 512, 14); g2.fillStyle = '#2b2118'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.font = '700 54px "Noto Sans TC", sans-serif'; g2.fillText(text, 256, 72); g2.font = '700 30px "JetBrains Mono", monospace'; g2.fillStyle = color; g2.fillText(sub, 256, 128); });
+    return canvasTex(512, 160, g2 => { g2.fillStyle = '#f4ead6'; g2.fillRect(0, 0, 512, 160); g2.fillStyle = color; g2.fillRect(0, 0, 512, 14); g2.fillStyle = '#2b2118'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; fitText(g2, text, 256, 66, 470, 700, 58, '"Noto Sans TC", sans-serif'); g2.fillStyle = '#5b4a3a'; fitText(g2, sub, 256, 126, 480, 700, 34, '"Noto Sans TC", sans-serif'); });
   }
   async function buildRoom(){
     if(game.built) return;
@@ -2384,30 +2522,30 @@ function build3D(){
       const g = await loadPet(m.animal);
       const roomA = makeAnimal(g, m.animal);
       dressMentor(roomA.wrap, m.costume);
-      roomA.wrap.scale.setScalar(2.1 / roomA.height);
+      roomA.wrap.scale.setScalar(2.1 / roomA.height * ({shark:1.28, pig:1.1, pippin:1.08}[m.animal] || 1));   // hats and fins count towards height
       roomA.wrap.position.set(x, .45, -1.9); S.add(roomA.wrap);
       const happy = happyFace(roomA.wrap, m.animal);
       const hitBox = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.4, 2.4), new THREE.MeshBasicMaterial({visible:false}));
       hitBox.position.set(x, 2, -1.6); hitBox.userData.mentor = m.id; S.add(hitBox);
       const pa = makeAnimal(g, m.animal); dressMentor(pa.wrap, m.costume);
       game.portraits[m.id] = renderPortrait(pa.wrap);
-      const pl = panel(S, 2.6, .81, plaque(m.name, m.id + ' · 2027', m.color), x, .45, .26);
+      const pl = panel(S, 2.6, .81, plaque(m.name, m.role, m.color), x, .45, .26);
       game.mentors.push({m, wrap:roomA.wrap, anim:roomA.anim, x, happy, hitBox, head:new THREE.Vector3(x, 3.5, -1.9)});
     }
     const cam = new THREE.PerspectiveCamera(40, 1, .1, 200); cam.position.set(0, 3.5, 12.5); cam.lookAt(0, 1.9, -1.2);
     game.scene = S; game.camera = cam; game.built = true;
-    $('#vnHots').innerHTML = game.mentors.map(o => `<button type="button" class="hot" data-id="${o.m.id}" style="--c:${o.m.color}"><img src="${game.portraits[o.m.id]}" alt=""><span><b>${esc(o.m.name)}</b><small>${esc(o.m.course.name)}</small></span><i aria-hidden="true">✓</i></button>`).join('');
+    $('#vnHots').innerHTML = game.mentors.map(o => `<button type="button" class="hot" data-id="${o.m.id}" style="--c:${o.m.color}"><img src="${game.portraits[o.m.id]}" alt=""><span><b>${esc(o.m.name)}</b><small>${esc(o.m.role)}</small></span><i aria-hidden="true">✓</i></button>`).join('');
   }
   async function placePlayer(){
     if(game.player){ game.scene.remove(game.player.wrap); game.player = null; }
     const g = await loadPet(game.skill.animal), a = makeAnimal(g, game.skill.animal);
-    a.wrap.scale.setScalar(1.15 / a.height); a.wrap.position.set(-1.6, 0, 2.6); a.wrap.rotation.y = Math.PI * .92;
+    a.wrap.scale.setScalar(1.15 / a.height); a.wrap.position.set(game.mentors.length % 2 ? 1.95 : 0, 0, 2.6);   // stand between two seats, never in front of a name plate a.wrap.rotation.y = Math.PI * .92;
     game.scene.add(a.wrap); game.player = a;
   }
   function updateGame(dt){
     const {w, h} = viewSize(); if(Math.abs(game.camera.aspect - w / h) > .001){
       const cam = game.camera, asp = w / h; cam.aspect = asp; cam.fov = asp < .9 ? 50 : 40;
-      const halfW = 10.2, tan = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), dist = THREE.MathUtils.clamp(halfW / (tan * asp), 11, 54);
+      const halfW = (game.mentors.length - 1) * 1.95 + 2.4, tan = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), dist = THREE.MathUtils.clamp(halfW / (tan * asp), 11, 54);
       cam.position.set(0, 2.2 + dist * .1, dist); cam.lookAt(0, asp < .9 ? 2.4 : 1.9, -1.2); cam.updateProjectionMatrix();
     }
     game.mentors.forEach(o => { if(o.cheer > 0) o.cheer -= dt; driveAnim(o.anim, o.cheer > 0 ? 'hop' : game.current && game.current.m.id === o.m.id ? 'wave' : 'idle', dt, 1); });
@@ -2423,41 +2561,126 @@ function build3D(){
   function typeText(el, text, done){
     clearInterval(game.typing); el.textContent = '';
     if(reduce){ el.textContent = text; done && done(); return; }
-    let i = 0; game.typing = setInterval(() => { i += 1; el.textContent = text.slice(0, i); if(i % 2) snd('blip'); if(i >= text.length){ clearInterval(game.typing); game.typing = null; done && done(); } }, 26);
+    const by = Math.max(1, Math.ceil(text.length / 55));   // long lines type faster, so nobody waits more than about 1.5 s
+    let i = 0, n = 0; game.typing = setInterval(() => { i += by; n += 1; el.textContent = text.slice(0, i); if(n % 2) snd('blip'); if(i >= text.length){ clearInterval(game.typing); game.typing = null; done && done(); } }, 26);
     el.onclick = () => { if(game.typing){ clearInterval(game.typing); game.typing = null; el.textContent = text; done && done(); } };
   }
-  function showLine(o, text, buttons){
-    $('#vnDialog').hidden = false; $('#vnHots').hidden = true; $('#vnHint').hidden = true;
+  // one page of dialogue: optional bold tag, the text, then the buttons. With multi, options toggle and a confirm button appears
+  function showLine(o, text, buttons, extra = {}){
+    $('#vnDialog').hidden = false; $('#vnHots').hidden = true; $('#vnHint').hidden = true; $('#vnFinish').hidden = true;
     $('#vnPortrait').src = game.portraits[o.m.id]; $('#vnDialog').style.setProperty('--c', o.m.color);
-    $('#vnName').textContent = o.m.name; $('#vnCourse').textContent = o.m.course.name;
-    const opts = $('#vnOptions'); opts.innerHTML = '';
+    $('#vnName').textContent = o.m.name; $('#vnCourse').textContent = o.m.role + (o.m.catch ? '，' + o.m.catch : '');
+    $('#vnStep').textContent = game.step || '';
+    $('#vnTag').hidden = !extra.tag; $('#vnTag').textContent = fillText(extra.tag || '');
+    const opts = $('#vnOptions'); opts.innerHTML = ''; $('#vnScroll').scrollTop = 0;
     typeText($('#vnText'), fillText(text), () => {
-      opts.innerHTML = buttons.map((b, i) => `<button type="button" class="opt" data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(fillText(b.label))}</span></button>`).join('');
-      opts.onclick = e => { const bt = e.target.closest('.opt'); if(bt){ snd('tap'); buttons[+bt.dataset.i].go(); } };
+      const picked = new Set();
+      opts.innerHTML = buttons.map((b, i) => `<button type="button" class="opt" data-i="${i}"${extra.multi ? ' aria-pressed="false"' : ''}><kbd>${i + 1}</kbd><span>${esc(fillText(b.label))}</span></button>`).join('')
+        + (extra.multi ? '<button type="button" class="opt go" disabled><span>選好了</span></button>' : '');
+      opts.onclick = e => {
+        const bt = e.target.closest('.opt'); if(!bt || bt.disabled) return; snd('tap');
+        if(!extra.multi){ buttons[+bt.dataset.i].go(); return; }
+        if(bt.classList.contains('go')){ extra.multi([...picked].sort()); return; }
+        const i = +bt.dataset.i; picked.has(i) ? picked.delete(i) : picked.add(i);
+        bt.setAttribute('aria-pressed', String(picked.has(i))); opts.querySelector('.go').disabled = !picked.size;
+      };
       const first = opts.querySelector('.opt'); if(first) first.focus({preventScroll:true});
     });
   }
+  function showPages(o, list, then, last = '繼續'){
+    let i = 0;
+    const next = () => { if(!list || i >= list.length) return then(); const t = list[i++]; showLine(o, t, [{label: i === list.length ? last : '繼續', go:next}]); };
+    next();
+  }
+  function askQuestion(o, q, then){
+    const again = () => askQuestion(o, q, then), wrap = () => showPages(o, q.after, then);
+    // the mentor's reply, with the longer explanation behind an optional button
+    const answer = (tag, reply, more) => {
+      const bs = [{label:'繼續', go:wrap}];
+      if(more && more.length) bs.push({label:q.moreLabel || '聽更多', go:() => showPages(o, more, wrap)});
+      if(q.join && IV.joinUrl) bs.unshift({label:'加入方舟', go:() => window.open(IV.joinUrl, '_blank', 'noopener')});
+      showLine(o, reply, bs, {tag});
+    };
+    const record = v => (game.answers[o.m.id] = game.answers[o.m.id] || []).push(v);
+    if(q.multi){
+      showLine(o, q.ask, q.options.map(op => ({label:op.text})), {multi: picks => {
+        if(picks.join() === q.correct.join()){ record(picks); snd('chime'); answer('', q.right, q.more); return; }
+        const trap = picks.find(i => !q.correct.includes(i) && q.options[i].reply);
+        showLine(o, trap != null ? q.options[trap].reply : q.wrong, [{label:'再答一次', go:again}]);
+      }});
+      return;
+    }
+    showLine(o, q.ask, q.options.map((op, i) => ({label:op.text, go:() => {
+      if(q.correct && !q.correct.includes(i)){
+        const bs = [{label:'再答一次', go:again}]; if(q.join && IV.joinUrl) bs.push({label:'加入方舟', go:() => window.open(IV.joinUrl, '_blank', 'noopener')});
+        showLine(o, op.reply, bs, {tag:op.tag}); return;
+      }
+      record(i); snd('chime'); answer(op.tag, op.reply, op.more || q.more);
+    }})));
+  }
+  // the type a player gets from the typed mentor: most-picked letter, ties go to the first question
+  function playerType(){
+    const m = IV.mentors.find(m => m.typed && game.done[m.id]); if(!m) return null;
+    const a = game.answers[m.id], n = IV.types.map((_, i) => a.filter(x => x === i).length), top = Math.max(...n);
+    return IV.types[n[a[0]] === top ? a[0] : n.indexOf(top)];
+  }
+  /* a mentor who made their own mini game: run it in a frame. It counts as done when the game says so
+     (postMessage {type:'cgark-done'}) or after doneAfter seconds, since the game may not report anything */
+  function openEmbed(o){
+    const m = o.m, f = document.createElement('iframe'); let ready = false, loaded = false;
+    f.title = m.name + '的小遊戲'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin'); f.allow = 'autoplay';
+    const finish = () => { if(ready) return; ready = true; $('#embBack').textContent = '聊完了，回面試間'; $('#embBack').classList.remove('ghost'); };
+    const onMsg = e => { if(e.source === f.contentWindow && e.data && e.data.type === 'cgark-done') finish(); };
+    addEventListener('message', onMsg);
+    const t = setTimeout(finish, (m.doneAfter || 60) * 1000), slow = setTimeout(() => { if(!loaded) $('#embWait').textContent = '網路有點慢，還在載入……也可以先回面試間找其他業師。'; }, 9000);
+    f.onload = () => { loaded = true; $('#embWait').textContent = ''; };
+    $('#embName').textContent = m.name + '・' + m.role; $('#embWait').textContent = m.name + ' 的房間開門中……';
+    $('#embBack').textContent = '先回面試間'; $('#embBack').classList.add('ghost');
+    $('#vnHots').hidden = true; $('#vnHint').hidden = true; $('#vnFinish').hidden = true; $('#vnEmbed').hidden = false;
+    if(window.ArkAudio) ArkAudio.music(null);
+    f.src = m.embed; $('#embFrame').replaceChildren(f);
+    game.embed = () => {   // close
+      clearTimeout(t); clearTimeout(slow); removeEventListener('message', onMsg); game.embed = null;
+      $('#embFrame').replaceChildren(); $('#vnEmbed').hidden = true; if(window.ArkAudio) ArkAudio.music('interview');
+      return ready;
+    };
+    $('#embBack').onclick = () => {
+      if(game.embed()){ game.done[m.id] = true; o.cheer = 2.2; if(o.happy) o.happy.visible = true; snd('chime'); } else snd('tap');
+      closeDialog(); if(doneCount() === IV.mentors.length) showResult();
+    };
+  }
+  const doneCount = () => Object.keys(game.done).length;
   function openMentor(id){
     const o = game.mentors.find(o => o.m.id === id); if(!o || game.done[id]) return;
-    game.current = o; const m = o.m; snd('select');
-    const byI = (m.byInterest && game.skill && m.byInterest[game.skill.id]) || {};
-    const q = byI.question || m.question, options = byI.options || m.options;
-    showLine(o, m.greet, [{label:'請問吧！', go:() => showLine(o, q, options.map(op => ({label:op.text, go:() => {
-      Object.entries(op.score || {}).forEach(([k, v]) => game.scores[k] = (game.scores[k] || 0) + v);
-      game.done[id] = true; o.cheer = 2.2; if(o.happy) o.happy.visible = true; snd('chime');
-      const left = IV.mentors.length - Object.keys(game.done).length;
-      showLine(o, op.reply, [{label: left ? `謝謝！（還有 ${left} 位業師）` : '謝謝！看看我的面試結果', go:() => { closeDialog(); if(!left) showResult(); }}]);
-    }})))}]);
+    game.current = o; const m = o.m; snd('select'); game.answers[id] = []; game.step = '';
+    if(m.embed){ openEmbed(o); return; }
+    const ask = k => {
+      if(k < m.quiz.length){ game.step = `第 ${k + 1} / ${m.quiz.length} 題`; const q = m.quiz[k]; showPages(o, q.scene, () => askQuestion(o, q, () => ask(k + 1)), '看題目'); return; }
+      game.step = ''; game.done[id] = true; o.cheer = 2.2; if(o.happy) o.happy.visible = true; snd('chime'); $('#vnSwap').hidden = true;
+      const t = playerType(); if(t) Object.assign(game.vars, {scent:t.scent, dirs:t.dirs.join('、')});
+      const left = IV.mentors.length - doneCount();
+      showPages(o, m.outro, () => { closeDialog(); if(!left) showResult(); }, left ? '謝謝！' : '謝謝！看看我的面試結果');
+    };
+    $('#vnSwap').hidden = false;
+    showPages(o, m.greet, () => ask(0), '請問吧！');
   }
   const resetFaces = () => game.mentors.forEach(o => { if(o.happy) o.happy.visible = !!game.done[o.m.id]; });
-  function closeDialog(){ clearInterval(game.typing); game.current = null; $('#vnDialog').hidden = true; $('#vnHots').hidden = false; $('#vnProgress').textContent = `已面試 ${Object.keys(game.done).length} / ${IV.mentors.length}`; $('#vnHint').hidden = Object.keys(game.done).length > 0; }
-  function ranking(){ return IV.mentors.map((m, i) => ({m, s:game.scores[m.id] || 0, i})).sort((a, b) => b.s - a.s || a.i - b.i); }
+  function closeDialog(){
+    clearInterval(game.typing); game.current = null; $('#vnDialog').hidden = true; $('#vnHots').hidden = false;
+    const n = doneCount(), all = IV.mentors.length;
+    $('#vnProgress').textContent = `已面試 ${n} / ${all}`;
+    $('#vnHint').hidden = n > 0; $('#vnFinish').hidden = n < (IV.minMentors || all);
+    $('#vnFinish').textContent = `去看面試結果（已聊 ${n} / ${all} 位）`;
+  }
   function showResult(){
-    const r = ranking(), top = r[0].m, end = IV.endings[top.id] || {title:'', text:''};
-    game.result = {top:top.id, picks:[r[0].m.id, r[1].m.id], title:end.title};
-    $('#vnHots').hidden = true; $('#vnHint').hidden = true; $('#vnResult').hidden = false; document.body.classList.add('in-result'); snd('fanfare');
-    $('#rTitle').textContent = fillText(end.title); $('#rText').textContent = fillText(end.text);
-    $('#rCourses').innerHTML = [r[0], r[1]].map((x, k) => `<li style="--c:${x.m.color}"><img src="${game.portraits[x.m.id]}" alt=""><div><small>${k ? '也很適合你' : '最推薦'}・${esc(x.m.name)}</small><b>${esc(x.m.course.name)}</b><span>${esc(x.m.course.blurb)}</span></div></li>`).join('');
+    const t = playerType(), met = IV.mentors.filter(m => game.done[m.id]), typed = met.find(m => m.typed);
+    game.vars.mentor = met.map(m => m.name).join('、'); game.vars.count = met.length;
+    const title = t ? t.title : fillText(IV.fallback.title), text = fillText(t ? IV.typeText : IV.fallback.text);
+    const picks = met.map(m => m === typed ? {m, name:t.dirs.join('、'), blurb:''} : {m, name:m.focus.name, blurb:m.focus.blurb});
+    game.result = {title, picks:picks.map(p => p.name)};
+    $('#vnHots').hidden = true; $('#vnHint').hidden = true; $('#vnFinish').hidden = true; $('#vnResult').hidden = false; document.body.classList.add('in-result'); snd('fanfare');
+    $('#rTitle').textContent = title; $('#rText').textContent = text;
+    $('#rCourses').innerHTML = picks.map(p => `<li style="--c:${p.m.color}"><img src="${game.portraits[p.m.id]}" alt=""><div><small>${esc(p.m.name)}推薦</small><b>${esc(p.name)}</b><span>${esc(p.blurb)}</span></div></li>`).join('');
     $('#fTitle').textContent = IV.form.title; $('#fNote').textContent = IV.form.note; $('#fConsentText').textContent = IV.form.consent;
     // focus the heading, not the name field, so phones don't throw up the keyboard over the results
     $('#vnResult').scrollTop = 0; $('#rTitle').setAttribute('tabindex', '-1'); $('#rTitle').focus({preventScroll:true});
@@ -2467,7 +2690,7 @@ function build3D(){
     $('#chooser').hidden = true;
     stage.classList.add('game'); document.body.classList.add('in-game');
     $('#vnLayer').hidden = false; $('#vnLoading').hidden = false; $('#vnResult').hidden = true; $('#vnDialog').hidden = true;
-    game.done = {}; game.scores = {}; game.result = null; resetFaces(); document.body.classList.remove('in-result');
+    game.done = {}; game.answers = {}; game.vars = {}; game.result = null; resetFaces(); document.body.classList.remove('in-result');
     try{ await charsReady; await buildRoom(); await placePlayer(); }
     catch(err){ console.warn(err); $('#vnLoading').textContent = '面試間載入失敗，請重新整理再試一次。'; return; }
     game.active = true; $('#vnLoading').hidden = true; $('#vnHots').hidden = false; resetFaces();
@@ -2475,7 +2698,7 @@ function build3D(){
     $('#vnTitle').textContent = `${game.nick}的登船面試`; $('#vnIntro').textContent = IV.intro; closeDialog();
   }
   function quitGame(){
-    game.active = false; clearInterval(game.typing);
+    game.active = false; clearInterval(game.typing); if(game.embed) game.embed();
     stage.classList.remove('game'); document.body.classList.remove('in-game', 'in-result'); $('#vnLayer').hidden = true;
     stage.insertBefore($('#sndBtn'), $('#voyage'));
   }
@@ -2496,11 +2719,13 @@ function build3D(){
     startGame();
   });
   $('#vnQuit').onclick = () => { quitGame(); $('#chooser').hidden = false; };
+  $('#vnFinish').onclick = () => { if(game.active) showResult(); };
+  $('#vnSwap').onclick = () => { snd('tap'); closeDialog(); };
   $('#rotateOk').onclick = () => document.body.classList.add('rotate-ok');
   $('#vnHots').addEventListener('click', e => { const b = e.target.closest('.hot'); if(b) openMentor(b.dataset.id); });
   document.addEventListener('keydown', e => {
     if(!game.active || $('#vnDialog').hidden) return;
-    const n = +e.key; if(n >= 1 && n <= 4){ const b = document.querySelectorAll('#vnOptions .opt')[n - 1]; if(b){ e.preventDefault(); b.click(); } }
+    const n = +e.key; if(n >= 1 && n <= 6){ const b = document.querySelectorAll('#vnOptions .opt')[n - 1]; if(b){ e.preventDefault(); b.click(); } }
   });
   /* the boarding form */
   $('#entryForm').addEventListener('submit', e => {
@@ -2508,10 +2733,10 @@ function build3D(){
     const name = $('#fName').value.trim(), email = $('#fEmail').value.trim(), ok = $('#fConsent').checked;
     const err = !name ? '請填寫姓名。' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'Email 格式看起來不對，請再確認一次。' : !ok ? '請勾選同意，我們才能寄送課程資訊給你。' : '';
     $('#fError').textContent = err; if(err) return;
-    const entry = {nick:game.nick, skill:game.skill.id, name, email, scores:game.scores, result:game.result, at:new Date().toISOString()};
+    const entry = {nick:game.nick, skill:game.skill.id, name, email, answers:game.answers, result:game.result, at:new Date().toISOString()};
     try{ localStorage.setItem('ark-interview-entry', JSON.stringify(entry)); }catch(er){}
-    const nick = game.nick, skill = game.skill, result = game.result, title = fillText(IV.endings[result.top].title);
-    const c = {nick, title, courses:result.picks.map(id => IV.mentors.find(m => m.id === id).course.name), sent:null};
+    const nick = game.nick, skill = game.skill, result = game.result, title = result.title;
+    const c = {nick, title, courses:result.picks, sent:null};
     if(window.ArkQueue){
       // only the nickname, animal and ending title go to the big screen; name and email stay here
       c.sent = ArkQueue.send({nick, skill:skill.id, title}).then(() => true, err => { console.warn(err); return false; });
@@ -3058,7 +3283,8 @@ function build3D(){
     requestAnimationFrame(loop);
   }
   function tick(dt, t){
-    if(game.active){ updateGame(dt); renderer.render(game.scene, game.camera); return; }
+    if(game.active){ if(game.embed) return;   // the room is covered: leave the graphics to the mini game
+      updateGame(dt); renderer.render(game.scene, game.camera); return; }
     updateVoyage(dt);
     if(!reduce){ const amp = sailing ? 1.3 : 1; ark.position.y = Math.sin(t * .6) * .12 * amp; ark.rotation.z = Math.sin(t * .45) * .008 * amp; ark.rotation.x = Math.sin(t * .37) * .006 * amp; }
     animated.forEach(f => f(t, dt));
