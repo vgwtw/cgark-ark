@@ -250,6 +250,7 @@ body.in-game{overflow:hidden}
 .vn-pic.icon img{width:84px}
 .vn-pic figcaption{font-size:14px;line-height:1.5;color:var(--lamp);margin-top:4px;white-space:pre-line}
 .vn-options{clear:both}
+.vn-panel:has(.vn-next:not([hidden])) .vn-options:not(:empty){margin-bottom:20px}   /* keep the arrow off the button */
 @media (prefers-reduced-motion:reduce){.vn-next{animation:none}}
 .vn-options{display:grid;gap:8px}
 /* long questions scroll inside the panel; name row stays put */
@@ -2918,7 +2919,8 @@ function build3D(){
   let lastSize = null;
   function resize(){
     const {w, h} = viewSize();
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); applyOffset();
+    renderer.setSize(w, h, false); game.still = '';   // resizing wipes the canvas, so the still behind a talk must be drawn again
+    camera.aspect = w / h; camera.updateProjectionMatrix(); applyOffset();
     const big = !lastSize || Math.abs(lastSize.w - w) > 60 || Math.abs(lastSize.h - h) > 60;
     if(big && !boardingCam){ lastSize = {w, h}; flyTo(focused ? cabinPose(focused) : (station === 'harbor' && !sailing && !you && sceneries.harbor) ? harborPose() : overviewPose(), true); }
   }
