@@ -207,38 +207,53 @@ body.in-game{overflow:hidden}
 .hot:not(.done):hover small,.hot:focus-visible small{color:#0a1d2b}
 .hot:not(.done){animation:hotpulse 1.8s ease-in-out infinite}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.vn-hint{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2;pointer-events:none;background:rgba(10,29,43,.85);border:1px solid rgba(255,200,87,.6);color:var(--lamp);border-radius:999px;padding:8px 18px;font-weight:700;font-size:15px;white-space:nowrap;animation:hintbob 2.2s ease-in-out infinite}
+.vn-hint{position:absolute;left:50%;top:var(--wall,30%);transform:translate(-50%,-50%);z-index:2;pointer-events:none;background:rgba(10,29,43,.85);border:1px solid rgba(255,200,87,.6);color:var(--lamp);border-radius:999px;padding:8px 18px;font-weight:700;font-size:15px;white-space:nowrap;animation:hintbob 2.2s ease-in-out infinite}
 .vn-hint[hidden]{display:none}
 /* a mentor's own mini game, opened over the room; our bar stays above it so it never covers the game's buttons */
-.vn-embed{position:absolute;inset:0;z-index:9;pointer-events:auto;display:grid;grid-template-rows:auto minmax(0,1fr);background:#16212c}
-.vn-embed[hidden]{display:none}
-.emb-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(5px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 5px max(12px,env(safe-area-inset-left,0px))}
-.emb-bar b{font-family:var(--f-display);font-weight:400;font-size:17px;color:var(--lamp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.emb-bar .btn{padding:5px 14px;font-size:14px;white-space:nowrap;flex:none}
-.emb-body{position:relative;min-height:0}
-.emb-body p{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;color:var(--ink-dim)}
-.emb-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-/* once enough mentors are done: the way out to the results */
-.vn-finish{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2;pointer-events:auto;white-space:nowrap}
+/* a video a mentor plays in the middle of the talk */
+.vn-video{position:absolute;inset:0;z-index:9;pointer-events:auto;display:grid;place-items:center;overflow:hidden;background:#0b162b}
+.vn-video[hidden]{display:none}
+.vn-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.vn-video p{position:relative;margin:0;padding:24px;text-align:center;font-size:17px;color:var(--ink);z-index:1}
+/* upright phones: crop the empty forest at both sides so the symbols stay readable */
+@media (orientation:portrait){.vn-video video{left:-32.5%;width:165%;max-width:none}}
+.vn-finish{position:absolute;left:50%;top:var(--wall,30%);transform:translate(-50%,-50%);z-index:2;pointer-events:auto;white-space:nowrap}
 .vn-finish[hidden]{display:none}
-@keyframes hintbob{50%{transform:translate(-50%,-4px)}}
+@keyframes hintbob{50%{transform:translate(-50%,calc(-50% - 4px))}}
 @media (prefers-reduced-motion:reduce){.vn-hint{animation:none}}
 /* mentors glow in 3D and are tapped directly; the buttons stay only for keyboard users */
 .vn-hots .hot{opacity:0}
 .vn-hots .hot:focus-visible{opacity:1}
 @keyframes hotpulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 35%,transparent),0 6px 20px rgba(0,0,0,.35)}}
-.vn-dialog{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,42%) minmax(0,1fr);align-items:end;background:linear-gradient(90deg,rgba(10,29,43,.55),rgba(10,29,43,.2) 45%,rgba(10,29,43,.55))}
-.vn-portrait{align-self:end;justify-self:center;width:min(100%,480px);max-height:88%;object-fit:contain;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--c) 55%,transparent));animation:slidein .45s cubic-bezier(.2,.8,.2,1)}
+.vn-dialog{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,26%) minmax(0,1fr);align-items:end;pointer-events:auto;background:rgba(10,25,38,.5);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.vn-dialog[hidden]{display:none}
+/* while someone is talking, the room behind goes soft and dark */
+.stage.game canvas{transition:filter .35s}
+.stage.talking canvas{filter:blur(7px) brightness(.5) saturate(.6)}
+.vn-top{z-index:3}
+.vn-portrait{align-self:end;justify-self:center;width:min(92%,300px);max-height:56%;margin-bottom:20px;object-fit:contain;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--c) 55%,transparent));animation:slidein .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes slidein{from{transform:translateX(-60px);opacity:0}}
 .vn-panel{margin:0 max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 0;background:rgba(16,42,58,.95);border:2px solid var(--c);border-radius:18px;padding:18px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:rise .35s ease-out}
 @keyframes rise{from{transform:translateY(20px);opacity:0}}
+.vn-panel:focus{outline:none}
 .vn-name{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:6px}
 .vn-name b{font-family:var(--f-display);font-weight:400;font-size:24px;color:var(--c)}
 .vn-name small{font-size:12px;color:var(--ink-dim)}
-.vn-text{font-size:18px;line-height:1.7;min-height:3.4em;margin:0 0 12px;cursor:pointer}
+.vn-text{font-size:18px;line-height:1.7;min-height:3.4em;margin:0 0 12px;white-space:pre-line}
+/* the only cue that a tap goes on: a small bobbing arrow, no wording */
+.vn-next{position:absolute;right:14px;bottom:8px;font:inherit;font-size:14px;line-height:1;color:var(--c);background:none;border:0;padding:6px;cursor:pointer;animation:nextbob 1s ease-in-out infinite}
+.vn-next[hidden]{display:none}
+@keyframes nextbob{50%{transform:translateY(4px)}}
+.vn-pic{float:right;margin:0 0 8px 16px;text-align:center}
+.vn-pic[hidden]{display:none}
+.vn-pic img{display:block;border-radius:10px;width:min(300px,40vw);height:auto;margin:auto}
+.vn-pic.icon img{width:84px}
+.vn-pic figcaption{font-size:14px;line-height:1.5;color:var(--lamp);margin-top:4px;white-space:pre-line}
+.vn-options{clear:both}
+@media (prefers-reduced-motion:reduce){.vn-next{animation:none}}
 .vn-options{display:grid;gap:8px}
 /* long questions scroll inside the panel; name row stays put */
-.vn-panel{box-sizing:border-box;min-width:0;max-height:calc(100% - 84px - env(safe-area-inset-top,0px));display:flex;flex-direction:column}
+.vn-panel{position:relative;box-sizing:border-box;min-width:0;max-height:calc(100% - 84px - env(safe-area-inset-top,0px));display:flex;flex-direction:column}
 .vn-scroll{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;margin:0 -6px;padding:0 6px 2px}
 .vn-tag{display:block;font-size:19px;line-height:1.4;color:var(--c);margin-bottom:4px}
 .vn-tag[hidden]{display:none}
@@ -283,7 +298,9 @@ body.in-game{overflow:hidden}
 @media (max-width:760px){
   .vn-dialog{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;align-items:stretch}
   .vn-dialog{padding-top:calc(64px + env(safe-area-inset-top,0px))}
-  .vn-portrait{max-height:min(100%,30vh);width:auto;height:auto;max-width:60%;align-self:end}
+  .vn-portrait{max-height:min(100%,24vh);width:auto;height:auto;max-width:46%;margin-bottom:8px;align-self:end}
+  .vn-pic{float:none;margin:0 0 8px}
+  .vn-pic img{width:min(260px,70vw)}
   .vn-panel{margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));max-height:66vh;max-height:66dvh}
   .vn-text{font-size:16px}
   .hot{padding:4px 8px 4px 4px}
@@ -297,12 +314,14 @@ body.in-game{overflow:hidden}
   .vn-top{padding-top:6px;padding-bottom:6px}
   .vn-top b{font-size:18px}
   .vn-top div span{display:none}
-  .vn-dialog{grid-template-columns:minmax(0,30%) minmax(0,1fr)}
-  .vn-portrait{max-height:70%}
+  .vn-dialog{grid-template-columns:minmax(0,21%) minmax(0,1fr)}
+  .vn-portrait{max-height:48%;margin-bottom:12px}
+  .vn-pic img{width:200px}
+  .vn-pic.icon img{width:60px}
   .vn-panel{margin-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:10px 14px 10px}
   .vn-name{margin-bottom:2px}
   .vn-name b{font-size:19px}
-  .vn-text{font-size:15px;line-height:1.5;min-height:0;margin-bottom:8px}
+  .vn-text{font-size:16px;line-height:1.55;min-height:3.1em;margin-bottom:8px}
   .vn-options{gap:6px}
   .vn-panel{max-height:calc(100% - 58px)}
   .c-card{box-sizing:border-box;max-height:calc(100% - 16px);overflow-y:auto;gap:4px;padding:12px 20px}
@@ -310,6 +329,11 @@ body.in-game{overflow:hidden}
   .c-card .btn{padding-top:7px;padding-bottom:7px}
   .vn-tag{font-size:16px;margin-bottom:2px}
   .opt{font-size:14px;padding:6px 10px}
+  /* questions need the room for their answers */
+  .asking .vn-text{font-size:15px;line-height:1.45;min-height:0;margin-bottom:6px}
+  .asking .vn-options{gap:4px}
+  .asking .opt{line-height:1.35;padding:5px 10px}
+  .asking.vn-panel{padding:8px 14px;max-height:calc(100% - 54px)}
   .vn-result{padding-top:calc(52px + env(safe-area-inset-top,0px))}
 }
 /* phones held upright: ask to turn sideways before the interview room */
@@ -438,19 +462,18 @@ body.mode-screen .ticker .tk{font-size:16px}
       <div class="vn-hots" id="vnHots" hidden></div>
       <div class="vn-dialog" id="vnDialog" hidden>
         <img class="vn-portrait" id="vnPortrait" alt="">
-        <div class="vn-panel">
+        <div class="vn-panel" id="vnPanel" tabindex="-1">
           <div class="vn-name"><b id="vnName"></b><small id="vnCourse"></small><span class="vn-step" id="vnStep"></span><button class="vn-swap" id="vnSwap" type="button">換一位聊</button></div>
           <div class="vn-scroll" id="vnScroll">
+          <figure class="vn-pic" id="vnPic" hidden><img alt=""><figcaption></figcaption></figure>
           <b class="vn-tag" id="vnTag" hidden></b>
           <p class="vn-text" id="vnText" aria-live="polite"></p>
           <div class="vn-options" id="vnOptions"></div>
           </div>
+          <button class="vn-next" id="vnNext" type="button" aria-label="下一句" hidden>▼</button>
         </div>
       </div>
-      <div class="vn-embed" id="vnEmbed" role="dialog" aria-labelledby="embName" hidden>
-        <div class="emb-bar"><b id="embName"></b><button class="btn" id="embBack" type="button"></button></div>
-        <div class="emb-body"><p id="embWait" role="status"></p><div id="embFrame"></div></div>
-      </div>
+      <div class="vn-video" id="vnVideo" hidden><video id="vnVid" muted playsinline preload="auto"></video><p id="vnVidMsg" role="status"></p></div>
       <div class="rotate-hint" id="rotateHint" role="dialog" aria-labelledby="rotTitle">
         <div class="phone" aria-hidden="true"></div>
         <b id="rotTitle">請把手機轉成橫向</b>
@@ -2398,7 +2421,7 @@ function build3D(){
 
   /* ================= 登船面試：interview game ================= */
   const IV = window.ARK_INTERVIEW || null;
-  const game = {active:false, built:false, scene:null, camera:null, mentors:[], player:null, done:{}, answers:{}, vars:{}, nick:'', skill:null, portraits:{}, current:null, typing:null};
+  const game = {active:false, built:false, scene:null, camera:null, mentors:[], player:null, done:{}, answers:{}, vars:{}, nick:'', skill:null, portraits:{}, current:null, typing:null, tap:null, media:{}, openedAt:0, still:''};
   const fillText = str => String(str || '').replace(/\{(\w+)\}/g, (all, k) => k === 'nick' ? game.nick : game.vars[k] != null ? game.vars[k] : all);
   Object.assign(ANIMAL_H, {lion:.8, tiger:.8, polar:.9, deer:.9, shark:.9, sloth:.9, pig:.8, pippin:.9});
 
@@ -2412,6 +2435,9 @@ function build3D(){
     if(kind === 'beret'){ const be = sphere(g, w * .3, '#7a2236', w * .05, h * .8, fz * .3, {ws:14, hs:8}); be.scale.y = .32; }
     if(kind === 'douli'){ const hat = new THREE.Mesh(new THREE.ConeGeometry(w * .46, h * .26, 20), mat('#d9b36a')); hat.position.set(0, h * 1.07, 0); hat.rotation.z = -.06; g.add(hat); }
     if(kind === 'tie'){ box(g, w * .09, h * .2, w * .03, '#c0392b', 0, h * .18, fz * .98); box(g, w * .12, w * .07, w * .04, '#c0392b', 0, h * .3, fz * .98); }
+    // wear it on the body, which the animations rock and bounce, so it moves along. Fitted with the body level
+    const body = wrap.getObjectByName('body');
+    if(body){ const q = body.quaternion.clone(); body.quaternion.identity(); wrap.updateMatrixWorld(true); body.attach(g); body.quaternion.copy(q); }
     return h;
   }
   // Happy face for a mentor whose questions are done: over each eye, a patch in the face's own colour
@@ -2497,24 +2523,21 @@ function build3D(){
     cx.putImageData(img, 0, 0);
     return cv.toDataURL('image/png');
   }
-  function plaque(text, sub, color){
-    return canvasTex(512, 160, g2 => { g2.fillStyle = '#f4ead6'; g2.fillRect(0, 0, 512, 160); g2.fillStyle = color; g2.fillRect(0, 0, 512, 14); g2.fillStyle = '#2b2118'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; fitText(g2, text, 256, 66, 470, 700, 58, '"Noto Sans TC", sans-serif'); g2.fillStyle = '#5b4a3a'; fitText(g2, sub, 256, 126, 480, 700, 34, '"Noto Sans TC", sans-serif'); });
-  }
   async function buildRoom(){
     if(game.built) return;
     const S = new THREE.Scene(); S.background = new THREE.Color('#16212c');
     S.add(new THREE.HemisphereLight('#c9d8e6', '#3a2f28', .75));
     const key = new THREE.DirectionalLight('#ffe2b8', .55); key.position.set(4, 9, 8); S.add(key);
     [-6, 0, 6].forEach(x => { const L = new THREE.PointLight('#ffd49a', .55, 14, 1.2); L.position.set(x, 4.6, 0); S.add(L); sphere(S, .16, '#fff2c8', x, 4.9, -.5, {emissive:'#ffd98a', ei:1}); });
-    box(S, 34, .2, 18, '#7a5436', 0, -.1, 1);
+    box(S, 34, .2, 40, '#7a5436', 0, -.1, 12);
     box(S, 34, 9, .2, '#33424f', 0, 4.4, -4.2);
     const banner = canvasTex(1024, 180, g2 => { g2.fillStyle = '#1f3b63'; g2.fillRect(0, 0, 1024, 180); g2.fillStyle = '#ffc857'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.font = '700 70px "Noto Sans TC", sans-serif'; g2.fillText('夢想方舟 2027 登船面試', 512, 80); g2.fillStyle = '#e9f1f4'; g2.font = '700 30px "JetBrains Mono", monospace'; g2.fillText('CG ARK · INTERVIEW ROOM', 512, 145); });
     panel(S, 10, 1.76, banner, 0, 6.6, -4.08);
     const sea = canvasTex(256, 128, (g2, w, h) => { const gr = g2.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#173a52'); gr.addColorStop(.55, '#2a6f8f'); gr.addColorStop(1, '#123f58'); g2.fillStyle = gr; g2.fillRect(0, 0, w, h); g2.fillStyle = '#f4ecd4'; g2.beginPath(); g2.arc(190, 30, 10, 0, 7); g2.fill(); });
     [-12, 12].forEach(x => { box(S, 5.2, 3.4, .12, '#1c2630', x, 4.2, -4.12); panel(S, 4.8, 3, sea, x, 4.2, -4.04); });
     box(S, 22, .5, 3.2, '#6b4a2e', 0, .2, -2.2);
-    box(S, 20, .12, 1.6, '#d9c3a0', 0, .82, -.6);
-    box(S, 20, .72, .1, '#7a5232', 0, .42, .2);
+    box(S, 20, .07, .5, '#d9c3a0', 0, .5, -.3);      // slim desk: low and shallow, so the mentors fill the picture
+    box(S, 20, .3, .06, '#7a5232', 0, .32, -.1);
     const ms = IV.mentors;
     game.mentors = [];
     for(let i = 0; i < ms.length; i++){
@@ -2529,7 +2552,6 @@ function build3D(){
       hitBox.position.set(x, 2, -1.6); hitBox.userData.mentor = m.id; S.add(hitBox);
       const pa = makeAnimal(g, m.animal); dressMentor(pa.wrap, m.costume);
       game.portraits[m.id] = renderPortrait(pa.wrap);
-      const pl = panel(S, 2.6, .81, plaque(m.name, m.role, m.color), x, .45, .26);
       game.mentors.push({m, wrap:roomA.wrap, anim:roomA.anim, x, happy, hitBox, head:new THREE.Vector3(x, 3.5, -1.9)});
     }
     const cam = new THREE.PerspectiveCamera(40, 1, .1, 200); cam.position.set(0, 3.5, 12.5); cam.lookAt(0, 1.9, -1.2);
@@ -2539,18 +2561,25 @@ function build3D(){
   async function placePlayer(){
     if(game.player){ game.scene.remove(game.player.wrap); game.player = null; }
     const g = await loadPet(game.skill.animal), a = makeAnimal(g, game.skill.animal);
-    a.wrap.scale.setScalar(1.15 / a.height); a.wrap.position.set(game.mentors.length % 2 ? 1.95 : 0, 0, 2.6);   // stand between two seats, never in front of a name plate a.wrap.rotation.y = Math.PI * .92;
-    game.scene.add(a.wrap); game.player = a;
+    game.scene.add(a.wrap); game.player = a; seatPlayer();
+  }
+  // Like a Pokémon battle: the player stands in the middle, back to us and turned a little, just below the mentors on screen. Placed from the camera,
+  // so on any screen shape they look slightly bigger than a mentor (2.1 high) and never cover one.
+  function seatPlayer(){
+    const a = game.player, c = game.camera.position, near = .6; if(!a) return;
+    a.wrap.position.set(c.x * (1 - near), 0, c.z - (c.z + 1.9) * near); a.wrap.scale.setScalar(2.1 * near * 1.25 / a.height);
+    a.wrap.rotation.y = Math.PI + Math.atan2(c.x, c.z + 1.9) - .2;
   }
   function updateGame(dt){
     const {w, h} = viewSize(); if(Math.abs(game.camera.aspect - w / h) > .001){
       const cam = game.camera, asp = w / h; cam.aspect = asp; cam.fov = asp < .9 ? 50 : 40;
       const halfW = (game.mentors.length - 1) * 1.95 + 2.4, tan = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), dist = THREE.MathUtils.clamp(halfW / (tan * asp), 11, 54);
-      cam.position.set(0, 2.2 + dist * .1, dist); cam.lookAt(0, asp < .9 ? 2.4 : 1.9, -1.2); cam.updateProjectionMatrix();
+      cam.position.set(0, 2.2 + dist * .1, dist); cam.lookAt(0, asp < .9 ? 2.4 : 1.9, -1.2); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); seatPlayer();
     }
-    game.mentors.forEach(o => { if(o.cheer > 0) o.cheer -= dt; driveAnim(o.anim, o.cheer > 0 ? 'hop' : game.current && game.current.m.id === o.m.id ? 'wave' : 'idle', dt, 1); });
+    game.mentors.forEach(o => { if(o.cheer > 0) o.cheer -= dt; driveAnim(o.anim, o.cheer > 0 ? 'hop' : 'idle', dt, 1); o.wrap.visible = game.current !== o; });   // the one talking is already in front
     if(game.player) driveAnim(game.player.anim, 'idle', dt, 1);
-    const v3 = new THREE.Vector3();
+    const v3 = new THREE.Vector3(0, 4.1, -1.9).project(game.camera);
+    $('#vnLayer').style.setProperty('--wall', `${w < h ? h * .72 : (-v3.y * .5 + .5) * h}px`);   // the hint and the result button hang on the wall above the mentors; upright phones have room below
     document.querySelectorAll('#vnHots .hot').forEach((el, i) => {
       const o = game.mentors[i]; v3.copy(o.head).project(game.camera);
       const lift = (i % 2) * (w < 560 ? 0 : w < 1100 ? 54 : 0);
@@ -2559,64 +2588,110 @@ function build3D(){
     });
   }
   function typeText(el, text, done){
-    clearInterval(game.typing); el.textContent = '';
+    clearInterval(game.typing); game.typing = null; el.textContent = ''; game.fullText = () => { clearInterval(game.typing); game.typing = null; el.textContent = text; done && done(); };
     if(reduce){ el.textContent = text; done && done(); return; }
     const by = Math.max(1, Math.ceil(text.length / 55));   // long lines type faster, so nobody waits more than about 1.5 s
     let i = 0, n = 0; game.typing = setInterval(() => { i += by; n += 1; el.textContent = text.slice(0, i); if(n % 2) snd('blip'); if(i >= text.length){ clearInterval(game.typing); game.typing = null; done && done(); } }, 26);
-    el.onclick = () => { if(game.typing){ clearInterval(game.typing); game.typing = null; el.textContent = text; done && done(); } };
   }
-  // one page of dialogue: optional bold tag, the text, then the buttons. With multi, options toggle and a confirm button appears
-  function showLine(o, text, buttons, extra = {}){
-    $('#vnDialog').hidden = false; $('#vnHots').hidden = true; $('#vnHint').hidden = true; $('#vnFinish').hidden = true;
-    $('#vnPortrait').src = game.portraits[o.m.id]; $('#vnDialog').style.setProperty('--c', o.m.color);
-    $('#vnName').textContent = o.m.name; $('#vnCourse').textContent = o.m.role + (o.m.catch ? '，' + o.m.catch : '');
+  /* One page of dialogue. extra: next = what a tap anywhere does once the text is out; options = [{label, go}];
+     multi = pick several, then confirm; tag = bold first line; pic = a picture beside the text */
+  function showLine(o, text, extra = {}){
+    const m = o.m, buttons = extra.options || [];
+    game.tap = null; if($('#vnDialog').hidden) game.openedAt = performance.now();
+    $('#vnDialog').hidden = false; stage.classList.add('talking'); $('#vnHots').hidden = true; $('#vnHint').hidden = true; $('#vnFinish').hidden = true;
+    $('#vnPortrait').src = game.portraits[m.id];
+    $('#vnDialog').style.setProperty('--c', m.color);
+    $('#vnName').textContent = m.name; $('#vnCourse').textContent = m.role + (m.catch ? '，' + m.catch : '');
     $('#vnStep').textContent = game.step || '';
     $('#vnTag').hidden = !extra.tag; $('#vnTag').textContent = fillText(extra.tag || '');
-    const opts = $('#vnOptions'); opts.innerHTML = ''; $('#vnScroll').scrollTop = 0;
+    const pic = extra.pic; $('#vnPic').hidden = !pic;
+    if(pic){ $('#vnPic img').src = pic.src; $('#vnPic').classList.toggle('icon', !!pic.icon); $('#vnPic figcaption').textContent = pic.note || ''; }
+    $('#vnNext').hidden = true;
+    $('#vnPanel').classList.toggle('asking', buttons.length > 1);
+    const opts = $('#vnOptions'); opts.innerHTML = ''; opts.onclick = null; $('#vnScroll').scrollTop = 0; $('#vnPanel').focus({preventScroll:true});
     typeText($('#vnText'), fillText(text), () => {
-      const picked = new Set();
+      const picked = new Set(), shownAt = performance.now();
+      game.tap = extra.next || null; $('#vnNext').hidden = !extra.next;
       opts.innerHTML = buttons.map((b, i) => `<button type="button" class="opt" data-i="${i}"${extra.multi ? ' aria-pressed="false"' : ''}><kbd>${i + 1}</kbd><span>${esc(fillText(b.label))}</span></button>`).join('')
         + (extra.multi ? '<button type="button" class="opt go" disabled><span>選好了</span></button>' : '');
       opts.onclick = e => {
-        const bt = e.target.closest('.opt'); if(!bt || bt.disabled) return; snd('tap');
+        const bt = e.target.closest('.opt'); if(!bt || bt.disabled || performance.now() - shownAt < 250) return; snd('tap');   // a tap meant for the text must not pick an answer
         if(!extra.multi){ buttons[+bt.dataset.i].go(); return; }
         if(bt.classList.contains('go')){ extra.multi([...picked].sort()); return; }
         const i = +bt.dataset.i; picked.has(i) ? picked.delete(i) : picked.add(i);
         bt.setAttribute('aria-pressed', String(picked.has(i))); opts.querySelector('.go').disabled = !picked.size;
       };
-      const first = opts.querySelector('.opt'); if(first) first.focus({preventScroll:true});
     });
   }
-  function showPages(o, list, then, last = '繼續'){
+  // a tap, click, right click or key press during a conversation: finish the sentence, then go to the next one
+  function advance(){
+    if($('#vnDialog').hidden || !$('#vnVideo').hidden || performance.now() - game.openedAt < 300) return;
+    if(game.typing){ game.fullText(); return; }
+    const go = game.tap; if(!go) return; game.tap = null; snd('tap'); go();
+  }
+  function showPages(o, list, then, extra){
     let i = 0;
-    const next = () => { if(!list || i >= list.length) return then(); const t = list[i++]; showLine(o, t, [{label: i === list.length ? last : '繼續', go:next}]); };
+    const next = () => { if(!list || i >= list.length) return then(); showLine(o, list[i++], {...extra, next}); };
     next();
+  }
+  /* a full-screen clip in the middle of a talk; if it can't play, a tap tries once more, then a tap skips it */
+  function playVideo(src, then){
+    const box = $('#vnVideo'), v = $('#vnVid'), msg = $('#vnVidMsg'); let tries = 0, timer = 0, over = false;
+    const close = () => { over = true; clearTimeout(timer); v.onended = v.onerror = v.onplaying = v.ontimeupdate = box.onclick = null; document.removeEventListener('visibilitychange', wake); v.pause(); v.removeAttribute('src'); v.load(); box.hidden = true; game.stopVideo = null; };
+    const end = () => { if(over) return; close(); then(); };
+    const wake = () => { if(!document.hidden && v.paused && !v.ended && !over) v.play().catch(fail); };
+    const fail = () => {
+      if(over || document.hidden) return; clearTimeout(timer); const last = tries > 1;
+      msg.textContent = last ? '影片播不出來，點一下先跳過。' : '影片沒有播出來，點一下再試一次。';
+      box.onclick = () => { snd('tap'); last ? end() : load(); };
+    };
+    const load = () => {
+      tries += 1; msg.textContent = ''; box.onclick = null; clearTimeout(timer); timer = setTimeout(fail, 8000);
+      v.muted = true; v.src = (tries === 1 && game.media[src]) || src; v.play().catch(e => { if(e.name !== 'AbortError') fail(); });
+    };
+    v.onended = end; v.onerror = fail; v.ontimeupdate = () => { if(v.currentTime > 0){ clearTimeout(timer); msg.textContent = ''; box.onclick = null; v.ontimeupdate = null; } };
+    document.addEventListener('visibilitychange', wake);
+    box.hidden = false; game.stopVideo = close; load();
+  }
+  // fetch a mentor's clips and pictures while the talk is still warming up
+  async function preload(m){
+    (m.pictures || []).forEach(src => { new Image().src = src; });
+    for(const src of m.videos || []){
+      if(game.media[src]) continue;
+      try{ const r = await fetch(src); if(r.ok) game.media[src] = URL.createObjectURL(await r.blob()); }catch(err){ console.warn(err); }
+    }
   }
   function askQuestion(o, q, then){
     const again = () => askQuestion(o, q, then), wrap = () => showPages(o, q.after, then);
-    // the mentor's reply, with the longer explanation behind an optional button
-    const answer = (tag, reply, more) => {
-      const bs = [{label:'繼續', go:wrap}];
-      if(more && more.length) bs.push({label:q.moreLabel || '聽更多', go:() => showPages(o, more, wrap)});
-      if(q.join && IV.joinUrl) bs.unshift({label:'加入方舟', go:() => window.open(IV.joinUrl, '_blank', 'noopener')});
-      showLine(o, reply, bs, {tag});
-    };
+    const join = () => q.join && IV.joinUrl ? [{label:'加入方舟', go:() => window.open(IV.joinUrl, '_blank', 'noopener')}] : [];
+    const answer = (tag, reply, more) => showLine(o, reply, {tag, options:join(), next:() => showPages(o, more, wrap, {tag:q.moreTag})});
     const record = v => (game.answers[o.m.id] = game.answers[o.m.id] || []).push(v);
     if(q.multi){
-      showLine(o, q.ask, q.options.map(op => ({label:op.text})), {multi: picks => {
+      showLine(o, q.ask, {options:q.options.map(op => ({label:op.text})), multi: picks => {
         if(picks.join() === q.correct.join()){ record(picks); snd('chime'); answer('', q.right, q.more); return; }
         const trap = picks.find(i => !q.correct.includes(i) && q.options[i].reply);
-        showLine(o, trap != null ? q.options[trap].reply : q.wrong, [{label:'再答一次', go:again}]);
+        showLine(o, trap != null ? q.options[trap].reply : q.wrong, {next:again});
       }});
       return;
     }
-    showLine(o, q.ask, q.options.map((op, i) => ({label:op.text, go:() => {
-      if(q.correct && !q.correct.includes(i)){
-        const bs = [{label:'再答一次', go:again}]; if(q.join && IV.joinUrl) bs.push({label:'加入方舟', go:() => window.open(IV.joinUrl, '_blank', 'noopener')});
-        showLine(o, op.reply, bs, {tag:op.tag}); return;
-      }
+    showLine(o, q.ask, {options:q.options.map((op, i) => ({label:op.text, go:() => {
+      if(q.correct && !q.correct.includes(i)){ showLine(o, op.reply, {tag:op.tag, options:join(), next:again}); return; }
       record(i); snd('chime'); answer(op.tag, op.reply, op.more || q.more);
-    }})));
+    }}))});
+  }
+  /* a mentor whose talk branches: walk through m.story, node by node (fields are explained in interview-data.js) */
+  function runStory(o){
+    const m = o.m, s = {}, val = v => typeof v === 'function' ? v(s) : v;
+    const go = id => {
+      const n = m.story[id]; if(!n){ if(id !== 'end') console.warn('story: no node', id); leaveMentor(); return; }
+      const next = () => go(val(n.next));
+      game.step = n.step ? `第 ${n.step} / ${m.steps} 題` : '';
+      if(n.done) finishMentor(o);
+      if(n.video){ playVideo(val(n.video), next); return; }
+      const options = n.options && n.options.map(op => ({label:op.text, go:() => { Object.assign(s, op.set); game.answers[m.id] = {...s}; go(op.go || val(n.next)); }}));
+      showLine(o, val(n.say), {options, next: options ? null : next, pic:n.pic, tag:n.tag});
+    };
+    go('start');
   }
   // the type a player gets from the typed mentor: most-picked letter, ties go to the first question
   function playerType(){
@@ -2624,49 +2699,28 @@ function build3D(){
     const a = game.answers[m.id], n = IV.types.map((_, i) => a.filter(x => x === i).length), top = Math.max(...n);
     return IV.types[n[a[0]] === top ? a[0] : n.indexOf(top)];
   }
-  /* a mentor who made their own mini game: run it in a frame. It counts as done when the game says so
-     (postMessage {type:'cgark-done'}) or after doneAfter seconds, since the game may not report anything */
-  function openEmbed(o){
-    const m = o.m, f = document.createElement('iframe'); let ready = false, loaded = false;
-    f.title = m.name + '的小遊戲'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin'); f.allow = 'autoplay';
-    const finish = () => { if(ready) return; ready = true; $('#embBack').textContent = '聊完了，回面試間'; $('#embBack').classList.remove('ghost'); };
-    const onMsg = e => { if(e.source === f.contentWindow && e.data && e.data.type === 'cgark-done') finish(); };
-    addEventListener('message', onMsg);
-    const t = setTimeout(finish, (m.doneAfter || 60) * 1000), slow = setTimeout(() => { if(!loaded) $('#embWait').textContent = '網路有點慢，還在載入……也可以先回面試間找其他業師。'; }, 9000);
-    f.onload = () => { loaded = true; $('#embWait').textContent = ''; };
-    $('#embName').textContent = m.name + '・' + m.role; $('#embWait').textContent = m.name + ' 的房間開門中……';
-    $('#embBack').textContent = '先回面試間'; $('#embBack').classList.add('ghost');
-    $('#vnHots').hidden = true; $('#vnHint').hidden = true; $('#vnFinish').hidden = true; $('#vnEmbed').hidden = false;
-    if(window.ArkAudio) ArkAudio.music(null);
-    f.src = m.embed; $('#embFrame').replaceChildren(f);
-    game.embed = () => {   // close
-      clearTimeout(t); clearTimeout(slow); removeEventListener('message', onMsg); game.embed = null;
-      $('#embFrame').replaceChildren(); $('#vnEmbed').hidden = true; if(window.ArkAudio) ArkAudio.music('interview');
-      return ready;
-    };
-    $('#embBack').onclick = () => {
-      if(game.embed()){ game.done[m.id] = true; o.cheer = 2.2; if(o.happy) o.happy.visible = true; snd('chime'); } else snd('tap');
-      closeDialog(); if(doneCount() === IV.mentors.length) showResult();
-    };
-  }
   const doneCount = () => Object.keys(game.done).length;
   function openMentor(id){
     const o = game.mentors.find(o => o.m.id === id); if(!o || game.done[id]) return;
     game.current = o; const m = o.m; snd('select'); game.answers[id] = []; game.step = '';
-    if(m.embed){ openEmbed(o); return; }
-    const ask = k => {
-      if(k < m.quiz.length){ game.step = `第 ${k + 1} / ${m.quiz.length} 題`; const q = m.quiz[k]; showPages(o, q.scene, () => askQuestion(o, q, () => ask(k + 1)), '看題目'); return; }
-      game.step = ''; game.done[id] = true; o.cheer = 2.2; if(o.happy) o.happy.visible = true; snd('chime'); $('#vnSwap').hidden = true;
-      const t = playerType(); if(t) Object.assign(game.vars, {scent:t.scent, dirs:t.dirs.join('、')});
-      const left = IV.mentors.length - doneCount();
-      showPages(o, m.outro, () => { closeDialog(); if(!left) showResult(); }, left ? '謝謝！' : '謝謝！看看我的面試結果');
-    };
     $('#vnSwap').hidden = false;
-    showPages(o, m.greet, () => ask(0), '請問吧！');
+    if(m.story){ preload(m); runStory(o); return; }
+    const ask = k => {
+      if(k < m.quiz.length){ game.step = `第 ${k + 1} / ${m.quiz.length} 題`; const q = m.quiz[k]; showPages(o, q.scene, () => askQuestion(o, q, () => ask(k + 1))); return; }
+      game.step = ''; finishMentor(o);
+      const t = playerType(); if(t) Object.assign(game.vars, {scent:t.scent, dirs:t.dirs.join('、')});
+      showPages(o, m.outro, leaveMentor);
+    };
+    showPages(o, m.greet, () => ask(0));
   }
+  function finishMentor(o){
+    if(game.done[o.m.id]) return;
+    game.done[o.m.id] = true; o.cheer = 2.2; if(o.happy) o.happy.visible = true; snd('chime'); $('#vnSwap').hidden = true;
+  }
+  function leaveMentor(){ closeDialog(); if(doneCount() === IV.mentors.length) showResult(); }
   const resetFaces = () => game.mentors.forEach(o => { if(o.happy) o.happy.visible = !!game.done[o.m.id]; });
   function closeDialog(){
-    clearInterval(game.typing); game.current = null; $('#vnDialog').hidden = true; $('#vnHots').hidden = false;
+    clearInterval(game.typing); game.typing = game.tap = null; game.current = null; stage.classList.remove('talking'); $('#vnDialog').hidden = true; $('#vnHots').hidden = false;
     const n = doneCount(), all = IV.mentors.length;
     $('#vnProgress').textContent = `已面試 ${n} / ${all}`;
     $('#vnHint').hidden = n > 0; $('#vnFinish').hidden = n < (IV.minMentors || all);
@@ -2698,7 +2752,7 @@ function build3D(){
     $('#vnTitle').textContent = `${game.nick}的登船面試`; $('#vnIntro').textContent = IV.intro; closeDialog();
   }
   function quitGame(){
-    game.active = false; clearInterval(game.typing); if(game.embed) game.embed();
+    game.active = false; if(game.stopVideo) game.stopVideo(); closeDialog();
     stage.classList.remove('game'); document.body.classList.remove('in-game', 'in-result'); $('#vnLayer').hidden = true;
     stage.insertBefore($('#sndBtn'), $('#voyage'));
   }
@@ -2721,10 +2775,14 @@ function build3D(){
   $('#vnQuit').onclick = () => { quitGame(); $('#chooser').hidden = false; };
   $('#vnFinish').onclick = () => { if(game.active) showResult(); };
   $('#vnSwap').onclick = () => { snd('tap'); closeDialog(); };
+  $('#vnNext').onclick = advance;
+  $('#vnDialog').addEventListener('click', e => { if(!e.target.closest('button, a')) advance(); });
+  $('#vnLayer').addEventListener('contextmenu', e => { if($('#vnDialog').hidden) return; e.preventDefault(); if(!e.target.closest('.vn-options button, #vnSwap')) advance(); });
   $('#rotateOk').onclick = () => document.body.classList.add('rotate-ok');
   $('#vnHots').addEventListener('click', e => { const b = e.target.closest('.hot'); if(b) openMentor(b.dataset.id); });
   document.addEventListener('keydown', e => {
-    if(!game.active || $('#vnDialog').hidden) return;
+    if(!game.active || $('#vnDialog').hidden || !$('#vnVideo').hidden) return;
+    if(['Enter', ' ', 'ArrowRight'].includes(e.key) && !e.repeat && !e.target.closest('button, a, input')){ e.preventDefault(); advance(); return; }
     const n = +e.key; if(n >= 1 && n <= 6){ const b = document.querySelectorAll('#vnOptions .opt')[n - 1]; if(b){ e.preventDefault(); b.click(); } }
   });
   /* the boarding form */
@@ -3283,7 +3341,9 @@ function build3D(){
     requestAnimationFrame(loop);
   }
   function tick(dt, t){
-    if(game.active){ if(game.embed) return;   // the room is covered: leave the graphics to the mini game
+    if(game.active){ 
+      // behind a conversation the room is a blurred still: draw it once per size, then leave the phone alone
+      const {w, h} = viewSize(), still = game.current ? game.current.m.id + w + 'x' + h : ''; if(still && still === game.still) return; game.still = still;
       updateGame(dt); renderer.render(game.scene, game.camera); return; }
     updateVoyage(dt);
     if(!reduce){ const amp = sailing ? 1.3 : 1; ark.position.y = Math.sin(t * .6) * .12 * amp; ark.rotation.z = Math.sin(t * .45) * .008 * amp; ark.rotation.x = Math.sin(t * .37) * .006 * amp; }

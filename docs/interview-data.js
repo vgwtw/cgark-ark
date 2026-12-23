@@ -3,7 +3,7 @@
  * 題目與對話來自 PM 整理的「業師NPC對話」（2026-12-23 版，四位業師）。改這個檔就會直接反映在遊戲裡。
  *
  * 每位業師 mentor：
- *   name   桌牌上的短名        role   NPC 稱呼        catch  稱呼後面的口頭禪（可省略）
+ *   name   對話框上的短名        role   NPC 稱呼        catch  稱呼後面的口頭禪（可省略）
  *   greet  開場白，一個字串一頁
  *   quiz   題目清單（見下）
  *   outro  結尾，一個字串一頁
@@ -13,17 +13,21 @@
  *   scene   題目前的情境，一個字串一頁（可省略）
  *   ask     題目
  *   options 選項：text 選項文字、tag 粗體的第一句、reply 業師的回應、
- *           more 按「moreLabel」才展開的補充（可省略）
+ *           more 回應之後接著說的補充，一個字串一頁（可省略）
  *   correct 有正解、答錯要再答一次的題目才寫：正解的選項編號（A=0、B=1…）
  *   multi   true = 複選題
  *   wrong   複選題答錯時說的話         right  複選題答對時說的話
  *   after   這題結束後業師補的話，一個字串一頁（可省略）
- *   moreLabel 補充按鈕的文字
+ *   moreTag 補充頁上方的粗體小標（可省略）
  *
- * 自己做了小遊戲的業師改用 embed（不寫 greet / quiz / outro）：
- *   embed     遊戲網址，會在面試間裡全螢幕打開
- *   doneAfter 玩幾秒後「回面試間」就算聊完；對方網頁若送出
- *             parent.postMessage({type:'cgark-done'}, '*') 則立刻算聊完
+ * 對話有分支的業師改用 story（不寫 greet / quiz / outro），從 start 開始，走到 'end' 就回面試間：
+ *   say 台詞、next 下一句的代號；兩者都可以寫成函式 s => ...，s 是玩家選過的答案
+ *   options 選項 {text, set: 要記住的答案, go: 下一句的代號}      step 第幾題
+ *   video 播一支影片，播完接 next      done 走到這裡就算聊完
+ *   pic 對話旁的小圖  tag 粗體的第一行
+ *   業師本身另有：steps 總題數、videos / pictures 要先載入的檔案
+ *
+ * 對話時點畫面任何地方（左鍵、右鍵、手機點一下）就跳下一句，所以不用寫「繼續」這類按鈕。
  *
  * 文字裡可以用 {nick}（玩家暱稱）、{scent}（類型氣味）、{dirs}（方舟上對應的方向）。
  */
@@ -121,7 +125,6 @@ window.ARK_INTERVIEW = {
             '團隊只有你一位編劇，離交稿還有六個月。玩家希望每個選擇都有不同的後果。'
           ],
           ask: '16 個結局、一位編劇、六個月，你會怎麼做？',
-          moreLabel: '聽業界實例',
           options: [
             {text: '16 個結局全部寫完。', reply: '每一條都要撰寫、演出、測試。可能沒辦法在六個月內做完。'},
             {text: '讓分支在下一章合流，玩家不管選什麼都回到同一條主線。', reply: '成本可控。但玩家會發現選擇沒有太大差別，且有劇情生硬的風險。'},
@@ -175,7 +178,6 @@ window.ARK_INTERVIEW = {
         {
           scene: ['團隊剛立項，企劃說想做一款「末日廢土風的生存遊戲」，希望畫面有「孤寂感」。'],
           ask: '在正式進入生產流程之前，身為團隊的美術主導，你認為第一步最應該做哪件事？',
-          moreLabel: '聽完整解析',
           options: [
             {
               text: '著手畫一張高完成度的世界觀概念，讓團隊對最終的畫面品質有具體的概念與想像。',
@@ -208,7 +210,7 @@ window.ARK_INTERVIEW = {
             '角色設計由團隊內部負責，外包主要負責 3D 資產製作。'
           ],
           ask: '以下哪些做法最容易導致後續大幅返工或製作進度失控？（選兩個）',
-          multi: true, correct: [0, 3], moreLabel: '聽完整解析',
+          multi: true, correct: [0, 3],
           options: [
             {text: '提供一張正面概念圖與文字說明，讓外包美術依據自身的專業判斷，補足角色的背面結構與材質細節。'},
             {text: '在合約中約定分階段驗收，於高模製作初期確認角色的整體比例與剪影，再進行後續的細節刻畫。'},
@@ -229,7 +231,6 @@ window.ARK_INTERVIEW = {
             '兩位美術具備相當成熟的視覺設計與資產製作能力，程式成員則具備基礎的遊戲開發能力。團隊希望透過這款作品展現專業能力，作為未來求職時具有競爭力的作品集。'
           ],
           ask: '在上述條件下，以下哪一項立項策略最為合適？',
-          moreLabel: '聽完整解析',
           options: [
             {
               text: '優先完善世界觀、角色設定與劇情架構，待前期設計內容確立後，再集中資源進行玩法開發與遊戲整合，以減少後續的設計變動。',
@@ -274,7 +275,7 @@ window.ARK_INTERVIEW = {
         {
           scene: ['在競賽拿最高名次，跟在市場上成為賣得動的商品，是兩套不同的規則。'],
           ask: '告訴我，你現在遇到的開發情境，看看你的遊戲離「商品」還有多遠？',
-          moreLabel: '看真實案例',
+          moreTag: '真實案例',
           options: [
             {
               text: '我們靠一個神機制／爆點 Demo 搶下目光',
@@ -297,7 +298,7 @@ window.ARK_INTERVIEW = {
         {
           scene: ['拿掉競賽獎金，在 AI 工具爆發的現在，這顆「造物」怎麼活過開發期？'],
           ask: '請選擇你最擔心的開發狀況。',
-          moreLabel: '看真實案例',
+          moreTag: '真實案例',
           options: [
             {
               text: '我們靠爆肝與臨時素材才撐出決選版本',
@@ -319,7 +320,7 @@ window.ARK_INTERVIEW = {
         {
           scene: ['作品報名競賽，評審能忍受卡頓，市場卻會在 30 分鐘內退款。'],
           ask: '請選擇你覺得作品目前最弱的環節？',
-          moreLabel: '看真實案例',
+          moreTag: '真實案例',
           options: [
             {
               text: '介面塞滿資訊、字太小或層級混亂',
@@ -341,7 +342,7 @@ window.ARK_INTERVIEW = {
         {
           scene: ['如果你想走商業那條路，定價、願望清單與海外銷售，你的下一步該押在哪？'],
           ask: '哪個是你目前的難題？',
-          moreLabel: '看真實案例',
+          moreTag: '真實案例',
           options: [
             {
               text: '不知道該定多少錢、走哪種商業模式',
@@ -368,14 +369,83 @@ window.ARK_INTERVIEW = {
       ]
     },
 
-    /* ───────────── Pippin（業師自製的小遊戲） ───────────── */
+    /* ───────────── Pippin（對話、圖素來自業師交接包 v6；影片由 tools/make_pippin_media.py 產生） ───────────── */
     {
       id: 'pippin', animal: 'pippin', color: '#e8622c',
-      name: 'Pippin', role: '美術總監', catch: '幫他看看他的關卡',
+      name: 'Pippin', role: '美術總監',
       focus: {name: '《一登場即征服》、《架構力訓練》', blurb: 'Pippin 推薦的兩門課。'},
-      // 暫時直接用作者的網址；拿到原始檔並取得同意後，放到 docs/ 底下再改這裡
-      embed: 'https://cgark-pippin-orchard.eerons.chatgpt.site/',
-      doneAfter: 90
+      steps: 4,
+      videos: ['pippin/stars.mp4', 'pippin/stars-after.mp4', 'pippin/stars-move.mp4', 'pippin/stars-pause.mp4'],
+      pictures: ['star', 'star-big', 'wolf-awake', 'wolf-sleeping'].map(n => `pippin/${n}.webp`),
+      story: {
+        // 開場（業師原稿在這之前還有搆蘋果、擦眼鏡的橋段，已決定不放）
+        start:   {say: '我是「the」美術總監 Pippin。', next: 'offer'},
+        offer:   {say: '欸，那個誰，你來得正好。\n我正有一個東西想請人幫我看看～～', next: 'stuck'},
+        stuck:   {say: '我自己看了好幾百次，\n已經看不出個所以然了。', next: 'borrow'},
+        borrow:  {say: '借一下你的眼睛來用用。', next: 'role'},
+
+        // 身分
+        role: {say: '不過先問一下，\n那個誰，你是幹嘛的？', next: 'roleReply', options: [
+          {text: '工程師', set: {role: 0}}, {text: '遊戲設計師', set: {role: 1}}, {text: '美術', set: {role: 2}}, {text: '其他／還在摸索', set: {role: 3}}]},
+        roleReply: {say: s => ['工程師啊。放心，今天不用幫我修東西。', '做遊戲設計的？那等一下，換你來改這一關。', '美術喔？\n……桌上那張還沒畫完，先別看。', '還在摸索喔？那等一下也來幫我出個主意。'][s.role], next: 'brief'},
+
+        // 規則
+        brief: {say: '那，來說明一下我要請你看的東西……', next: 'rules'},
+        rules: {step: 1, pic: {src: 'pippin/star.webp', icon: true}, say: '幫我數這種星星出現幾次。\n倒數完才開始，其他圖案都不算喔。', next: 'ready'},
+        ready: {step: 1, pic: {src: 'pippin/star.webp', icon: true}, say: '準備好了嗎？', options: [
+          {text: '準備好了！', go: 'play'}, {text: '等一下，再說一次要幹嘛？', go: 'rulesAgain'}]},
+        rulesAgain: {step: 1, pic: {src: 'pippin/star.webp', icon: true}, say: '好。倒數完，圖案會一個一個跑過去。\n只數星星，其他的都跳過。', next: 'ready'},
+
+        // 第一題：數星星（影片：原版）
+        play: {step: 1, video: 'pippin/stars.mp4', next: 'q1'},
+        q1: {step: 1, say: '數到幾顆？', next: 'countReply', options: [
+          {text: '五顆', set: {count: 0}}, {text: '六顆', set: {count: 1}}, {text: '七顆', set: {count: 2}}, {text: '我數亂了', set: {count: 3}},
+          {text: '再看一次', set: {replayed: true}, go: 'play'}]},
+        countReply: {step: 1, say: s => ['五顆。好，我記一下。\n……欸，我鉛筆呢？', '六顆。\n……你在等我點頭喔？', '七顆。欸，別看我啦，\n我很不會藏答案。', '沒關係，我有把順序記下來。\n等一下給你看。'][s.count], next: 'q2'},
+
+        // 第二題：有沒有看到狼
+        q2: {step: 2, say: '那……剛剛你在數星星的時候，\n有注意到後面那座山嗎？', next: 'watchReply', options: [
+          {text: '有啊，有隻狼在看我。', set: {watch: 0}}, {text: '好像有東西亮了一下。', set: {watch: 1}}, {text: '什麼山？我在數星星耶！', set: {watch: 2}}]},
+        watchReply: {step: 2, say: s => s.watch === 0 ? (s.replayed ? '你找到牠啦！\n這次我們把畫面停在這裡。' : '欸，你有看到牠！') : s.watch === 1 ? '你看到那一下了喔？\n我停在那格給你看。' : '……喔對。是我叫你數的。', next: s => s.watch === 2 ? 'look' : 'freeze'},
+        look: {step: 2, pic: {src: 'pippin/wolf-sleeping.webp'}, say: '來，你看這裡。', next: 'freeze'},
+        freeze: {step: 2, pic: {src: 'pippin/wolf-awake.webp', note: '★◆◆●★★◆★◆◆★★\n★ 共 6 顆'}, say: s => ['你看，前一秒還是兩座山，\n一睜眼，牠就在看你了。', '剛剛亮起來的就是牠的眼睛。\n我還特地畫了眼睛裡的光耶。', '這隻狼，我還特地做了牠睜眼的動作耶。'][s.watch], next: 'discovery'},
+        discovery: {step: 2, pic: {src: 'pippin/wolf-awake.webp', note: '★◆◆●★★◆★◆◆★★\n★ 共 6 顆'}, say: s => s.watch !== 0 ? '……\n結果我叫你看別的地方。' : s.replayed ? '現在知道牠躲哪了吧。\n我想讓人第一次玩就看到牠。' : s.count === 1 ? '你兩個都顧到了耶。\n那要是你隊友一直盯著下面呢？' : '可是要一邊看牠、\n一邊數星星，還真有點忙。', next: 'need'},
+
+        // 第三題：改關卡（影片：原版或三種改版）
+        need: {step: 3, say: '可是星星還是得數啊。\n那個是遊戲本來就要玩的東西。', next: 'keep'},
+        keep: {step: 3, say: '狼……我也不想拿掉。\n好不容易畫的。', next: 'q3'},
+        q3: {step: 3, say: s => s.sawOriginal ? '剛剛重播的是原版。\n這回你想先改哪裡？' : '如果是你，\n你會怎麼讓玩家兩個都看得到？', next: 'changeReply', options: [
+          {text: '等玩家數完星星，再讓狼睜眼。', set: {change: 0}}, {text: '把數星星的框移到狼的額頭附近。', set: {change: 1}}, {text: '狼睜眼的時候，先暫停播放符號。', set: {change: 2}},
+          {text: '重看原版', set: {sawOriginal: true}, go: 'original'}]},
+        original: {step: 3, video: 'pippin/stars.mp4', next: 'q3'},
+        changeReply: {step: 3, say: s => ['好啊，改改看。\n這次等你數完，牠才睜眼。', '放額頭喔？好啊，改改看。\n這次看上面那個框。', '好啊，改改看。\n中間會停一下，記得接著數喔。'][s.change], next: 'trial'},
+        trial: {step: 3, video: s => ['pippin/stars-after.mp4', 'pippin/stars-move.mp4', 'pippin/stars-pause.mp4'][s.change], next: 'result'},
+        result: {step: 3, say: '……怎樣？', next: 'feelReply', options: [
+          {text: '有耶！這次兩個都有看到。', set: {feel: 0}}, {text: '我還是只顧著數星星。', set: {feel: 1}}, {text: '狼有看到，但我數亂了。', set: {feel: 2}}, {text: '我覺得原本比較好。', set: {feel: 3}}]},
+        feelReply: {step: 3, say: s => [
+          ['數完就跟牠對到眼了喔？\n嘿嘿，我喜歡這個。', '我剛數完也沒抬頭耶。\n一直在心裡默念「六、六、六」。', '看來還得留點時間讓人記住答案。\n我自己都差點把狼也算進去。', '我有點想念剛才那種感覺。\n嗯，等到最後才出來，的確沒那麼嚇人了。'],
+          ['真的喔！我一直盯著牠的額頭，\n你倒是有跟牠對到眼。', '我把框搬到牠臉上了耶！\n……你還是只看那個框啊。', '牠一睜眼，星星還在跳。\n兩個擠這麼近，也挺忙的。', '嗯……額頭上頂著一個框，\n看起來是有點好笑。'],
+          ['你還接得上喔？\n我剛剛差點從頭數。', '我剛剛也在等下一顆。\n結果框都不見了，我還在看下面。', '我也是！牠一睜眼我就忘了。\n……啊，停下來之前才數到一。', '嗯，本來數得好好的，\n突然停一下，節奏全斷了。']
+        ][s.change][s.feel], next: 'bias'},
+
+        // 第四題：找人測試
+        bias: {step: 4, say: '等一下。\n我們兩個現在都知道那裡有隻狼了。', next: 'biasMore'},
+        biasMore: {step: 4, say: '再玩幾次都會去看牠吧？', next: 'check'},
+        check: {step: 4, say: '那……要怎麼知道，我們剛才到底有沒有改好？\n沒人提醒，第一次玩的人會看到狼嗎？', next: 'q4'},
+        q4: {step: 4, say: '假設現在有個沒玩過的人走過來，\n你會怎麼請他幫忙？', next: 'inviteReply', options: [
+          {text: '請他先玩原版，再玩改版，比較看看。', set: {invite: 0}}, {text: '請他邊數星星，邊注意那座山。', set: {invite: 1}}, {text: '只請他數星星，玩完再問他看到什麼。', set: {invite: 2}}]},
+        inviteReply: {step: 4, say: s => ['這樣能比哪一版好數。\n可是他玩第二次，可能已經知道狼在哪了。', '你一講「注意那座山」，\n他就會一直等那座山出事啦。', '好，我忍住，先不提狼。\n看他會不會自己說「欸，牠在看我！」'][s.invite], next: 'takeaway'},
+        takeaway: {step: 4, say: s => ['下次我說「狼沒出來」，先別急著翻程式。\n問問我，那時候在看哪裡。', '下次你放教學提示的時候，\n看看玩家是不是正忙著躲怪。', '下次有人沒看到你畫的那一幕，\n先別急著重畫。看看他那時候在忙什麼。', '你們回去顧攤時，也可以試試。\n先聽玩家講，忍住別偷提示喔。'][s.role], next: 'last'},
+
+        // 結尾與課程
+        last: {say: '啊。差點忘了。\n我今天是來招生的。', next: 'point'},
+        point: {say: '這顆有看到吧？', next: 'final'},
+        final: {say: '這顆這顆！', pic: {src: 'pippin/star-big.webp', icon: true}, options: [{text: '加入方舟', go: 'courses'}]},
+        courses: {done: true, say: s => s.seen ? '還想看看哪一門？' : '你想先看哪一門？', options: [
+          {text: '一登場即征服', set: {seen: true}, go: 'courseArt'}, {text: '架構力訓練', set: {seen: true}, go: 'courseTeam'}, {text: '換下一位', go: 'end'}]},
+        courseArt: {tag: '《一登場即征服》', say: s => ['你只改了睜眼的時間，狼就像在等你數完。', '你把框往上挪，玩家的視線也跟著往上了。', '你讓符號停了一下，把這一秒留給狼。'][s.change], next: 'courses'},
+        courseTeam: {tag: '《架構力訓練》', say: s => ['讓最後一個符號播完，才通知狼睜眼。', '讓符號框跟著狼走，換張圖也不用重排位置。', '暫停時先記住播到哪，等狼閉眼再接著播。'][s.change], next: 'courses'}
+      }
     }
   ],
 
