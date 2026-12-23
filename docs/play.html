@@ -495,7 +495,7 @@ body.mode-screen .ticker .tk{font-size:16px}
             <label class="fc" for="fConsent"><input id="fConsent" type="checkbox"> <span id="fConsentText"></span></label>
             <p class="ferr" id="fError" role="alert"></p>
             <button class="btn" type="submit">送出，登船！</button>
-            <p class="fnote">測試版：資料目前只存在你這台裝置的瀏覽器，正式活動開放後才會送到主辦單位。</p>
+            <p class="fnote">姓名和 Email 會交給主辦單位，不會出現在大螢幕上。</p>
           </form>
         </div>
       </div>
@@ -2786,17 +2786,23 @@ function build3D(){
     const n = +e.key; if(n >= 1 && n <= 6){ const b = document.querySelectorAll('#vnOptions .opt')[n - 1]; if(b){ e.preventDefault(); b.click(); } }
   });
   /* the boarding form */
-  $('#entryForm').addEventListener('submit', e => {
-    e.preventDefault();
+  $('#entryForm').addEventListener('submit', async e => {
+    e.preventDefault(); const go = $('#entryForm [type=submit]'); if(go.disabled) return;
     const name = $('#fName').value.trim(), email = $('#fEmail').value.trim(), ok = $('#fConsent').checked;
-    const err = !name ? '請填寫姓名。' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'Email 格式看起來不對，請再確認一次。' : !ok ? '請勾選同意，我們才能寄送課程資訊給你。' : '';
+    const err = !name ? '請填寫姓名。' : !/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(email) ? 'Email 格式看起來不對，請再確認一次。' : !ok ? '請勾選同意，我們才能寄送課程資訊給你。' : '';
     $('#fError').textContent = err; if(err) return;
-    const entry = {nick:game.nick, skill:game.skill.id, name, email, answers:game.answers, result:game.result, at:new Date().toISOString()};
-    try{ localStorage.setItem('ark-interview-entry', JSON.stringify(entry)); }catch(er){}
+    // the contact list first: if it can't be saved, stay here and let the player press again (same id, so never twice)
+    const play = game.result, label = go.textContent; play.id = play.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    go.disabled = true; go.textContent = '送出中…';
+    try{ if(window.ArkQueue) await ArkQueue.sendContact({id:play.id, name, email, consent:IV.form.consent, nick:game.nick, skill:game.skill.id, title:play.title}); }
+    catch(er){ console.warn(er); if(game.result === play) $('#fError').textContent = '資料沒有送出去，請確認網路後再按一次。'; return; }
+    finally{ go.disabled = false; go.textContent = label; }
+    if(!game.active || game.result !== play) return;   // left the page meanwhile
+    $('#entryForm').reset(); try{ localStorage.removeItem('ark-interview-entry'); }catch(er){}   // older versions kept a copy on the phone
     const nick = game.nick, skill = game.skill, result = game.result, title = result.title;
     const c = {nick, title, courses:result.picks, sent:null};
     if(window.ArkQueue){
-      // only the nickname, animal and ending title go to the big screen; name and email stay here
+      // only the nickname, animal and ending title go to the big screen; name and email went to the contact list only
       c.sent = ArkQueue.send({nick, skill:skill.id, title}).then(() => true, err => { console.warn(err); return false; });
     }
     quitGame();

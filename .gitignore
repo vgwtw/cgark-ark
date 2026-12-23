@@ -3,3 +3,5 @@ __pycache__/
 tools/osm/mask-debug.svg
 tools/osm/harbor-data.json
 tools/osm/bld-scene.json
+worker/.wrangler/
+cgark-contacts-*.csv

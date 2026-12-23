@@ -2,6 +2,8 @@
  *   POST /entries            遊戲頁送出 {id, nick, skill, title}
  *   GET  /entries?limit=12   廣播頁開啟時取最近 N 筆（含總人數）
  *   GET  /entries?since=ms   廣播頁定時取某時間之後的新登船者
+ *   POST /contacts           遊戲頁送出 {id, name, email, consent, nick, skill, title}
+ *                            聯絡名單只進不出：這裡沒有讀取的路由，要看名單用 tools/export_contacts.py
  */
 const SKILLS = new Set(['modeling', 'animation', 'lighting', 'vfx', 'concept', 'vp', 'game']);
 
@@ -24,6 +26,19 @@ export default {
   async fetch(req, env){
     const url = new URL(req.url), c = cors(req, env);
     if(req.method === 'OPTIONS') return new Response(null, {status: 204, headers: c.headers});
+    if(url.pathname === '/contacts'){
+      if(req.method !== 'POST') return json({error: 'method not allowed'}, 405, c.headers);
+      if(!c.ok) return json({error: 'origin not allowed'}, 403, c.headers);
+      const body = await req.text();
+      if(body.length > 4000) return json({error: 'too large'}, 413, c.headers);
+      let e; try{ e = JSON.parse(body) || {}; }catch(err){ return json({error: 'bad json'}, 400, c.headers); }
+      const id = clean(e.id, 32).replace(/[^a-z0-9]/gi, ''), name = clean(e.name, 60);
+      const email = String(e.email || '').trim().toLowerCase(), consent = clean(e.consent, 300);
+      if(!id || !name || !consent || email.length > 254 || !/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(email)) return json({error: 'bad contact'}, 400, c.headers);
+      await env.DB.prepare('INSERT OR IGNORE INTO contacts (id, name, email, nick, skill, title, consent, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, name, email, clean(e.nick, 12), SKILLS.has(e.skill) ? e.skill : '', clean(e.title, 40), consent, Date.now()).run();
+      return json({ok: true}, 200, c.headers);
+    }
     if(url.pathname !== '/entries') return json({error: 'not found'}, 404, c.headers);
 
     if(req.method === 'POST'){

@@ -5,7 +5,16 @@
 讓「手機玩 play.html → 大螢幕 index.html 出現排隊登船」可以跨裝置運作。
 沒部署之前，網站只能在同一台電腦、同一個瀏覽器的兩個分頁之間示範。
 
-只存暱稱、技能、結局標題與時間。玩家的姓名和 Email **不會**送到這裡。
+兩張資料表：
+
+- `entries`：登船隊伍。暱稱、技能、結局標題與時間，大螢幕會公開顯示。
+- `contacts`：聯絡名單。玩家勾選同意後送出的姓名、Email 和同意文字。後端只收不給，沒有任何網址可以讀取。
+
+匯出聯絡名單成 CSV（要先用 Vgw@taic.info 登入 wrangler，檔案存到「下載項目」，不要放進 repo）：
+
+```bash
+python3 tools/export_contacts.py
+```
 
 ## 部署（需要 Cloudflare 帳號，免費方案即可）
 
@@ -34,10 +43,16 @@ npx wrangler deploy
 ## 設定
 
 - `wrangler.toml` 的 `ALLOWED_ORIGINS`：只有這些網站可以送登船資料（預設是 GitHub Pages）。換正式網域時記得加上。
-- 活動結束要清空名單：
+- 清空登船隊伍：
 
 ```bash
 npx wrangler d1 execute cgark-queue --remote --command="DELETE FROM entries"
+```
+
+- 保存期限到了要刪除聯絡名單（無法復原，先匯出）：
+
+```bash
+npx wrangler d1 execute cgark-queue --remote --command="DELETE FROM contacts"
 ```
 
 ## 之後可以加的
