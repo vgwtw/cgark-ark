@@ -44,16 +44,15 @@ body{font-family:var(--f-body);font-size:15px;line-height:1.65}
 .tag{position:absolute;left:0;top:0;pointer-events:auto;transform:translate(-50%,-100%);font:inherit;cursor:pointer;
   background:rgba(16,42,58,.86);color:var(--ink);border:1px solid rgba(255,200,87,.45);border-radius:10px;padding:3px 10px 4px;
   display:flex;flex-direction:column;align-items:center;line-height:1.25;white-space:nowrap;transition:opacity .25s,background .2s,border-color .2s}
-.tag .c{font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;color:var(--lamp)}
 .tag .n{font-family:var(--f-display);font-size:15px;text-align:center}
 .tag:hover,.tag.hover,.tag.on{background:var(--lamp);color:#2a1d05;border-color:var(--lamp)}
-.tag:hover .c,.tag.hover .c,.tag.on .c{color:#5a3b10}
 .tag.dim{opacity:.25}
 .tag.hit{box-shadow:0 0 0 3px var(--lamp),0 0 20px rgba(255,200,87,.6)}
 .tag.off{opacity:0;pointer-events:none}
 .stage.compact .tag .n{display:none}
-.stage.compact .tag{padding:2px 7px}
-.stage.compact .tag .c{font-size:11px}
+/* small or far away: no room for names, so each sign becomes a dot (the names are in the list under the ship) */
+.stage.compact .tag{padding:0;width:14px;height:14px;border-radius:50%;background:var(--lamp);border:2px solid var(--night)}
+.stage.compact .tag::after{content:"";position:absolute;inset:-10px}
 .bubble{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:var(--ink);color:var(--night);font-size:12px;font-weight:700;
   padding:3px 9px;border-radius:9px;white-space:nowrap;opacity:0;transition:opacity .25s}
 .bubble.show{opacity:1}
@@ -70,7 +69,6 @@ body{font-family:var(--f-body);font-size:15px;line-height:1.65}
 .below h2{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:var(--ink-dim);font-weight:500;margin:0 0 8px;text-transform:uppercase}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font:inherit;font-size:14px;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:baseline}
-.chip .c{font-family:var(--f-mono);font-size:11px;color:var(--lamp)}
 .chip.dim{opacity:.35}.chip.hit{border-color:var(--lamp)}
 .legend{display:grid;gap:10px}
 .legend div{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;font-size:14px}
@@ -90,6 +88,7 @@ body{font-family:var(--f-body);font-size:15px;line-height:1.65}
   padding:calc(20px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) 22px;visibility:hidden;transition:transform .35s cubic-bezier(.3,.7,.2,1),visibility 0s .35s}
 .panel.open{transform:none;visibility:visible;box-shadow:-20px 0 60px rgba(0,0,0,.4);transition:transform .35s cubic-bezier(.3,.7,.2,1)}
 .panel-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.panel .code:empty{display:none}
 .panel .code{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:var(--lamp)}
 .panel h2{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.2;margin:6px 0 0;text-wrap:balance}
 .panel .en{color:var(--ink-dim);font-size:13px;margin-top:2px}
@@ -111,6 +110,8 @@ body{font-family:var(--f-body);font-size:15px;line-height:1.65}
 .gains{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:10px}
 .gains[hidden],.more[hidden]{display:none}
 .gains li{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.gains li.past{background:none;border:0;padding:2px 0 0;font-size:.92em;opacity:.9}
+.gains li.past a{color:var(--gold,#ffd166);text-decoration:underline;display:inline-block;padding:6px 0}
 .gains li.arrow{background:none;border:0;padding:0;text-align:center}
 .contact{display:grid;gap:10px;margin:8px 0 14px}
 .contact div{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}
@@ -387,6 +388,7 @@ body.mode-screen .qr-card b{font-size:26px}
 .news.show{transform:translate(-50%,0);opacity:1}
 .news small{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;margin-right:8px;opacity:.75}
 body.mode-screen .news{font-size:24px;padding:12px 28px;bottom:70px}
+body.mode-screen .news small{font-family:inherit;font-size:19px;letter-spacing:.03em;margin-right:14px;opacity:.85}
 .ticker{position:absolute;left:12px;right:64px;bottom:58px;z-index:3;display:flex;gap:10px;align-items:center;pointer-events:none;overflow:hidden}
 .ticker:empty{display:none}
 .ticker .tk-h{flex:none;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;color:var(--night);background:var(--lamp);border-radius:999px;padding:3px 10px;font-weight:700}
@@ -580,24 +582,23 @@ body.mode-screen .ticker .tk{font-size:16px}
 /* ================= content ================= */
 const SRC = {href:'https://taic.cargo.site/cg-ark', label:'CG ARK 官方頁面'};
 const CABINS = [
-  {id:'bridge', deck:'BR', code:'BRIDGE', name:'艦橋｜關於方舟', en:'The Bridge',
+  {id:'bridge', deck:'BR', name:'艦橋｜關於方舟', en:'The Bridge',
    lead:'夢想方舟，前往成就夢想的旅程。',
    body:['CG ARK 夢想方舟是臺灣產學策進會（TAIC）設立的數位人才培育基地，2021 年起開辦，陪伴熱愛設計的人才一路前進。',
          '基地結合實務課程訓練、新興科技、創業育成與產業媒合四條航線。學習重視思辨、實作與創新，不拘泥於教條理論。'],
    tags:['2021 起航','實務課程','新興科技','創業育成','產業媒合']},
-  // seven course cabins, A-01 to C-01: the text lives in docs/cabins.js
-  ...(window.ARK_COURSES || []).map((c, i) => ({...c, course:true, deck:'ABC'[Math.floor(i / 3)], slot:i % 3, code:`${'ABC'[Math.floor(i / 3)]}-0${i % 3 + 1}`})),
-  {id:'boarding', deck:'C', slot:1, code:'C-02', name:'青年登艙口', en:'Who We Train',
+  // seven course cabins, top deck first, left to right: the text lives in docs/cabins.js
+  ...(window.ARK_COURSES || []).map((c, i) => ({...c, course:true, deck:'ABC'[Math.floor(i / 3)], slot:i % 3})),
+  {id:'boarding', deck:'C', slot:1, name:'青年登艙口', en:'Who We Train',
    lead:'給剛畢業、想進數位內容產業的你。',
    body:['方舟專注數位內容教育，以 30 歲以下的畢業生為主要培育對象。'],
    tags:['30 歲以下','畢業生','數位內容']},
-  {id:'contact', deck:'C', slot:2, code:'C-03', name:'通訊艙', en:'Contact',
+  {id:'contact', deck:'C', slot:2, name:'通訊艙', en:'Contact',
    lead:'想登船，先發個訊號。',
    body:['夢想方舟由社團法人臺灣產學策進會營運，基地位於高雄前鎮。'],
    contact:[['地址','高雄市前鎮區復興四路20號'],['Email','cgark@taic.info'],['電話','+886-7-5374941'],['Facebook','facebook.com/cgarkacademy']],
    tags:['高雄前鎮','TAIC']}
 ];
-const DECKS = {A:'DECK A', B:'DECK B', C:'DECK C'};
 const CREW_LINES = ['高模雕完了！','UV 拆好了嗎？','材質再調一版','企劃書改到第三版','數值表更新了','等等輪到我們 pitch','這隻 Boss 太硬了','原型可以試玩了','業師說這版可以','甲板巡完了'];
 const VISITOR_LINES = ['哇，好大的船！','這間在教什麼？','原來數值也要設計','我也想登船！','拍照拍照！','報名要找誰？','原來角色是這樣設計的','下一間看什麼？'];
 
@@ -619,8 +620,8 @@ const snd = n => { if(window.ArkAudio) ArkAudio.sfx(n); };
 if(window.ArkAudio){ ArkAudio.music(MODE === 'play' ? 'interview' : 'harbor'); ArkAudio.toggle($('#sndBtn')); }
 else $('#sndBtn').hidden = true;
 
-$('#chips').innerHTML = CABINS.map(c => `<button class="chip" type="button" data-id="${c.id}"><span class="c">${c.code}</span>${esc(c.name)}</button>`).join('');
-$('#tags').innerHTML = CABINS.map(c => `<button class="tag" type="button" data-id="${c.id}"><span class="c">${c.code}</span><span class="n">${(c.sign || [c.name]).map(esc).join('<br>')}</span></button>`).join('');
+$('#chips').innerHTML = CABINS.map(c => `<button class="chip" type="button" data-id="${c.id}">${esc(c.name)}</button>`).join('');
+$('#tags').innerHTML = CABINS.map(c => `<button class="tag" type="button" data-id="${c.id}" aria-label="${esc(c.name)}"><span class="n">${(c.sign || [c.name]).map(esc).join('<br>')}</span></button>`).join('');
 
 /* ================= geometry constants ================= */
 const DECK_Y = {C:0, B:2.6, A:5.2, TOP:7.8};
@@ -3215,7 +3216,7 @@ function build3D(){
   function startCabinEvent(c){
     const ev = c.course ? {news:c.title, line:c.line, fx:pick(['party', 'flash', 'calm'])} : pick(CABIN_EVENTS[c.id]);
     focused = c; applyOffset(); flyTo(cabinPose(c)); setLampState(c.id, null);
-    showNews(c.code + ' ' + c.name, ev.news, 9000); snd('ding');
+    showNews(`${c.course ? '歷屆課程｜' : ''}${c.name}`, ev.news, 9000); snd('ding');
     const o = cabinOrigin(c), spotPos = lamps[c.id].pos.clone();
     director.ev = {c, ev, t0:performance.now(), spotPos};
     setTimeout(() => { if(director.ev && director.ev.c === c){ placeOfficer(c); const ln = c.deck === 'BR' ? LANES.TOP : LANES[c.deck], [fx, fz] = freeSpot(ln, o.x - (c.deck === 'BR' ? 2.4 : 1.9), -1.5, .38); officer.mesh.position.set(fx, o.y, fz); officer.mesh.rotation.y = .35; say(officer, esc(ev.line), 5200, true); } }, 1300);
@@ -3353,11 +3354,12 @@ function build3D(){
 /* ================= panel + UI ================= */
 const panelEl = $('#panel');
 function courseHTML(c){
+  const dc = (window.ARK_INTERVIEW || {}).joinUrl;
   const para = t => esc(t).replace(/\n/g, '<br>');
   return `<ul class="hashtags">${c.tags.map(t => `<li>＃${esc(t)}</li>`).join('')}</ul>`
     + (c.more ? `<button class="intro" type="button" aria-expanded="false"><span>${para(c.intro)}</span><i aria-hidden="true"></i></button><p class="more" hidden>${para(c.more)}</p>` : `<p>${para(c.intro)}</p>`)
     + `<button class="btn gainbtn" type="button" aria-expanded="false">參與課程可以得到</button>`
-    + `<ul class="gains" hidden>${c.gains.map(g => { const [a, ...b] = g.split('\n'); return g === '⬇️' ? `<li class="arrow">${g}</li>` : `<li>${b.length ? `<b>${esc(a)}</b><br>${para(b.join('\n'))}` : esc(a)}</li>`; }).join('')}</ul>`;
+    + `<ul class="gains" hidden>${c.gains.map(g => { const [a, ...b] = g.split('\n'); return g === '⬇️' ? `<li class="arrow">${g}</li>` : `<li>${b.length ? `<b>${esc(a)}</b><br>${para(b.join('\n'))}` : esc(a)}</li>`; }).join('')}<li class="past">這是歷屆課程${dc ? `，新課程資訊請看 <a href="${esc(dc)}" target="_blank" rel="noopener">Discord 公告</a>` : ''}。</li></ul>`;
 }
 // both buttons open and close the block right after them
 $('#pBody').addEventListener('click', e => {
@@ -3371,7 +3373,7 @@ function open(i, fromHash){
   const c = CABINS[current];
   panelMode = 'cabin'; document.querySelector('.panel-nav').hidden = false;
   document.querySelectorAll('.tag,.chip').forEach(b => b.classList.toggle('on', b.dataset.id === c.id));
-  $('#pCode').textContent = c.deck === 'BR' ? 'BRIDGE · 艦橋' : `${c.code} · ${DECKS[c.deck]}`;
+  $('#pCode').textContent = c.course ? '歷屆課程' : '';
   $('#pTitle').textContent = c.title || c.name;
   $('#pEn').textContent = c.course ? c.name : c.en;
   if(c.course) $('#pBody').innerHTML = courseHTML(c); else {
