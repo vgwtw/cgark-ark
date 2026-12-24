@@ -57,7 +57,7 @@ body{font-family:var(--f-body);font-size:15px;line-height:1.65}
   background:rgba(16,42,58,.86);color:var(--ink);border:1px solid rgba(255,200,87,.45);border-radius:10px;padding:3px 10px 4px;
   display:flex;flex-direction:column;align-items:center;line-height:1.25;white-space:nowrap;transition:opacity .25s,background .2s,border-color .2s}
 .tag .c{font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;color:var(--lamp)}
-.tag .n{font-family:var(--f-display);font-size:15px}
+.tag .n{font-family:var(--f-display);font-size:15px;text-align:center}
 .tag:hover,.tag.hover,.tag.on{background:var(--lamp);color:#2a1d05;border-color:var(--lamp)}
 .tag:hover .c,.tag.hover .c,.tag.on .c{color:#5a3b10}
 .tag.dim{opacity:.25}
@@ -111,6 +111,19 @@ body{font-family:var(--f-body);font-size:15px;line-height:1.65}
 .panel-body p{margin:0 0 12px;max-width:62ch}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px;padding:0;list-style:none}
 .tags li{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.04)}
+/* course cabins */
+.hashtags{margin:0 0 14px;padding:0;list-style:none;color:var(--lamp);font-size:14px;line-height:1.6}
+.intro{display:block;width:100%;font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0 0 4px;margin:0 0 8px;cursor:pointer}
+.intro i{display:block;width:0;margin:8px auto 0;border:8px solid transparent;border-top-color:var(--lamp);border-bottom:0;animation:nudge 1.2s ease-in-out infinite}
+.intro[aria-expanded=true] i{display:none}
+.intro:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+@keyframes nudge{50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.intro i{animation:none}}
+.gainbtn{width:100%;justify-content:center;text-align:center;margin:4px 0 14px}
+.gains{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:10px}
+.gains[hidden],.more[hidden]{display:none}
+.gains li{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.gains li.arrow{background:none;border:0;padding:0;text-align:center}
 .contact{display:grid;gap:10px;margin:8px 0 14px}
 .contact div{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}
 .contact dt{color:var(--ink-dim);font-size:13px}
@@ -419,7 +432,7 @@ body.mode-screen .ticker .tk{font-size:16px}
     <div class="tools">
       <label class="search" for="q">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <input id="q" type="search" placeholder="搜尋：Unreal、VFX、創業…" aria-label="搜尋艙房">
+        <input id="q" type="search" placeholder="搜尋：企劃、美術、數值…" aria-label="搜尋艙房">
       </label>
       <button class="btn" id="tourBtn" type="button">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 4l14 8-14 8z"/></svg>
@@ -564,6 +577,7 @@ body.mode-screen .ticker .tk{font-size:16px}
 
 <script>window.ARK_MODE = 'play';</script>
 <script src="roster.js"></script>
+<script src="cabins.js"></script>
 <script src="interview-data.js"></script>
 <script src="config.js"></script>
 <script src="queue.js"></script>
@@ -581,36 +595,8 @@ const CABINS = [
    body:['CG ARK 夢想方舟是臺灣產學策進會（TAIC）設立的數位人才培育基地，2021 年起開辦，陪伴熱愛設計的人才一路前進。',
          '基地結合實務課程訓練、新興科技、創業育成與產業媒合四條航線。學習重視思辨、實作與創新，不拘泥於教條理論。'],
    tags:['2021 起航','實務課程','新興科技','創業育成','產業媒合']},
-  {id:'training', deck:'A', slot:0, code:'A-01', name:'軟體訓練艙', en:'Training Hub · Software',
-   lead:'主流製作工具，都在這一艙。',
-   body:['訓練中心涵蓋虛擬製作與遊戲引擎、特效合成到 3D 製作的主要軟體。'],
-   tags:['Virtual Production','Unreal Engine','Houdini','Unity','Nuke','Blender','Maya']},
-  {id:'skills', deck:'A', slot:1, code:'A-02', name:'技能工坊', en:'Training Hub · Skills',
-   lead:'從一盞燈到一整個遊戲。',
-   body:['技能訓練橫跨燈光、建模、動畫、特效、概念設計、虛擬製作與遊戲開發等領域。'],
-   tags:['燈光','3D 建模','動畫','視覺特效 VFX','概念設計','虛擬製作','遊戲開發']},
-  {id:'mentors', deck:'A', slot:2, code:'A-03', name:'業師艙', en:'Instructors',
-   lead:'剛從現場回來的人，帶你上船。',
-   body:['授課講師多為近年在業界累積實戰經驗的新銳人才，帶來第一線的製作流程與標準。'],
-   tags:['新銳業師','第一線經驗']},
-  {id:'vp-studio', deck:'B', slot:0, code:'B-01', name:'虛擬製作攝影棚', en:'Application Hub · VP Studio',
-   lead:'學完就上棚。',
-   body:['應用中心設有虛擬製作攝影棚，學員可以在這裡實際測試並展示自己的作品。'],
-   tags:['虛擬製作','實際測試','作品展示']},
-  {id:'theater', deck:'B', slot:1, code:'B-02', name:'4K 超高畫質劇院', en:'Application Hub · 4K Theater',
-   lead:'把作品放上大銀幕。',
-   body:['基地內的 4K 超高畫質劇院，讓學員在大銀幕上檢視與放映作品。'],
-   tags:['4K','放映','作品展示']},
-  {id:'cowork', deck:'B', slot:2, code:'B-03', name:'創業共創空間', en:'Application Hub · Startup Space',
-   lead:'準備自己掌舵的團隊，從這裡出發。',
-   body:['提供創業團隊使用的共同工作空間，銜接方舟的創業育成資源。'],
-   tags:['創業育成','共同工作空間']},
-  {id:'industry', deck:'C', slot:0, code:'C-01', name:'產業實戰艙', en:'Industry Projects',
-   lead:'課堂作業，就是業界案子。',
-   body:['課程與企業合作，把產業實務專案放進課程，讓學員的作品符合業界標準。',
-         '2023 年曾與白鹿動畫、夢想動畫、再現影像、西基動畫等業界公司合作開課。'],
-   tags:['企業合作','實務專案','白鹿動畫','夢想動畫','再現影像','西基動畫'],
-   extraSrc:{href:'https://n.yam.com/Article/20230428305095', label:'2023 年合作課程報導'}},
+  // seven course cabins, A-01 to C-01: the text lives in docs/cabins.js
+  ...(window.ARK_COURSES || []).map((c, i) => ({...c, course:true, deck:'ABC'[Math.floor(i / 3)], slot:i % 3, code:`${'ABC'[Math.floor(i / 3)]}-0${i % 3 + 1}`})),
   {id:'boarding', deck:'C', slot:1, code:'C-02', name:'青年登艙口', en:'Who We Train',
    lead:'給剛畢業、想進數位內容產業的你。',
    body:['方舟專注數位內容教育，以 30 歲以下的畢業生為主要培育對象。'],
@@ -621,9 +607,9 @@ const CABINS = [
    contact:[['地址','高雄市前鎮區復興四路20號'],['Email','cgark@taic.info'],['電話','+886-7-5374941'],['Facebook','facebook.com/cgarkacademy']],
    tags:['高雄前鎮','TAIC']}
 ];
-const DECKS = {A:'訓練甲板 · DECK A', B:'應用甲板 · DECK B', C:'實戰甲板 · DECK C'};
-const CREW_LINES = ['算圖跑完了！','這顆鏡頭再補個光','下午要上 VP 棚','Unreal 開了嗎？','今天要交 layout','Nuke 合成中…','業師說這版可以','動態捕捉換你了','劇院三點試片','甲板巡完了'];
-const VISITOR_LINES = ['哇，好大的船！','4K 劇院在哪？','這裡可以學 Unreal？','我也想登船！','拍照拍照！','報名要找誰？','原來特效是這樣做的','下一間看什麼？'];
+const DECKS = {A:'DECK A', B:'DECK B', C:'DECK C'};
+const CREW_LINES = ['高模雕完了！','UV 拆好了嗎？','材質再調一版','企劃書改到第三版','數值表更新了','等等輪到我們 pitch','這隻 Boss 太硬了','原型可以試玩了','業師說這版可以','甲板巡完了'];
+const VISITOR_LINES = ['哇，好大的船！','這間在教什麼？','原來數值也要設計','我也想登船！','拍照拍照！','報名要找誰？','原來角色是這樣設計的','下一間看什麼？'];
 
 /* ================= DOM helpers ================= */
 const $ = s => document.querySelector(s);
@@ -644,7 +630,7 @@ if(window.ArkAudio){ ArkAudio.music(MODE === 'play' ? 'interview' : 'harbor'); A
 else $('#sndBtn').hidden = true;
 
 $('#chips').innerHTML = CABINS.map(c => `<button class="chip" type="button" data-id="${c.id}"><span class="c">${c.code}</span>${esc(c.name)}</button>`).join('');
-$('#tags').innerHTML = CABINS.map(c => `<button class="tag" type="button" data-id="${c.id}"><span class="c">${c.code}</span><span class="n">${esc(c.name)}</span></button>`).join('');
+$('#tags').innerHTML = CABINS.map(c => `<button class="tag" type="button" data-id="${c.id}"><span class="c">${c.code}</span><span class="n">${(c.sign || [c.name]).map(esc).join('<br>')}</span></button>`).join('');
 
 /* ================= geometry constants ================= */
 const DECK_Y = {C:0, B:2.6, A:5.2, TOP:7.8};
@@ -907,7 +893,7 @@ function build3D(){
     return panel(g, w, h, tex, x + Math.sin(ry) * .001, y, z, {ry});
   }
 
-  // A-01 training: two workstations
+  // training (course 4, planning + AI): two workstations
   (g => {
     const ueTex = canvasTex(256, 144, g2 => {
       g2.fillStyle = '#1b2a38'; g2.fillRect(0,0,256,144); g2.strokeStyle = '#2c4357'; g2.lineWidth = 1;
@@ -932,13 +918,13 @@ function build3D(){
       model(g, 'furniture/computerKeyboard', {x, y:.78, z:-2.3, s:2});
       model(g, 'furniture/chairDesk', {x, z:-1.55, s:2.1, ry:Math.PI});
     });
-    const posterTex = canvasTex(512, 128, g2 => { g2.fillStyle = '#1f3b63'; g2.fillRect(0,0,512,128); g2.textAlign = 'center'; g2.fillStyle = '#ffc857'; fitText(g2, 'UNREAL · HOUDINI · NUKE', 256, 60, 470, 700, 40, '"JetBrains Mono", monospace'); g2.fillStyle = '#9db4c0'; fitText(g2, 'UNITY · BLENDER · MAYA', 256, 100, 440, 500, 26, '"JetBrains Mono", monospace'); });
+    const posterTex = canvasTex(512, 128, g2 => { g2.fillStyle = '#1f3b63'; g2.fillRect(0,0,512,128); g2.textAlign = 'center'; g2.fillStyle = '#ffc857'; fitText(g2, 'IDEA · GDD · PROTOTYPE', 256, 60, 470, 700, 40, '"JetBrains Mono", monospace'); g2.fillStyle = '#9db4c0'; fitText(g2, 'TEXT · IMAGE · VIDEO · MUSIC + AI', 256, 100, 440, 500, 26, '"JetBrains Mono", monospace'); });
     panel(g, 2.6, .65, posterTex, 0, 2.0, WZ + .01);
     model(g, 'furniture/bookcaseOpen', {x:-2.75, z:-1.1, s:2, ry:Math.PI / 2});
     model(g, 'furniture/plantSmall1', {x:2.0, y:.78, z:-2.75, s:2});
   })(rooms.training);
 
-  // A-02 skills: workbench, turntable model, softbox, tablet
+  // skills (course 1, 3D art): workbench, turntable model, softbox, tablet
   (g => {
     prim(g, gg => desk(gg, 3.0, 1.0, .6, -2.4, '#6b4a2e', .85));
     model(g, 'furniture/table', {x:.6, z:-2.4, sv:[3.5, 2.6, 2.2]});
@@ -965,16 +951,15 @@ function build3D(){
     sphere(g, .2, '#c9b8a0', 2.6, 1.1, -1.0); cyl(g, .12, .16, .18, '#c9b8a0', 2.6, .93, -1.0);
   })(rooms.skills);
 
-  // A-03 mentors: whiteboard, podium, stools
+  // mentors (course 5, numbers): whiteboard, podium, stools
   (g => {
     const wbTex = canvasTex(512, 220, g2 => {
-      g2.fillStyle = '#fbfbf6'; g2.fillRect(0,0,512,220);
-      const steps = ['建模','動畫','燈光','算圖','合成'];
-      g2.font = '700 26px "Noto Sans TC", sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
-      steps.forEach((s, i) => { const x = 50 + i * 103; g2.strokeStyle = ['#e4572e','#2bb39a','#f2a541','#3d8bfd','#8e6cef'][i]; g2.lineWidth = 4; g2.strokeRect(x - 38, 70, 76, 48); g2.fillStyle = '#2b2118'; g2.fillText(s, x, 95); if(i < 4){ g2.beginPath(); g2.moveTo(x + 42, 94); g2.lineTo(x + 60, 94); g2.stroke(); } });
-      g2.fillStyle = '#3d8bfd'; g2.font = '700 22px "JetBrains Mono", monospace'; g2.textAlign = 'left'; g2.fillText('PIPELINE 101', 24, 30);
-      g2.strokeStyle = '#e4572e'; g2.lineWidth = 3; g2.beginPath(); g2.arc(430, 172, 22, .2, Math.PI - .2); g2.stroke();
-      g2.fillStyle = '#2b2118'; g2.fillRect(420,155,5,5); g2.fillRect(437,155,5,5);
+      g2.fillStyle = '#fbfbf6'; g2.fillRect(0,0,512,220); g2.textBaseline = 'middle'; g2.textAlign = 'left';
+      g2.fillStyle = '#e4572e'; g2.font = '700 28px "Noto Sans TC", sans-serif'; g2.fillText('傷害 = 攻擊 − 防禦', 24, 40);
+      g2.fillStyle = '#2b2118'; g2.font = '700 22px "Noto Sans TC", sans-serif'; g2.fillText('命中率？', 24, 86); g2.fillText('掉落率？', 24, 122); g2.fillText('升級經驗？', 24, 158);
+      g2.strokeStyle = '#2b2118'; g2.lineWidth = 3; g2.beginPath(); g2.moveTo(290, 60); g2.lineTo(290, 190); g2.lineTo(485, 190); g2.stroke();
+      g2.strokeStyle = '#3d8bfd'; g2.lineWidth = 5; g2.beginPath(); g2.moveTo(292, 186); g2.quadraticCurveTo(420, 180, 475, 70); g2.stroke();
+      g2.fillStyle = '#e4572e'; g2.fillRect(150, 78, 110, 16); g2.fillStyle = '#d9d4c8'; g2.fillRect(218, 78, 42, 16);
     });
     box(g, 3.8, 1.6, .05, '#8c99a3', 0, 1.5, WZ - .02);
     panel(g, 3.65, 1.48, wbTex, 0, 1.5, WZ + .02);
@@ -985,16 +970,22 @@ function build3D(){
     model(g, 'furniture/pottedPlant', {x:-2.8, z:-2.85, s:2.2});
   })(rooms.mentors);
 
-  // B-01 VP studio: LED wall, camera rig, floor marks
+  // vp-studio (course 3, characters): LED wall, camera rig, floor marks
   (g => {
     const ledTex = canvasTex(512, 180, (g2, w, h, t) => {
-      const hue = (t * 12) % 360;
-      const gr = g2.createLinearGradient(0,0,0,h); gr.addColorStop(0, `hsl(${(hue + 230) % 360},60%,35%)`); gr.addColorStop(.7, `hsl(${(hue + 20) % 360},80%,62%)`); gr.addColorStop(1, `hsl(${(hue + 40) % 360},85%,70%)`);
-      g2.fillStyle = gr; g2.fillRect(0,0,w,h);
-      g2.fillStyle = `hsl(${(hue + 260) % 360},35%,22%)`; g2.beginPath(); g2.moveTo(0,h);
-      for(let x = 0; x <= w; x += 32) g2.lineTo(x, 110 + Math.sin(x * .02 + 1) * 30 + Math.sin(x * .05) * 12); g2.lineTo(w,h); g2.fill();
-      g2.fillStyle = `hsl(${(hue + 250) % 360},40%,14%)`; g2.beginPath(); g2.moveTo(0,h);
-      for(let x = 0; x <= w; x += 24) g2.lineTo(x, 140 + Math.sin(x * .03 + 3) * 16); g2.lineTo(w,h); g2.fill();
+      const gr = g2.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#1a1740'); gr.addColorStop(1,'#4b2a6b'); g2.fillStyle = gr; g2.fillRect(0,0,w,h);
+      const on = Math.floor(t / 2.5) % 4;
+      for(let i = 0; i < 4; i++){
+        const x = 64 + i * 128, lit = i === on, tall = [0, 14, -16, 6][i];
+        if(lit){ g2.fillStyle = 'rgba(255,224,150,.28)'; g2.beginPath(); g2.moveTo(x - 14, 0); g2.lineTo(x + 14, 0); g2.lineTo(x + 58, h); g2.lineTo(x - 58, h); g2.fill(); }
+        g2.fillStyle = lit ? '#ffc857' : '#0e0c26';
+        g2.beginPath(); g2.arc(x, 62 - tall, 17, 0, 7); g2.fill();
+        g2.beginPath(); g2.moveTo(x - 24, 84 - tall); g2.lineTo(x + 24, 84 - tall); g2.lineTo(x + [30, 16, 36, 18][i], h); g2.lineTo(x - [30, 16, 36, 18][i], h); g2.fill();
+        if(i === 0){ g2.beginPath(); g2.moveTo(x - 20, 50); g2.lineTo(x, 14); g2.lineTo(x + 20, 50); g2.fill(); }          // pointed hat
+        if(i === 1) g2.fillRect(x + 28, 30, 6, 120);                                                                      // staff
+        if(i === 2) [-1, 1].forEach(k => { g2.beginPath(); g2.moveTo(x + k * 6, 66); g2.lineTo(x + k * 20, 48); g2.lineTo(x + k * 17, 72); g2.fill(); });   // ears
+        if(i === 3){ g2.beginPath(); g2.arc(x - 28, 116, 22, 0, 7); g2.fill(); }                                          // shield
+      }
     });
     canvases.push({tex:ledTex, every:.1});
     box(g, 6.0, 2.2, .08, '#0d0f12', 0, 1.2, WZ - .02);
@@ -1015,7 +1006,7 @@ function build3D(){
     box(g, .5, .35, .3, '#222', -2.6, 2.05, -.5, {ry:-.5}); box(g, .44, .28, .02, '#fff', -2.52, 2.05, -.35, {ry:-.5, emissive:'#fff6da', ei:1});
   })(rooms['vp-studio']);
 
-  // B-02 theater: big screen + seats
+  // theater (course 7, pitch): big screen + seats
   (g => {
     const filmTex = canvasTex(512, 200, (g2, w, h, t) => {
       const gr = g2.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#ff9a5a'); gr.addColorStop(.55,'#ffd27a'); gr.addColorStop(.56,'#1e5f7c'); gr.addColorStop(1,'#123f58');
@@ -1024,7 +1015,7 @@ function build3D(){
       const sx = ((t * 30) % (w + 160)) - 80;
       g2.fillStyle = '#2b1a12'; g2.beginPath(); g2.moveTo(sx - 50, 104); g2.lineTo(sx + 50, 104); g2.lineTo(sx + 36, 122); g2.lineTo(sx - 40, 122); g2.fill();
       g2.fillRect(sx - 4, 64, 4, 40); g2.beginPath(); g2.moveTo(sx, 66); g2.lineTo(sx + 30, 96); g2.lineTo(sx, 96); g2.fill();
-      g2.fillStyle = 'rgba(255,255,255,.75)'; g2.font = '700 16px "JetBrains Mono", monospace'; g2.fillText('4K', 470, 24);
+      g2.fillStyle = 'rgba(255,255,255,.75)'; g2.font = '700 16px "JetBrains Mono", monospace'; g2.textAlign = 'right'; g2.fillText('PITCH 08:00', 500, 24);
     });
     canvases.push({tex:filmTex, every:.06});
     box(g, 5.0, 1.95, .06, '#0d0f12', 0, 1.45, WZ - .02);
@@ -1039,7 +1030,7 @@ function build3D(){
     [-2.75, 2.75].forEach(x => model(g, 'furniture/speaker', {x, z:-2.85, s:2}));
   })(rooms.theater);
 
-  // B-03 coworking: long table, laptops, plant, sticky notes, beanbag
+  // cowork (course 6, planning): long table, laptops, plant, sticky notes, beanbag
   (g => {
     model(g, 'furniture/table', {x:-1.25, z:-2.25, sv:[2.6, 2.3, 2.3]});
     model(g, 'furniture/table', {x:1.0, z:-2.25, sv:[2.6, 2.3, 2.3]});
@@ -1061,15 +1052,13 @@ function build3D(){
     for(let i = 0; i < 9; i++) box(g, .26, .26, .01, pick(['#ffd23f','#ff8fb1','#7fd1ff','#9be37a']), -2.0 + (i % 5) * .45, 1.65 + Math.floor(i / 5) * .4 + (i % 2) * .05, WZ + .01, {rz:rand(-.15, .15)});
   })(rooms.cowork);
 
-  // C-01 industry: storyboard wall, timeline monitor, clapper, gear
+  // industry (course 2, projects): task wall, timeline monitor, clapper, gear
   (g => {
     for(let i = 0; i < 8; i++){
       const tex = canvasTex(128, 80, g2 => {
         g2.fillStyle = '#fbf7ee'; g2.fillRect(0,0,128,80); g2.strokeStyle = '#3a2a18'; g2.lineWidth = 2;
-        g2.beginPath(); g2.moveTo(0, 55 + rand(-8, 8)); g2.lineTo(128, 50 + rand(-8, 8)); g2.stroke();
-        g2.beginPath(); g2.arc(rand(25, 100), rand(25, 45), rand(8, 14), 0, 7); g2.stroke();
-        g2.beginPath(); g2.moveTo(rand(10, 60), 70); g2.lineTo(rand(60, 110), rand(20, 40)); g2.stroke();
-        g2.fillStyle = '#e4572e'; g2.font = '700 12px monospace'; g2.fillText('SC' + (i + 1), 6, 14);
+        g2.fillStyle = ['#e4572e','#2bb39a','#f2a541','#3d8bfd'][i % 4]; g2.fillRect(0, 0, 128, 14);
+        for(let r = 0; r < 3; r++){ g2.strokeRect(10, 24 + r * 18, 10, 10); g2.beginPath(); g2.moveTo(28, 29 + r * 18); g2.lineTo(rand(70, 116), 29 + r * 18); g2.stroke(); if(r < i % 4){ g2.fillStyle = '#2bb39a'; g2.fillRect(12, 26 + r * 18, 6, 6); } }
       });
       const x = -2.4 + (i % 4) * .78, y = 2.0 - Math.floor(i / 4) * .58;
       panel(g, .68, .43, tex, x, y, WZ + .01);
@@ -1284,7 +1273,7 @@ function build3D(){
     const ln = c.deck === 'BR' ? LANES.TOP : LANES[c.deck], [fx, fz] = freeSpot(ln, o.x + (c.deck === 'BR' ? 2.6 : 2.3), c.deck === 'BR' ? .3 : 1.3, .38);
     officerMesh.position.set(fx, o.y, fz);
     officerMesh.rotation.y = -.35;
-    officer.bubble.textContent = touring ? (CABINS.indexOf(c) === 0 ? '從艦橋開始！' : '這裡是' + c.name) : c.name;
+    officer.bubble.textContent = touring ? (CABINS.indexOf(c) === 0 ? '從艦橋開始！' : c.course ? `「${c.name}」` : '這裡是' + c.name) : c.name;
     officer.bubble.classList.add('show');
   };
   hideOfficer = () => { officer.on = false; officerMesh.visible = false; officer.bubble.classList.remove('show'); };
@@ -3218,13 +3207,6 @@ function build3D(){
   /* ---- cabin events (playful, fictional little scenes) ---- */
   const CABIN_EVENTS = {
     bridge:    [{news:'大副宣布：今晚加開夜航', line:'各位船員，準備出航！', fx:'party'}, {news:'瞭望台看到下一座學習島', line:'右舷前方，看到島了！', fx:'flash'}],
-    training:  [{news:'全班的算圖跑完了', line:'算圖跑完了，大家辛苦了！', fx:'party'}, {news:'Houdini 特訓進行中', line:'這個節點接這裡，再跑一次。', fx:'calm'}],
-    skills:    [{news:'動畫課：走路循環大會考', line:'一、二、一、二，大家一起走！', fx:'party'}, {news:'燈光課正在打三點光', line:'主光、補光、輪廓光，就位！', fx:'flash'}],
-    mentors:   [{news:'業師開講：第一線的製作經驗', line:'在現場最常遇到的狀況是……', fx:'calm'}, {news:'作品健檢時間', line:'這一版很好，細節再收一點！', fx:'flash'}],
-    'vp-studio':[{news:'虛擬製作攝影棚開拍！', line:'燈光就位，攝影機開機！', fx:'flash'}, {news:'LED 牆換上新場景', line:'哇，背景整個換掉了！', fx:'party'}],
-    theater:   [{news:'4K 劇院：學員作品放映會', line:'燈暗了，放映開始！', fx:'flash'}, {news:'放映結束，全場鼓掌', line:'太精彩了，再放一次！', fx:'party'}],
-    cowork:    [{news:'創業團隊在練習提案', line:'我們想解決的問題是……', fx:'calm'}, {news:'團隊的原型做出來了', line:'成功了！快來試玩！', fx:'party'}],
-    industry:  [{news:'產業專案交件！', line:'客戶說這版通過了！', fx:'party'}, {news:'專案會議：對焦下一版', line:'這週要把鏡頭全部定下來。', fx:'calm'}],
     boarding:  [{news:'新船員報到中', line:'歡迎登船，這邊請！', fx:'party'}],
     contact:   [{news:'收到來自岸上的訊號', line:'這裡是方舟，收到請回答！', fx:'flash'}]
   };
@@ -3241,7 +3223,7 @@ function build3D(){
     return movers.filter(p => p.mesh && !inWorld(p) && p.lane === ln && (c.deck === 'BR' ? Math.abs(p.x) < 4.7 : Math.abs(p.x - o.x) < 3.2));
   }
   function startCabinEvent(c){
-    const ev = pick(CABIN_EVENTS[c.id] || [{news:c.name, line:c.lead, fx:'calm'}]);
+    const ev = c.course ? {news:c.title, line:c.line, fx:pick(['party', 'flash', 'calm'])} : pick(CABIN_EVENTS[c.id]);
     focused = c; applyOffset(); flyTo(cabinPose(c)); setLampState(c.id, null);
     showNews(c.code + ' ' + c.name, ev.news, 9000); snd('ding');
     const o = cabinOrigin(c), spotPos = lamps[c.id].pos.clone();
@@ -3380,20 +3362,36 @@ function build3D(){
 
 /* ================= panel + UI ================= */
 const panelEl = $('#panel');
+function courseHTML(c){
+  const para = t => esc(t).replace(/\n/g, '<br>');
+  return `<ul class="hashtags">${c.tags.map(t => `<li>＃${esc(t)}</li>`).join('')}</ul>`
+    + (c.more ? `<button class="intro" type="button" aria-expanded="false"><span>${para(c.intro)}</span><i aria-hidden="true"></i></button><p class="more" hidden>${para(c.more)}</p>` : `<p>${para(c.intro)}</p>`)
+    + `<button class="btn gainbtn" type="button" aria-expanded="false">參與課程可以得到</button>`
+    + `<ul class="gains" hidden>${c.gains.map(g => { const [a, ...b] = g.split('\n'); return g === '⬇️' ? `<li class="arrow">${g}</li>` : `<li>${b.length ? `<b>${esc(a)}</b><br>${para(b.join('\n'))}` : esc(a)}</li>`; }).join('')}</ul>`;
+}
+// both buttons open and close the block right after them
+$('#pBody').addEventListener('click', e => {
+  const b = e.target.closest('.intro,.gainbtn'); if(!b) return;
+  const box = b.nextElementSibling, on = box.hidden;
+  box.hidden = !on; b.setAttribute('aria-expanded', on); snd('ding');
+  if(on) box.scrollIntoView({block:'nearest', behavior: reduce ? 'auto' : 'smooth'});
+});
 function open(i, fromHash){
   current = (i + CABINS.length) % CABINS.length;
   const c = CABINS[current];
   panelMode = 'cabin'; document.querySelector('.panel-nav').hidden = false;
   document.querySelectorAll('.tag,.chip').forEach(b => b.classList.toggle('on', b.dataset.id === c.id));
   $('#pCode').textContent = c.deck === 'BR' ? 'BRIDGE · 艦橋' : `${c.code} · ${DECKS[c.deck]}`;
-  $('#pTitle').textContent = c.name;
-  $('#pEn').textContent = c.en;
+  $('#pTitle').textContent = c.title || c.name;
+  $('#pEn').textContent = c.course ? c.name : c.en;
+  if(c.course) $('#pBody').innerHTML = courseHTML(c); else {
   let h = `<p class="lead">${esc(c.lead)}</p>` + c.body.map(p => `<p>${esc(p)}</p>`).join('');
   if(c.contact) h += `<dl class="contact">${c.contact.map(([k,v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd><button class="copy" type="button" data-copy="${esc(v)}">複製</button></div>`).join('')}</dl>`;
   h += `<ul class="tags">${c.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
   const srcs = [SRC].concat(c.extraSrc ? [c.extraSrc] : []);
   h += `<div class="src">資料來源：${srcs.map(s => `<a href="${s.href}" target="_blank" rel="noopener">${s.label}</a>`).join('、')}</div>`;
-  $('#pBody').innerHTML = h; $('#pBody').scrollTop = 0;
+  $('#pBody').innerHTML = h; }
+  $('#pBody').scrollTop = 0;
   $('#pStep').textContent = `${touring ? '巡艙 ' : ''}${current + 1} / ${CABINS.length}`;
   panelEl.classList.add('open');
   try{ history.replaceState(null, '', '#' + c.id); }catch(e){}
@@ -3437,7 +3435,7 @@ let activeHits = null;
 function filter(q){
   q = q.trim().toLowerCase();
   const hitsSet = new Set();
-  CABINS.forEach(c => { const hay = [c.name,c.en,c.lead,...c.body,...c.tags].join(' ').toLowerCase(); if(q && hay.includes(q)) hitsSet.add(c.id); });
+  CABINS.forEach(c => { const hay = [c.name,c.title,c.en,c.lead,...(c.body || []),...c.tags,c.intro,c.more,...(c.gains || [])].join(' ').toLowerCase(); if(q && hay.includes(q)) hitsSet.add(c.id); });
   document.querySelectorAll('.tag,.chip').forEach(el => { el.classList.toggle('hit', hitsSet.has(el.dataset.id)); el.classList.toggle('dim', !!q && !hitsSet.has(el.dataset.id)); });
   activeHits = q ? hitsSet : null;
   setLampState(current >= 0 ? CABINS[current].id : null, activeHits);

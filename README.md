@@ -51,6 +51,7 @@
 | `docs/sfx/` | 錄製的煙火與拉炮音效（CC0） |
 | `docs/audio.js` | 背景音樂與音效（Web Audio 合成）。歌曲寫在 `TRACKS`，旋律用簡譜數字（1–7）每小節 16 格，可以直接改或新增歌曲，再加進 `PLAYLISTS` |
 | `worker/` | 跨裝置登船隊伍的 Cloudflare Worker（已部署） |
+| `docs/cabins.js` | 七間課程艙房的門牌、大標、介紹與「參與課程可以得到」（可以直接改） |
 | `docs/roster.js` | 船員、業師、大副與動物對應技能的設定（可以直接改） |
 | `docs/harbor-data.js` | 高雄港岸線（由 `tools/osm/` 產生） |
 | `docs/harbor-buildings.js` | 港邊建築外框與高度（由 `tools/osm/` 產生） |
