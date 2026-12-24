@@ -12,13 +12,16 @@
   const CFG = window.ARK_CONFIG || {};
   const KEY = 'cgark-queue', MAX = 300;
   const remote = String(CFG.queueUrl || '').replace(/\/+$/, '');
-  const blocked = (CFG.blockedWords || []).filter(Boolean).map(w => String(w).toLowerCase());
+  // compare letters and digits only, so spaces, symbols, full-width forms and capitals don't get around the list
+  const plain = t => String(t).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const words = (CFG.blockedWords || []).map(w => ({exact:String(w)[0] === '=', w:plain(w)})).filter(b => b.w);
+  const isBlocked = n => { const t = plain(n); return words.some(b => b.exact ? t === b.w : t.includes(b.w)); };
   let bc = null;
   try{ bc = new BroadcastChannel(KEY); }catch(e){}
 
   function cleanNick(n){
     n = String(n || '').replace(/[\u0000-\u001f\u007f<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
-    if(!n || blocked.some(w => n.toLowerCase().includes(w))) return '新船員';
+    if(!n || isBlocked(n)) return '新船員';
     return n;
   }
   function clean(e){
