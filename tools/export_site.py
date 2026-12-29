@@ -21,7 +21,7 @@ HEAD = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="夢想方舟 CG ARK：從高雄港出發的 3D 方舟，選一隻代表技能的動物上船，沿途經過四座學習風景。">
+<meta name="description" content="夢想方舟 CG ARK：從高雄港出發的 3D 方舟，選一隻代表技能的動物上船。">
 <style>
   :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
   body { margin: 0; }
@@ -53,7 +53,7 @@ def main():
         play = play.replace(s, '', 1)
     play = play.replace('<script src="roster.js"></script>', '<script>window.ARK_MODE = \'play\';</script>\n<script src="roster.js"></script>', 1)
     head = HEAD.replace('{title}', '<title>登船面試｜夢想方舟 CG ARK</title>\n').replace(
-        '3D 方舟，選一隻代表技能的動物上船，沿途經過四座學習風景。', '登船面試：五位業師面試你，推薦你 2027 新課程，玩完你的動物會走上大螢幕裡的方舟。')
+        '3D 方舟，選一隻代表技能的動物上船。', '登船面試：五位業師面試你，推薦你 2027 新課程，玩完你的動物會走上大螢幕裡的方舟。')
     PLAY.write_text(head + play + TAIL, encoding='utf-8')
     print(f'wrote {PLAY.relative_to(ROOT)}')
 

@@ -16,7 +16,7 @@ tz = datetime.timezone(datetime.timedelta(hours=8))
 safe = lambda v: "'" + v if v[:1] in '=+-@' else v      # 避免 Excel 把內容當成公式執行
 out = pathlib.Path.home() / 'Downloads' / f'cgark-contacts-{datetime.datetime.now(tz):%Y%m%d-%H%M%S}.csv'
 with os.fdopen(os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w', encoding='utf-8-sig', newline='') as f:
-    w = csv.writer(f); w.writerow(['時間', '姓名', 'Email', '暱稱', '興趣', '面試結果', '同意內容'])
+    w = csv.writer(f); w.writerow(['時間', '姓名', 'Email', '學校', '科系', 'Discord 帳號', '暱稱', '興趣', '面試結果', '同意內容'])
     for r in rows:
-        w.writerow([datetime.datetime.fromtimestamp(r['at'] / 1000, tz).strftime('%Y-%m-%d %H:%M')] + [safe(r[k]) for k in ('name', 'email', 'nick', 'skill', 'title', 'consent')])
+        w.writerow([datetime.datetime.fromtimestamp(r['at'] / 1000, tz).strftime('%Y-%m-%d %H:%M')] + [safe(r[k]) for k in ('name', 'email', 'school', 'dept', 'discord', 'nick', 'skill', 'title', 'consent')])
 print(f'{len(rows)} 筆 → {out}')

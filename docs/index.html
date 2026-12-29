@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="夢想方舟 CG ARK：從高雄港出發的 3D 方舟，選一隻代表技能的動物上船，沿途經過四座學習風景。">
+<meta name="description" content="夢想方舟 CG ARK：從高雄港出發的 3D 方舟，選一隻代表技能的動物上船。">
 <style>
   :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
   body { margin: 0; }
@@ -36,12 +36,10 @@ body{font-family:var(--f-body);font-size:15px;line-height:1.65}
 .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 24px}
 .brand .eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:var(--lamp);text-transform:uppercase}
 .brand h1{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,5vw,48px);line-height:1.15;margin:4px 0 2px;text-wrap:balance}
+.brand h1{display:flex;align-items:center;gap:.32em}
+.brand h1 img{height:1.05em;width:auto;flex:none}
 .brand p{margin:0;color:var(--ink-dim)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.search{position:relative}
-.search input{font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:9px 14px 9px 36px;width:min(260px,70vw)}
-.search input::placeholder{color:var(--ink-dim)}
-.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);fill:none;stroke:var(--ink-dim);stroke-width:2}
 .btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;background:var(--lamp);color:#2a1d05;display:inline-flex;gap:8px;align-items:center}
 .btn.ghost{background:rgba(10,29,43,.6);color:var(--ink);border:1px solid var(--line);font-weight:500}
 .btn:focus-visible,.chip:focus-visible,.tag:focus-visible,input:focus-visible,.x:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
@@ -58,8 +56,6 @@ body{font-family:var(--f-body);font-size:15px;line-height:1.65}
   display:flex;flex-direction:column;align-items:center;line-height:1.25;white-space:nowrap;transition:opacity .25s,background .2s,border-color .2s}
 .tag .n{font-family:var(--f-display);font-size:15px;text-align:center}
 .tag:hover,.tag.hover,.tag.on{background:var(--lamp);color:#2a1d05;border-color:var(--lamp)}
-.tag.dim{opacity:.25}
-.tag.hit{box-shadow:0 0 0 3px var(--lamp),0 0 20px rgba(255,200,87,.6)}
 .tag.off{opacity:0;pointer-events:none}
 .stage.compact .tag .n{display:none}
 /* small or far away: no room for names, so each sign becomes a dot (the names are in the list under the ship) */
@@ -77,11 +73,10 @@ body{font-family:var(--f-body);font-size:15px;line-height:1.65}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-dim);font-family:var(--f-mono);font-size:13px;pointer-events:none}
 
 /* below stage */
-.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:16px 32px;margin-top:18px}
+.below{display:grid;gap:16px 32px;margin-top:18px}
 .below h2{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:var(--ink-dim);font-weight:500;margin:0 0 8px;text-transform:uppercase}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font:inherit;font-size:14px;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:baseline}
-.chip.dim{opacity:.35}.chip.hit{border-color:var(--lamp)}
 .legend{display:grid;gap:10px}
 .legend div{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;font-size:14px}
 .legend b{display:block;font-weight:700}
@@ -158,14 +153,8 @@ body{font-family:var(--f-body);font-size:15px;line-height:1.65}
 .pick .pw{font-size:11px;color:var(--ink-dim);line-height:1.3}
 .pick:hover,.pick:focus-visible{border-color:var(--lamp);background:rgba(255,200,87,.12);outline:none}
 .linkbtn{font:inherit;font-size:13px;background:none;border:0;color:var(--ink-dim);text-decoration:underline;cursor:pointer;margin-top:8px;padding:4px 0}
-.btn.pulse{animation:pulse 1.4s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,200,87,.25)}}
 [hidden]{display:none!important}
-.route{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-.route>span{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:var(--ink-dim);margin-right:4px}
-.route button{font:inherit;font-size:14px;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer}
-.route button.on{background:var(--lamp);color:#2a1d05;border-color:var(--lamp)}
-.route button:focus-visible,.pick:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.pick:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .edit-banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--lamp);color:#2a1d05;font-weight:700;font-size:13px;border-radius:999px;padding:5px 14px;pointer-events:none;white-space:nowrap}
 .bubble.big{white-space:normal;max-width:240px;text-align:left;line-height:1.45;font-weight:500}
 .bubble.big b{display:block;font-weight:700}
@@ -211,7 +200,7 @@ body.in-game{overflow:hidden}
 .vn-hots{position:absolute;inset:0;pointer-events:none}
 .hot{position:absolute;left:0;top:0;pointer-events:auto;font:inherit;font-size:14px;font-weight:700;line-height:1.35;color:var(--ink);cursor:pointer;display:flex;gap:6px;align-items:center;text-align:center;background:rgba(9,22,33,.88);border:2px solid var(--c);border-radius:12px;padding:5px 12px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .hot span{max-width:9.2em;text-wrap:balance}
-.hot i{font-style:normal;font-weight:700;color:#0a1d2b;background:var(--c);border-radius:50%;width:20px;height:20px;font-size:13px;display:none;place-items:center;flex:none}
+.hot i{font-style:normal;font-weight:700;color:#0a1d2b;background:var(--c);border-radius:50%;width:20px;height:20px;font-size:13px;display:none;place-items:center;position:absolute;right:-6px;top:-10px}
 .hot.done i{display:grid}
 .hot:not(.done):hover,.hot:focus-visible{background:var(--c);color:#0a1d2b;outline:none}
 @media (max-width:1100px),(max-height:500px){.hot{font-size:12px;padding:3px 8px;border-radius:9px}}
@@ -304,7 +293,7 @@ body.in-game{overflow:hidden}
 .c-card p{margin:0;font-size:16px}
 .c-card small{color:var(--ink-dim);font-size:12px;margin-top:6px}
 .c-card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-weight:700}
-.c-card .btn{justify-content:center}
+.c-card .btn{justify-content:center;text-decoration:none}
 .c-card .btn:disabled{opacity:.55;cursor:not-allowed}
 @media (max-width:760px){
   .vn-dialog{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;align-items:stretch}
@@ -436,14 +425,10 @@ body.mode-screen .ticker .tk{font-size:16px}
   <header class="top">
     <div class="brand">
       <div class="eyebrow">TAIC · Digital Talent Base · Since 2021</div>
-      <h1>夢想方舟 CG ARK</h1>
+      <h1><img src="cgark-logo.png" alt="" width="200" height="181">夢想方舟 CG ARK</h1>
       <p>前往成就夢想的旅程。轉一轉方舟，點一間艙房看看。</p>
     </div>
     <div class="tools">
-      <label class="search" for="q">
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <input id="q" type="search" placeholder="搜尋：企劃、美術、數值…" aria-label="搜尋艙房">
-      </label>
       <button class="btn" id="tourBtn" type="button">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 4l14 8-14 8z"/></svg>
         跟著大副巡艙
@@ -453,7 +438,7 @@ body.mode-screen .ticker .tk{font-size:16px}
   <div class="hint" id="hint" aria-live="polite"></div>
 
   <section class="stage" id="stage" aria-label="方舟 3D 模型，可拖曳旋轉">
-    <div class="loading" id="loading">方舟出港中…</div>
+    <div class="loading" id="loading">方舟準備中…</div>
     <button class="snd" id="sndBtn" type="button" aria-pressed="false" aria-label="開啟聲音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>點一下開啟聲音</span></button>
     <div class="voyage" id="voyage" aria-live="polite"><b id="stName">高雄港</b><span id="stCap"></span></div>
     <div class="layer" id="bubbles" aria-hidden="true"></div>
@@ -471,7 +456,7 @@ body.mode-screen .ticker .tk{font-size:16px}
     <div class="ticker" id="ticker" aria-label="最新登船名單"></div>
     <div class="chooser" id="chooser" role="dialog" aria-labelledby="chTitle">
       <h2 id="chTitle">上船之前，先來場面試！</h2>
-      <p>取個暱稱，再選一個你最想學的技能，那隻動物就是你。五位業師在面試間等你，聊完一位就能登船。</p>
+      <p>取個暱稱，再選一個你最想學的技能，那隻動物就是你。五位業師在面試間等你，聊完 <span id="chNeed">3</span> 位就能填資料、加入 Discord 參加抽獎。</p>
       <form id="startForm" novalidate>
         <label class="nickf" for="nick"><span>你的暱稱</span><input id="nick" type="text" maxlength="12" autocomplete="nickname" placeholder="例如：小島"></label>
         <div class="picks" id="chooserGrid" role="group" aria-label="選擇你的興趣動物"></div>
@@ -517,10 +502,15 @@ body.mode-screen .ticker .tk{font-size:16px}
             <p class="fnote" id="fNote"></p>
             <label class="ff" for="fName"><span>姓名</span><input id="fName" type="text" autocomplete="name" required></label>
             <label class="ff" for="fEmail"><span>Email</span><input id="fEmail" type="email" autocomplete="email" required></label>
+            <label class="ff" for="fSchool"><span>學校</span><input id="fSchool" type="text" autocomplete="organization" maxlength="60" aria-describedby="fSchoolNote" required></label>
+            <label class="ff" for="fDept"><span>科系</span><input id="fDept" type="text" autocomplete="off" maxlength="60" aria-describedby="fSchoolNote" required></label>
+            <p class="fnote" id="fSchoolNote">已經畢業的話，請填畢業的學校和科系；沒有科系請填「無」。</p>
+            <label class="ff" for="fDiscord"><span>Discord 帳號</span><input id="fDiscord" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" aria-describedby="fDiscordNote" required></label>
+            <p class="fnote" id="fDiscordNote">抽獎核對用，請填使用者名稱（不是顯示名稱）；還沒有帳號請填「無」。</p>
             <label class="fc" for="fConsent"><input id="fConsent" type="checkbox"> <span id="fConsentText"></span></label>
             <p class="ferr" id="fError" role="alert"></p>
             <button class="btn" type="submit">送出，登船！</button>
-            <p class="fnote">姓名和 Email 會交給主辦單位，不會出現在大螢幕上。</p>
+            <p class="fnote">以上資料會交給主辦單位，不會出現在大螢幕上。</p>
           </form>
         </div>
       </div>
@@ -532,24 +522,18 @@ body.mode-screen .ticker .tk{font-size:16px}
         <p id="cSub"></p>
         <small>適合你的方向</small>
         <ul id="cCourses"></ul>
-        <button class="btn ghost" type="button" disabled title="Discord 登入即將開放">用 Discord 登船領抽獎資格（即將開放）</button>
+        <a class="btn" id="cJoin" target="_blank" rel="noopener" hidden>加入 Discord 參加抽獎</a>
         <button class="btn" id="cRetry" type="button" hidden>再送一次登船訊號</button>
         <button class="btn" id="cClose" type="button">在方舟上逛逛</button>
       </div>
     </div>
     <div class="stage-ui">
       <span class="howto" id="howto">拖曳旋轉 · 滾輪或雙指縮放 · 點艙房、船員或動物</span>
-      <span style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn ghost" id="pickBtn" type="button">登船面試</button>
-        <button class="btn ghost" id="homeBtn" type="button">回到全景</button>
-        <button class="btn" id="departBtn" type="button">開船離港</button>
-      </span>
     </div>
   </section>
-  <div class="route" id="routeBar" hidden></div>
 
   <div class="below">
-    <nav aria-label="艙房目錄">
+    <nav id="cabinList" aria-label="艙房目錄" hidden>
       <h2>艙房目錄</h2>
       <div class="chips" id="chips"></div>
     </nav>
@@ -637,7 +621,7 @@ const MODE = window.ARK_MODE || (QS.has('play') ? 'play' : 'show');
 const SCREEN = MODE === 'show' && QS.has('screen');
 document.body.classList.add('mode-' + MODE); if(SCREEN) document.body.classList.add('mode-screen');
 if(MODE === 'play'){ document.title = '登船面試｜夢想方舟 CG ARK'; }
-else { $('#chooser').hidden = true; $('#pickBtn').textContent = '玩登船面試'; }
+else $('#chooser').hidden = true;
 const snd = n => { if(window.ArkAudio) ArkAudio.sfx(n); };
 if(window.ArkAudio){ ArkAudio.music(MODE === 'play' ? 'interview' : 'harbor'); ArkAudio.toggle($('#sndBtn')); }
 else $('#sndBtn').hidden = true;
@@ -661,7 +645,7 @@ let panelMode = 'cabin', openPersonEditor = () => {}, pickPerson = () => {};
 
 if(!ok3d){
   $('#loading').textContent = '這台裝置無法顯示 3D 方舟，請改用下方艙房目錄瀏覽。';
-  $('#tags').hidden = true; $('#howto').hidden = true; $('#homeBtn').hidden = true;
+  $('#tags').hidden = true; $('#howto').hidden = true; $('#cabinList').hidden = MODE === 'play';
 } else { build3D(); }
 
 function build3D(){
@@ -1841,24 +1825,8 @@ function build3D(){
     }).catch(err => console.warn('Animal model unavailable:', key, err));
   }));
 
-  /* ================= voyage: Kaohsiung harbor, boarding, departure, scenery ================= */
-  function signBoard(parent, text, sub, x, y, z, w = 6, o = {}){
-    const tex = canvasTex(512, 128, g2 => {
-      g2.fillStyle = o.bg || '#1f3b63'; g2.fillRect(0, 0, 512, 128);
-      g2.fillStyle = o.fg || '#ffc857'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
-      g2.font = '700 54px "Noto Sans TC", sans-serif'; g2.fillText(text, 256, sub ? 52 : 66);
-      if(sub){ g2.fillStyle = '#e9f1f4'; g2.font = '700 24px "JetBrains Mono", monospace'; g2.fillText(sub, 256, 104); }
-    });
-    const m = panel(parent, w, w / 4, tex, x, y, z, {ry:o.ry || 0});
-    m.material.side = THREE.DoubleSide;
-    if(!o.noPosts) [-1, 1].forEach(s => cyl(parent, .08, .08, y, '#555', x + s * w * .42, y / 2 - w / 8, z - .02, {seg:6}));
-    return m;
-  }
-  function island(parent, x, z, r, grass = '#7cc36b'){
-    cyl(parent, r, r * 1.15, 1.6, '#e8d39a', x, -.6, z, {seg:20});
-    cyl(parent, r * .82, r * .9, .5, grass, x, .35, z, {seg:20});
-  }
-  const sceneries = {}, travel = {speed:.25, target:.25, shift:0};
+  /* ================= voyage: Kaohsiung harbor and boarding ================= */
+  const sceneries = {}, travel = {shift:0};   // shift: the water keeps drifting past the berth
   function buildHarbor(){
     /* Kaohsiung harbour built from the real OpenStreetMap coastline (harbor-data.js, 1 unit = 10 m).
        The ark docks at 高雄港埠旅運中心; x runs along that quay (ESE), z points out over the water. */
@@ -1896,7 +1864,6 @@ function build3D(){
       const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(wall, 3)); g2.computeVertexNormals();
       H.add(new THREE.Mesh(g1, new THREE.MeshLambertMaterial({color:'#737c84', side:THREE.DoubleSide})));
       H.add(new THREE.Mesh(g2, new THREE.MeshLambertMaterial({color:'#5a6168', side:THREE.DoubleSide})));
-      H.userData.route = D.route;
     }
     const at = (x, z) => isLand(x, z);
     const lattice = (bg, line, kind) => { const t = canvasTex(128, 128, g2 => {
@@ -2165,133 +2132,12 @@ function build3D(){
     for(let i = 1; i < 6; i++){ const p = a.clone().lerp(b, i / 6); cyl(gang, .1, .1, p.y + .6, '#555', p.x, (p.y - .6) / 2, -5.4, {seg:6}); }
     box(gang, 1.2, .12, 2.4, '#8a6440', -12.9, 7.85, -4.25);
 
-    sceneries.harbor = H; H.userData.gang = gang; H.userData.landmarks = LM; scene.add(H);
+    sceneries.harbor = H; H.userData.landmarks = LM; scene.add(H);
     return H;
   }
-  function buildTraining(){
-    const G = new THREE.Group();
-    island(G, -24, -20, 7); island(G, 0, -32, 8); island(G, 24, -20, 7); island(G, -48, -38, 6, '#5d8a4f');
-    const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(3, 0), new THREE.MeshLambertMaterial({color:'#f2a541', flatShading:true}));
-    ico.position.set(-24, 4.2, -20); G.add(ico);
-    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(ico.geometry), new THREE.LineBasicMaterial({color:'#2b2118'})); ico.add(edges);
-    animated.push((t, dt) => { if(!reduce && G.visible) ico.rotation.y += dt * .3; });
-    signBoard(G, '3D 建模島', 'MODELING', -24, 2.6, -14.5, 5);
-    const ball = sphere(G, 1.4, '#e4572e', 0, 2, -32);
-    animated.push(t => { if(!reduce && G.visible){ const k = Math.abs(Math.sin(t * 2.2)); ball.position.y = 2 + k * 6; ball.scale.set(1 + (1 - k) * .25 * (k < .15 ? 1 : 0), 1 - (1 - k) * .25 * (k < .15 ? 1 : 0), 1); } });
-    signBoard(G, '動畫島', 'ANIMATION', 0, 2.6, -25.5, 5);
-    box(G, 3.2, 2.4, .8, '#f5f2e8', 24, 5.5, -21, {emissive:'#fff1c9', ei:.9});
-    cyl(G, .12, .12, 4, '#444', 24, 2.6, -21, {seg:6});
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(4, 9, 24, 1, true), new THREE.MeshBasicMaterial({color:'#fff3c4', transparent:true, opacity:.18, side:THREE.DoubleSide, depthWrite:false}));
-    cone.position.set(24, 4.5, -17); cone.rotation.x = -.5; G.add(cone);
-    signBoard(G, '燈光島', 'LIGHTING', 24, 2.6, -14.5, 5);
-    const volcano = new THREE.Mesh(new THREE.ConeGeometry(6, 9, 18), mat('#6b4a3a')); volcano.position.set(-48, 4.5, -38); G.add(volcano);
-    const lava = sphere(G, 1.6, '#ff6b2c', -48, 9.2, -38, {emissive:'#ff5a1f', ei:1});
-    animated.push(t => { if(!reduce && G.visible) lava.scale.setScalar(1 + Math.sin(t * 3) * .15); });
-    signBoard(G, '特效火山', 'VFX', -42, 2.6, -31, 5);
-    return G;
-  }
-  function buildTech(){
-    const G = new THREE.Group();
-    const grid = new THREE.GridHelper(120, 40, '#59d0ff', '#1e5f7c'); grid.position.set(0, 1.2, -40); G.add(grid);
-    for(let i = 0; i < 14; i++){
-      const c = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshBasicMaterial({color:pick(['#59d0ff','#8e6cef','#3ee07a']), wireframe:true}));
-      c.position.set(rand(-50, 50), rand(3, 12), rand(-15, -55)); c.userData.s = rand(.3, 1); G.add(c);
-      animated.push((t, dt) => { if(!reduce && G.visible){ c.rotation.x += dt * c.userData.s; c.rotation.y += dt * c.userData.s * .7; c.position.y += Math.sin(t + i) * .004; } });
-    }
-    island(G, -20, -26, 7, '#4f5b6a');
-    box(G, 12, 6.5, .5, '#0d0f12', -20, 4.6, -27);
-    const led = canvasTex(512, 256, (g2, w, h, t) => { const hue = (t * 20) % 360; const gr = g2.createLinearGradient(0, 0, w, h); gr.addColorStop(0, `hsl(${hue},80%,55%)`); gr.addColorStop(1, `hsl(${(hue + 120) % 360},80%,45%)`); g2.fillStyle = gr; g2.fillRect(0, 0, w, h); g2.fillStyle = 'rgba(255,255,255,.85)'; g2.font = '700 40px "JetBrains Mono", monospace'; g2.textAlign = 'center'; g2.fillText('VIRTUAL PRODUCTION', w / 2, h / 2 + 14); });
-    canvases.push({tex:led, every:.1});
-    panel(G, 11.6, 6.1, led, -20, 4.6, -26.7);
-    signBoard(G, '虛擬製作', 'VP STAGE', -20, 2.4, -19.5, 5);
-    island(G, 22, -24, 6, '#4f5b6a');
-    const pad = new THREE.Group(); pad.position.set(22, 4, -24); G.add(pad);
-    box(pad, 5, 1.6, 2.4, '#2d3a4a', 0, 0, 0); [-1.8, 1.8].forEach(x => sphere(pad, 1.3, '#2d3a4a', x, -.2, 0));
-    [-1.3, -.7].forEach(x => sphere(pad, .25, '#3ee07a', x, .4, 1.1, {emissive:'#3ee07a', ei:1}));
-    [.9, 1.5].forEach(x => sphere(pad, .25, '#ff5a5a', x, .2, 1.1, {emissive:'#ff5a5a', ei:1}));
-    animated.push(t => { if(!reduce && G.visible){ pad.rotation.y = Math.sin(t * .6) * .4; pad.position.y = 4 + Math.sin(t * 1.2) * .4; } });
-    signBoard(G, '遊戲引擎', 'GAME ENGINE', 22, 2.4, -17.8, 5);
-    return G;
-  }
-  function buildStartup(){
-    const G = new THREE.Group();
-    island(G, -10, -26, 12, '#8bc47a');
-    cyl(G, 1, 1.4, 10, '#f4f6f8', -16, 5.6, -28);
-    const bulb = sphere(G, 1.8, '#fff3c4', -16, 12.4, -28, {emissive:'#ffd23f', ei:1});
-    cyl(G, .8, .9, 1, '#9aa3ab', -16, 10.9, -28);
-    animated.push(t => { if(!reduce && G.visible) bulb.material.emissiveIntensity = .7 + Math.sin(t * 2) * .3; });
-    island(G, 24, -20, 6, '#8bc47a');
-    const rocket = new THREE.Group(); rocket.position.set(24, .6, -20); G.add(rocket);
-    cyl(rocket, .9, .9, 5, '#f4f6f8', 0, 3.2, 0); const nose = new THREE.Mesh(new THREE.ConeGeometry(.9, 2, 18), mat('#e4572e')); nose.position.y = 6.7; rocket.add(nose);
-    [0, 2.1, 4.2].forEach(a => box(rocket, .15, 1.6, 1.2, '#e4572e', Math.cos(a) * .9, 1.3, Math.sin(a) * .9, {ry:-a}));
-    sphere(rocket, .35, '#59d0ff', 0, 4.4, .85, {emissive:'#1e5f7c', ei:1});
-    animated.push(t => { if(!reduce && G.visible) rocket.position.y = .6 + Math.max(0, Math.sin(t * .8)) * .5; });
-    signBoard(G, '發射台', 'LAUNCH PAD', 24, 2.4, -14.5, 5);
-    [[-17, -21], [-3, -31], [-12, -34]].forEach(([x, z], i) => { box(G, 3.4, 2.6, 3, pick(['#f2e6cf','#d9e4ea','#f6d6c8']), x, 1.9, z); box(G, 3.8, .4, 3.4, pick(['#e4572e','#2e86c1','#27ae60']), x, 3.4, z); });
-    signBoard(G, '創業育成港灣', 'STARTUP COVE', -10, 2.6, -15.5, 7);
-    return G;
-  }
-  function buildIndustry(){
-    const G = new THREE.Group();
-    box(G, 110, 2, 26, '#9aa3ab', 0, -.2, -34);
-    [[-30, '#f2e6cf'], [-12, '#d9e4ea'], [8, '#f6d6c8'], [28, '#e6efe0']].forEach(([x, c], i) => {
-      box(G, 14, 6, 10, c, x, 3.8, -32);
-      box(G, 14.6, .6, 10.6, '#8c99a3', x, 7.1, -32); box(G, 10, 1.4, 6, '#8c99a3', x, 8.1, -32);
-      signBoard(G, 'STAGE ' + (i + 1), null, x, 5.5, -26.9, 5, {noPosts:true, bg:'#2d3a4a'});
-    });
-    const cam = new THREE.Group(); cam.position.set(-12, 11, -32); G.add(cam);
-    box(cam, 3, 2, 1.8, '#222', 0, 0, 0); cyl(cam, .7, .8, 1.6, '#111', 0, 0, 1.6, {rx:Math.PI / 2});
-    [[-.9, 1.6], [.9, 1.6]].forEach(([x, y]) => { const r = cyl(cam, 1, 1, .3, '#5d6b75', x, y, 0, {rx:Math.PI / 2}); });
-    animated.push(t => { if(!reduce && G.visible) cam.rotation.y = Math.sin(t * .5) * .6; });
-    for(let i = 0; i < 6; i++){ const x = -40 + i * 16; cyl(G, .08, .08, 8, '#ccc', x, 4.8, -21.5, {seg:6}); box(G, 2.4, 1.4, .05, pick(['#e4572e','#2e86c1','#27ae60','#f39c12','#8e44ad']), x + 1.2, 8, -21.5); }
-    signBoard(G, '產業媒合大陸', 'INDUSTRY', 0, 2.8, -20.8, 7);
-    return G;
-  }
-  const STATIONS = [
-    {id:'harbor', name:'高雄港', build:buildHarbor, cap:MODE === 'show' ? '方舟停在高雄港邊。掃 QR 碼玩登船面試，你的動物就會在碼頭排隊上船。' : '方舟停在高雄港邊。'},
-    {id:'training', name:'實務訓練群島', build:buildTraining, cap:'實務課程訓練：把業界專案帶進課堂，建模、動畫、燈光、特效，一座島一門功夫。'},
-    {id:'tech', name:'新興科技海域', build:buildTech, cap:'新興科技：虛擬製作、遊戲引擎與即時算圖，新技術在這片海上發光。'},
-    {id:'startup', name:'創業育成港灣', build:buildStartup, cap:'創業育成：準備自己掌舵的團隊，在這裡找到第一座燈塔。'},
-    {id:'industry', name:'產業媒合大陸', build:buildIndustry, cap:'產業媒合：作品靠岸，和業界正式接軌。'}
-  ];
-  let station = 'harbor', sailing = false, trans = null;
   if(MODE !== 'play') buildHarbor();
-  function showCaption(st){ $('#stName').textContent = st.name; $('#stCap').textContent = st.cap; document.querySelectorAll('.route button').forEach(b => b.classList.toggle('on', b.dataset.st === st.id)); }
-  function goStation(id, fromExit){
-    if(exit && !fromExit){ finishExit(); }
-    if(id === 'harbor'){
-      const H = sceneries.harbor; if(trans || station === 'harbor') return;
-      if(sceneries[station]) sceneries[station].visible = false;
-      H.visible = true; harborPoseFor([0, 0], 0); H.userData.gang.visible = false;
-      station = 'harbor'; showCaption(STATIONS[0]); travel.target = .25;
-      if(!focused) flyTo(harborPose());
-      return;
-    }
-    if(id === station || trans) return;
-    const st = STATIONS.find(s => s.id === id); if(!st) return;
-    const next = sceneries[id] || (sceneries[id] = st.build());
-    if(!next.parent) scene.add(next);
-    if(id !== 'harbor' && next.userData.gang) next.userData.gang.visible = false;
-    if(sceneries.harbor) sceneries.harbor.userData.gang.visible = !sailing;
-    const prev = station === 'harbor' ? null : sceneries[station];
-    if(station === 'harbor' && sceneries.harbor) sceneries.harbor.visible = false;
-    next.visible = true; next.position.x = 120;
-    trans = {prev, next, start:performance.now(), dur:reduce ? 1 : 6000};
-    station = id; showCaption(st);
-    if(!focused && !boardingCam) flyTo(id === 'harbor' ? harborPose() : voyagePose());
-    travel.target = 5;
-  }
-  function updateVoyage(dt){
-    updateExit(dt);
-    travel.speed += (travel.target - travel.speed) * Math.min(1, dt * .8);
-    travel.shift += travel.speed * dt;
-    if(trans){
-      const k = Math.min(1, (performance.now() - trans.start) / trans.dur), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-      trans.next.position.x = 120 * (1 - e);
-      if(trans.prev) trans.prev.position.x = -120 * e;
-      if(k >= 1){ if(trans.prev) trans.prev.visible = false; trans = null; travel.target = sailing ? .9 : .25; }
-    }
-  }
+  $('#stName').textContent = '高雄港';
+  $('#stCap').textContent = MODE === 'show' ? '方舟停在高雄港邊。掃 QR 碼玩登船面試，你的動物就會在碼頭排隊上船。' : '方舟停在高雄港邊。';
 
   /* boarding: the visitor's own animal walks up the gangway */
   let you = null;
@@ -2304,13 +2150,13 @@ function build3D(){
       you = addMover({kind:'you', species:s.animal, info:{name:s.name, skill:s.skill, line:s.line}, lane:LANES.TOP, x:0, z:2, speed:1.3, radius:a.radius, height:a.height, anim:a.anim, bubbleClass:'you'});
       you.mesh = a.wrap; scene.add(a.wrap); you.nick = extra.nick || '你'; you.celebrate = extra.celebrate || null;
       you.bubble.innerHTML = `${esc(you.nick)}・${esc(s.skill)}`; you.bubble.classList.add('show');
-      if(sailing || reduce || MODE === 'play' || !sceneries.harbor){ finishBoarding(you); }
+      if(reduce || MODE === 'play' || !sceneries.harbor){ finishBoarding(you); }
       else {
         you.mode = 'board'; you.wx = -34; you.wy = .6; you.wz = -7.5;
         you.route = [[-28, .6, -5.4], [-13.4, 7.85, -5.4], [-12.9, 7.85, -3.6], [-11.6, 7.85, -2.2], [-10.6, 7.85, 1.9]];
         boardingCam = true; flyTo({pos:new THREE.Vector3(-36, 13, 18), target:new THREE.Vector3(-16, 5, -4)});
       }
-      $('#hint').textContent = extra.nick ? `${extra.nick}（${s.name}・${s.skill}）面試通過，正在走上舷梯！` : `你選了${s.name}（${s.skill}）。${sailing ? '牠已經在甲板上了。' : '看牠走上舷梯！'}`;
+      $('#hint').textContent = extra.nick ? `${extra.nick}（${s.name}・${s.skill}）面試通過，正在走上舷梯！` : `你選了${s.name}（${s.skill}）。看牠走上舷梯！`;
     }).catch(() => { $('#hint').textContent = '動物模型載入失敗，請重新整理再試一次。'; });
   }
   let boardingCam = false;
@@ -2322,68 +2168,8 @@ function build3D(){
     setTimeout(() => { p.bubble.innerHTML = `${esc(p.nick || '你')}・${esc(p.info.skill)}`; p.bubble.classList.add('show'); }, 2300);
     if(p.celebrate){ const c = p.celebrate; p.celebrate = null; setTimeout(() => celebrate(c), 900); }
     if(boardingCam){ boardingCam = false; if(!focused) flyTo(overviewPose()); }
-    if(!sailing) $('#departBtn').classList.add('pulse');
   }
-  function depart(){
-    if(sailing) return;
-    if(you && you.mode === 'board'){ you.route = []; finishBoarding(you); }
-    sailing = true;
-    $('#departBtn').hidden = true; $('#chooser').hidden = true; $('#routeBar').hidden = false;
-    $('#hint').textContent = '方舟出航了！正駛出高雄港，下方的航線可以直接切換沿途風景。';
-    startExit();
-  }
-  /* harbour exit: the ark stays at the origin; the harbour turns and slides around it along the real channel */
-  let exit = null;
-  function harborPoseFor(P, psi){
-    const H = sceneries.harbor, c = Math.cos(psi), s = Math.sin(psi);
-    H.rotation.y = psi; H.position.set(-(P[0] * c + P[1] * s), 0, -(-P[0] * s + P[1] * c));
-  }
-  function startExit(){
-    const H = sceneries.harbor, R = (H.userData.route || []).filter(p => p[0] < -14);
-    const pts = [[0, 9]].concat(R);
-    const segs = []; let total = 0;
-    for(let i = 0; i < pts.length - 1; i++){ const a = pts[i], b = pts[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push({a, b, l, s0:total}); total += l; }
-    exit = {t:0, segs, total, psi:0, dist:0, speed:0};
-    travel.target = 3;
-    if(!focused) flyTo(exitPose());
-  }
-  function finishExit(){
-    if(!exit) return;
-    exit = null;
-    sceneries.harbor.visible = false;
-    goStation('training', true);
-  }
-  function updateExit(dt){
-    if(!exit) return;
-    exit.t += dt;
-    if(exit.t < 2.5){ const k = exit.t / 2.5, e = k * k * (3 - 2 * k); harborPoseFor([0, 9 * e], 0); return; }
-    if(exit.t < 6.5){ const k = (exit.t - 2.5) / 4, e = k * k * (3 - 2 * k); exit.psi = Math.PI * e; harborPoseFor([0, 9], exit.psi); return; }
-    exit.speed = Math.min(26, exit.speed + dt * 6); exit.dist += exit.speed * dt;
-    if(exit.dist >= exit.total){ finishExit(); return; }
-    const sg = exit.segs.find(g => exit.dist <= g.s0 + g.l) || exit.segs[exit.segs.length - 1];
-    const k = (exit.dist - sg.s0) / sg.l, P = [sg.a[0] + (sg.b[0] - sg.a[0]) * k, sg.a[1] + (sg.b[1] - sg.a[1]) * k];
-    let target = Math.atan2(sg.b[1] - sg.a[1], sg.b[0] - sg.a[0]);
-    while(target - exit.psi > Math.PI) target -= Math.PI * 2; while(target - exit.psi < -Math.PI) target += Math.PI * 2;
-    exit.psi += (target - exit.psi) * Math.min(1, dt * 1.2);
-    harborPoseFor(P, exit.psi);
-  }
-  // back to the berth at the cruise terminal, undoing a departure so the ark counts as docked again
-  function dock(){
-    const H = sceneries.harbor; if(!H) return;
-    if(trans){ if(trans.prev) trans.prev.visible = false; trans.next.visible = false; trans = null; }
-    exit = null;
-    Object.keys(sceneries).forEach(id => { if(id !== 'harbor' && sceneries[id]) sceneries[id].visible = false; });
-    H.visible = true; harborPoseFor([0, 0], 0); H.userData.gang.visible = true;
-    sailing = false; station = 'harbor'; showCaption(STATIONS[0]); travel.target = .25;
-    $('#departBtn').hidden = false; $('#routeBar').hidden = true;
-    if(!focused) flyTo(harborPose());
-  }
-  $('#departBtn').onclick = depart;
   $('#chooserSkip').onclick = () => { $('#chooser').hidden = true; };
-  $('#pickBtn').onclick = () => { if(MODE === 'play') $('#chooser').hidden = false; else window.open(playURL(), '_blank', 'noopener'); };
-  $('#routeBar').innerHTML = '<span>航線</span>' + STATIONS.map(s => `<button type="button" data-st="${s.id}">${esc(s.name)}</button>`).join('');
-  $('#routeBar').addEventListener('click', e => { const b = e.target.closest('button[data-st]'); if(b) goStation(b.dataset.st); });
-  showCaption(STATIONS[0]);
 
   /* ================= look editor (#edit) ================= */
   let editing = null;
@@ -2434,6 +2220,7 @@ function build3D(){
 
   /* ================= 登船面試：interview game ================= */
   const IV = window.ARK_INTERVIEW || null;
+  if(IV) $('#chNeed').textContent = Math.min(IV.minMentors || IV.mentors.length, IV.mentors.length);
   const game = {active:false, built:false, scene:null, camera:null, mentors:[], player:null, done:{}, answers:{}, vars:{}, nick:'', skill:null, portraits:{}, current:null, typing:null, tap:null, media:{}, openedAt:0, still:''};
   const fillText = str => String(str || '').replace(/\{(\w+)\}/g, (all, k) => k === 'nick' ? game.nick : game.vars[k] != null ? game.vars[k] : all);
   Object.assign(ANIMAL_H, {lion:.8, tiger:.8, polar:.9, deer:.9, shark:.9, sloth:.9, pig:.8, pippin:.9});
@@ -2840,8 +2627,10 @@ function build3D(){
     clearInterval(game.typing); clearInterval(game.flap); game.typing = game.tap = null; game.current = null; stage.classList.remove('talking'); $('#vnDialog').hidden = true; $('#vnHots').hidden = false;
     const n = doneCount(), all = IV.mentors.length;
     $('#vnProgress').textContent = `已面試 ${n} / ${all}`;
-    $('#vnHint').hidden = n > 0; $('#vnFinish').hidden = n < (IV.minMentors || all);
-    $('#vnFinish').textContent = `去看面試結果（已聊 ${n} / ${all} 位）`;
+    const need = Math.min(IV.minMentors || all, all), left = need - n;
+    $('#vnHint').hidden = left <= 0; $('#vnFinish').hidden = left > 0;
+    $('#vnHint').textContent = n ? `已聊 ${n} 位，再聊 ${left} 位就能填資料抽獎` : `點一位業師開始面試，聊完 ${need} 位就能填資料抽獎`;
+    $('#vnFinish').textContent = n < all ? '結束面試，填資料抽獎' : '填資料抽獎';
   }
   function showResult(){
     const t = playerType(), met = IV.mentors.filter(m => game.done[m.id]), typed = met.find(m => m.typed);
@@ -2906,13 +2695,13 @@ function build3D(){
   /* the boarding form */
   $('#entryForm').addEventListener('submit', async e => {
     e.preventDefault(); const go = $('#entryForm [type=submit]'); if(go.disabled) return;
-    const name = $('#fName').value.trim(), email = $('#fEmail').value.trim(), ok = $('#fConsent').checked;
-    const err = !name ? '請填寫姓名。' : !/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(email) ? 'Email 格式看起來不對，請再確認一次。' : !ok ? '請勾選同意，我們才能寄送課程資訊給你。' : '';
+    const name = $('#fName').value.trim(), email = $('#fEmail').value.trim(), school = $('#fSchool').value.trim(), dept = $('#fDept').value.trim(), discord = $('#fDiscord').value.trim(), ok = $('#fConsent').checked;
+    const err = !name ? '請填寫姓名。' : !/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(email) ? 'Email 格式看起來不對，請再確認一次。' : !school ? '請填寫學校。' : !dept ? '請填寫科系，沒有的話填「無」。' : !discord ? '請填寫 Discord 帳號，還沒有的話填「無」。' : !ok ? '請勾選同意，我們才能寄送課程資訊給你。' : '';
     $('#fError').textContent = err; if(err) return;
     // the contact list first: if it can't be saved, stay here and let the player press again (same id, so never twice)
     const play = game.result, label = go.textContent; play.id = play.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     go.disabled = true; go.textContent = '送出中…';
-    try{ if(window.ArkQueue) await ArkQueue.sendContact({id:play.id, name, email, consent:IV.form.consent, nick:game.nick, skill:game.skill.id, title:play.title}); }
+    try{ if(window.ArkQueue) await ArkQueue.sendContact({id:play.id, name, email, school, dept, discord, consent:IV.form.consent, nick:game.nick, skill:game.skill.id, title:play.title}); }
     catch(er){ console.warn(er); if(game.result === play) $('#fError').textContent = '資料沒有送出去，請確認網路後再按一次。'; return; }
     finally{ go.disabled = false; go.textContent = label; }
     if(!game.active || game.result !== play) return;   // left the page meanwhile
@@ -2920,7 +2709,7 @@ function build3D(){
     const nick = game.nick, skill = game.skill, result = game.result, title = result.title;
     const c = {nick, title, courses:result.picks, sent:null};
     if(window.ArkQueue){
-      // only the nickname, animal and ending title go to the big screen; name and email went to the contact list only
+      // only the nickname, animal and ending title go to the big screen; name, email, school, department and Discord account went to the contact list only
       const entry = {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 10), nick, skill:skill.id, title};
       c.send = () => c.sent = ArkQueue.send(entry).then(() => true, err => { console.warn(err); return false; });
       c.send();
@@ -2951,7 +2740,8 @@ function build3D(){
       };
       again.onclick = () => { again.disabled = true; again.textContent = '送出中…'; c.send(); watch(); };
       if(c.sent) watch();
-      $('#cClose').textContent = '換一隻動物再玩一次';
+      if(IV.joinUrl){ $('#cJoin').href = IV.joinUrl; $('#cJoin').hidden = false; }
+      $('#cClose').classList.add('ghost'); $('#cClose').textContent = '換一隻動物再玩一次';
     }
     box_.hidden = false; snd('fanfare'); setTimeout(() => snd('pop'), 350);
     const cv = $('#confetti'), cx = cv.getContext('2d'), {w, h} = viewSize();
@@ -2987,11 +2777,6 @@ function build3D(){
     const dir = new THREE.Vector3(.16, .2, 1).normalize();
     return {pos: OVER_TARGET.clone().addScaledVector(dir, dist), target: OVER_TARGET.clone()};
   }
-  function exitPose(){
-    const target = new THREE.Vector3(0, 3, 0), {w, h} = viewSize(), tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const dist = THREE.MathUtils.clamp(40 / (tan * (w / h)), 80, 150);
-    return {pos: target.clone().addScaledVector(new THREE.Vector3(.15, .62, 1).normalize(), dist), target};
-  }
   function harborPose(){
     const {w, h} = viewSize(), aspect = w / h, tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     if(aspect < .9) return overviewPose();   // phones: start on the ship, the harbour is a drag away
@@ -2999,12 +2784,6 @@ function build3D(){
     const target = new THREE.Vector3(-8, 4, -4);
     const dist = THREE.MathUtils.clamp(16 / (tan * Math.min(aspect, 2)), 26, 44);
     return {pos: target.clone().addScaledVector(new THREE.Vector3(-.18, .3, 1).normalize(), dist), target};
-  }
-  function voyagePose(){
-    const {w, h} = viewSize(), aspect = w / h, tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const target = new THREE.Vector3(0, 4, -12);
-    const dist = THREE.MathUtils.clamp(30 / (tan * aspect), 62, 120);
-    return {pos: target.clone().addScaledVector(new THREE.Vector3(.1, .34, 1).normalize(), dist), target};
   }
   function cabinPose(c){
     const o = cabinOrigin(c), {w, h} = viewSize(), aspect = Math.max(.45, (w - offX) / (h - offY)), tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -3036,9 +2815,9 @@ function build3D(){
   focusCabin = (c) => { focused = c; applyOffset(); flyTo(cabinPose(c)); };
   goHome = () => { focused = null; applyOffset(); flyTo(overviewPose()); };
   const spot = new THREE.PointLight('#ffd9a0', 0, 9, 1.2); ark.add(spot);
-  setLampState = (selectedId, hitIds) => {
+  setLampState = selectedId => {
     Object.entries(lamps).forEach(([id, L]) => {
-      let k = 1; if(hitIds) k = hitIds.has(id) ? 1.4 : .15; if(id === selectedId) k = 1.6;
+      const k = id === selectedId ? 1.6 : 1;
       L.bulb.material.emissiveIntensity = k;
       L.bulb.scale.setScalar(k > 1 ? 1.4 : 1);
     });
@@ -3051,7 +2830,7 @@ function build3D(){
     renderer.setSize(w, h, false); game.still = '';   // resizing wipes the canvas, so the still behind a talk must be drawn again
     camera.aspect = w / h; camera.updateProjectionMatrix(); applyOffset();
     const big = !lastSize || Math.abs(lastSize.w - w) > 60 || Math.abs(lastSize.h - h) > 60;
-    if(big && !boardingCam){ lastSize = {w, h}; flyTo(focused ? cabinPose(focused) : (station === 'harbor' && !sailing && !you && sceneries.harbor) ? harborPose() : overviewPose(), true); }
+    if(big && !boardingCam){ lastSize = {w, h}; flyTo(focused ? cabinPose(focused) : (!you && sceneries.harbor) ? harborPose() : overviewPose(), true); }
   }
   new ResizeObserver(resize).observe(stage);
   resize();
@@ -3104,7 +2883,7 @@ function build3D(){
     if(!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
     if(game.active){ const id = mentorAt(e); game.hover = null; if(id) openMentor(id); return; }
     const who = moverAt(e); if(who){ pickPerson(who); return; }
-    const id = pickAt(e); if(id){ touring = false; open(CABINS.findIndex(c => c.id === id)); }
+    const id = pickAt(e); if(id){ touring = false; openCabin(CABINS.findIndex(c => c.id === id)); }
   });
 
   /* ---------- labels + bubbles projected each frame ---------- */
@@ -3141,7 +2920,7 @@ function build3D(){
       else { head.set(p.x, p.lane.y + h, p.z); project(head, p.bubble, -4); }
     });
     if(officer.on){ head.copy(officer.mesh.position); head.y += 1.8; project(head, officer.bubble, -4); }
-    const H = sceneries.harbor, showLm = H && H.visible && !focused && !boardingCam && !trans && camera.position.distanceTo(controls.target) > 45;
+    const H = sceneries.harbor, showLm = H && H.visible && !focused && !boardingCam && camera.position.distanceTo(controls.target) > 45;
     if(H && !lmEls.length){ H.userData.landmarks.forEach(l => { const e = document.createElement('div'); e.className = 'lm' + (l.cls ? ' ' + l.cls : ''); e.textContent = l.name; $('#landmarks').appendChild(e); lmEls.push({e, l}); }); }
     if(showLm) H.updateMatrixWorld();
     lmEls.forEach(({e, l}) => { e.classList.toggle('off', !showLm); if(showLm){ head.copy(l.pos); H.localToWorld(head); projectWorld(head, e); } });
@@ -3163,7 +2942,7 @@ function build3D(){
   }
   const queueSlot = p => slotAt(Math.max(0, line.indexOf(p)));
   const realsInLine = () => line.filter(p => !p.mystery).length;
-  const dockedForQueue = () => !!sceneries.harbor && sceneries.harbor.visible && !sailing && !exit && !trans && station === 'harbor';
+  const dockedForQueue = () => !!sceneries.harbor;
   const boardingNow = () => guests.filter(g => g.mode === 'board').length;
   function placeOnDeck(p, ln){
     ln = ln || pick([LANES.TOP, LANES.A, LANES.B, LANES.C]);
@@ -3245,10 +3024,9 @@ function build3D(){
     }).catch(err => console.warn(err));
   }
   function wakeForGuest(){
-    // a new boarder beats whatever the screen was doing: drop the drag pause, close the cabin panel, sail home
+    // a new boarder beats whatever the screen was doing: drop the drag pause, close the cabin panel
     director.pausedUntil = 0;
     if($('#panel').classList.contains('open')) close();
-    if(!dockedForQueue()) dock();
   }
   /* the mystery crowd */
   const SILHOUETTE = new THREE.MeshLambertMaterial({color:'#2c3b4b', emissive:'#101b26'});
@@ -3357,7 +3135,7 @@ function build3D(){
   /* ---- news banner ---- */
   let newsT = null;
   function showNews(tag, text, ms = 6000, html){
-    const el = $('#news'); el.innerHTML = `<small>${esc(tag)}</small>${html || esc(text)}`; el.classList.add('show');
+    const el = $('#news'); el.innerHTML = `${tag ? `<small>${esc(tag)}</small>` : ''}${html || esc(text)}`; el.classList.add('show');
     clearTimeout(newsT); newsT = setTimeout(() => el.classList.remove('show'), ms);
   }
 
@@ -3381,8 +3159,8 @@ function build3D(){
   }
   function startCabinEvent(c){
     const ev = c.course ? {news:c.title, line:c.line, fx:pick(['party', 'flash', 'calm'])} : pick(CABIN_EVENTS[c.id]);
-    focused = c; applyOffset(); flyTo(cabinPose(c)); setLampState(c.id, null);
-    showNews(`${c.course ? '歷屆課程｜' : ''}${c.name}`, ev.news, 9000); snd('ding');
+    focused = c; applyOffset(); flyTo(cabinPose(c)); setLampState(c.id);
+    showNews(c.course ? '' : c.name, ev.news, 9000); snd('ding');
     const o = cabinOrigin(c), spotPos = lamps[c.id].pos.clone();
     director.ev = {c, ev, t0:performance.now(), spotPos};
     setTimeout(() => { if(director.ev && director.ev.c === c){ placeOfficer(c); const ln = c.deck === 'BR' ? LANES.TOP : LANES[c.deck], [fx, fz] = freeSpot(ln, o.x - (c.deck === 'BR' ? 2.4 : 1.9), -1.5, .38); officer.mesh.position.set(fx, o.y, fz); officer.mesh.rotation.y = .35; say(officer, esc(ev.line), 5200, true); } }, 1300);
@@ -3399,7 +3177,7 @@ function build3D(){
   function endCabinEvent(){
     if(!director.ev) return;
     director.ev = null; hideOfficer(); spot.color.set('#ffd9a0');
-    focused = null; applyOffset(); setLampState(null, activeHits);
+    focused = null; applyOffset(); setLampState(null);
   }
   const WHITE = new THREE.Color('#ffffff');
   animated.push(t => {
@@ -3450,10 +3228,9 @@ function build3D(){
     updateQueue(now);
     // boarded guests wander off to the lower decks when nobody is watching the gangway
     if(director.mode !== 'queue') guests.forEach(g => { if(g.mode === 'roam' && g.relocateAt < now){ g.relocateAt = Infinity; if(Math.random() < .7) placeOnDeck(g); } });
-    // nobody has touched the screen for a while: tidy up whatever a visitor left (open panel, tour, a voyage) and go back to the show
-    if(!editMode && now - director.lastInput > 45000 && ($('#panel').classList.contains('open') || !dockedForQueue())){
-      if($('#panel').classList.contains('open')) close();
-      if(!dockedForQueue()) dock();
+    // nobody has touched the screen for a while: tidy up whatever a visitor left (open panel, tour) and go back to the show
+    if(!editMode && now - director.lastInput > 45000 && $('#panel').classList.contains('open')){
+      close();
       director.pausedUntil = 0; director.until = now + 1500; director.lastInput = now;
     }
     if(editMode || now < director.pausedUntil || $('#panel').classList.contains('open') || !dockedForQueue()) return;
@@ -3492,8 +3269,8 @@ function build3D(){
       // behind a conversation the room is a blurred still: draw it once per size, then leave the phone alone
       const {w, h} = viewSize(), still = game.current ? game.current.m.id + w + 'x' + h : ''; if(still && still === game.still) return; game.still = still;
       updateGame(dt); renderer.render(game.scene, game.camera); return; }
-    updateVoyage(dt);
-    if(!reduce){ const amp = sailing ? 1.3 : 1; ark.position.y = Math.sin(t * .6) * .12 * amp; ark.rotation.z = Math.sin(t * .45) * .008 * amp; ark.rotation.x = Math.sin(t * .37) * .006 * amp; }
+    travel.shift += dt * .25;
+    if(!reduce){ ark.position.y = Math.sin(t * .6) * .12; ark.rotation.z = Math.sin(t * .45) * .008; ark.rotation.x = Math.sin(t * .37) * .006; }
     animated.forEach(f => f(t, dt));
     if(!reduce) modelMixers.forEach(m => m.update(dt));
     acc += dt;
@@ -3534,12 +3311,12 @@ $('#pBody').addEventListener('click', e => {
   box.hidden = !on; b.setAttribute('aria-expanded', on); snd('ding');
   if(on) box.scrollIntoView({block:'nearest', behavior: reduce ? 'auto' : 'smooth'});
 });
-function open(i, fromHash){
+function openCabin(i, fromHash){
   current = (i + CABINS.length) % CABINS.length;
   const c = CABINS[current];
   panelMode = 'cabin'; document.querySelector('.panel-nav').hidden = false;
   document.querySelectorAll('.tag,.chip').forEach(b => b.classList.toggle('on', b.dataset.id === c.id));
-  $('#pCode').textContent = c.course ? '歷屆課程' : '';
+  $('#pCode').textContent = '';
   $('#pTitle').textContent = c.title || c.name;
   $('#pEn').textContent = c.course ? c.name : c.en;
   if(c.course) $('#pBody').innerHTML = courseHTML(c); else {
@@ -3556,19 +3333,19 @@ function open(i, fromHash){
   const st = $('#stage'), r = st.getBoundingClientRect();
   if(!fromHash && (r.top < 0 || r.bottom > innerHeight)) st.scrollIntoView({block: innerWidth <= 760 ? 'start' : 'center', behavior: reduce ? 'auto' : 'smooth'});
   focusCabin(c);
-  setLampState(c.id, activeHits);
+  setLampState(c.id);
   touring ? placeOfficer(c) : hideOfficer();
 }
 function close(){
   if(panelMode === 'person'){ panelMode = 'cabin'; panelEl.classList.remove('open'); document.querySelector('.panel-nav').hidden = false; window.__ark && window.__ark.applyOffset(); return; }
   panelEl.classList.remove('open'); touring = false; current = -1;
   document.querySelectorAll('.tag.on,.chip.on').forEach(b => b.classList.remove('on'));
-  hideOfficer(); goHome(); setLampState(null, activeHits);
+  hideOfficer(); goHome(); setLampState(null);
   try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('.tag,.chip');
-  if(b){ touring = false; open(CABINS.findIndex(c => c.id === b.dataset.id)); return; }
+  if(b){ touring = false; openCabin(CABINS.findIndex(c => c.id === b.dataset.id)); return; }
   const cp = e.target.closest('.copy');
   if(cp){
     const done = () => { cp.textContent = '已複製'; setTimeout(() => cp.textContent = '複製', 1400); };
@@ -3577,31 +3354,18 @@ document.addEventListener('click', e => {
   }
 });
 $('#pClose').onclick = close;
-$('#homeBtn').onclick = close;
-$('#pPrev').onclick = () => open(current - 1);
-$('#pNext').onclick = () => open(current + 1);
-$('#tourBtn').onclick = () => { touring = true; $('#q').value = ''; filter(''); open(0); };
+$('#pPrev').onclick = () => openCabin(current - 1);
+$('#pNext').onclick = () => openCabin(current + 1);
+$('#tourBtn').onclick = () => { touring = true; openCabin(0); };
 document.addEventListener('keydown', e => {
   if(!panelEl.classList.contains('open')) return;
   if(e.key === 'Escape') close();
   if(e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA' || panelMode === 'person') return;
-  if(e.key === 'ArrowRight') open(current + 1);
-  if(e.key === 'ArrowLeft') open(current - 1);
+  if(e.key === 'ArrowRight') openCabin(current + 1);
+  if(e.key === 'ArrowLeft') openCabin(current - 1);
 });
 
-let activeHits = null;
-function filter(q){
-  q = q.trim().toLowerCase();
-  const hitsSet = new Set();
-  CABINS.forEach(c => { const hay = [c.name,c.title,c.en,c.lead,...(c.body || []),...c.tags,c.intro,c.more,...(c.gains || [])].join(' ').toLowerCase(); if(q && hay.includes(q)) hitsSet.add(c.id); });
-  document.querySelectorAll('.tag,.chip').forEach(el => { el.classList.toggle('hit', hitsSet.has(el.dataset.id)); el.classList.toggle('dim', !!q && !hitsSet.has(el.dataset.id)); });
-  activeHits = q ? hitsSet : null;
-  setLampState(current >= 0 ? CABINS[current].id : null, activeHits);
-  $('#hint').textContent = q ? (hitsSet.size ? `「${q}」在 ${hitsSet.size} 間艙房裡，已經幫你點亮` : `沒有艙房提到「${q}」，換個關鍵字試試`) : '';
-}
-$('#q').addEventListener('input', e => filter(e.target.value));
-
-function fromHash(){ const i = CABINS.findIndex(c => c.id === location.hash.slice(1)); if(i >= 0){ $('#chooser').hidden = true; open(i, true); } }
+function fromHash(){ const i = CABINS.findIndex(c => c.id === location.hash.slice(1)); if(i >= 0){ $('#chooser').hidden = true; openCabin(i, true); } }
 addEventListener('hashchange', fromHash);
 addEventListener('resize', () => window.__ark && window.__ark.applyOffset());
 fromHash();

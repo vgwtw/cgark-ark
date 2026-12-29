@@ -8,7 +8,7 @@
 兩張資料表：
 
 - `entries`：登船隊伍。暱稱、技能、結局標題與時間，大螢幕會公開顯示。
-- `contacts`：聯絡名單。玩家勾選同意後送出的姓名、Email 和同意文字。後端只收不給，沒有任何網址可以讀取。
+- `contacts`：聯絡名單。玩家勾選同意後送出的姓名、Email、學校、科系、Discord 帳號和同意文字。後端只收不給，沒有任何網址可以讀取。
 
 匯出聯絡名單成 CSV（要先用 Vgw@taic.info 登入 wrangler，檔案存到「下載項目」，不要放進 repo）：
 
@@ -39,6 +39,12 @@ npx wrangler deploy
 ```
 
 部署完會得到網址，例如 `https://cgark-queue.<帳號>.workers.dev`。把它填進 `docs/config.js` 的 `queueUrl`，commit 之後大螢幕和手機就會連上。
+
+2026-12-29 之前建立的資料庫沒有學校、科系和 Discord 帳號欄位，要先補上，再 `npx wrangler deploy`（各執行一次就好）：
+
+```bash
+npx wrangler d1 execute cgark-queue --remote --command="ALTER TABLE contacts ADD COLUMN school TEXT NOT NULL DEFAULT ''; ALTER TABLE contacts ADD COLUMN dept TEXT NOT NULL DEFAULT ''; ALTER TABLE contacts ADD COLUMN discord TEXT NOT NULL DEFAULT ''"
+```
 
 ## 設定
 

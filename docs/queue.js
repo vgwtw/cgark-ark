@@ -3,7 +3,7 @@
  * 遊戲頁（play.html）玩完呼叫 ArkQueue.send({nick, skill, title})；
  * 方舟廣播頁（index.html）用 ArkQueue.subscribe(cb) 接收新的登船者。
  *
- * 大螢幕只會收到暱稱、技能與結局標題。姓名和 Email 用 ArkQueue.sendContact 另外送，
+ * 大螢幕只會收到暱稱、技能與結局標題。姓名、Email、學校、科系和 Discord 帳號用 ArkQueue.sendContact 另外送，
  * 存在後端的聯絡名單，不會經過大螢幕，也不留在手機裡。
  * - 同一個瀏覽器：BroadcastChannel + localStorage（不需要後端，適合示範）
  * - 跨裝置：config.js 填了 queueUrl 時，送到 Cloudflare Worker，廣播頁定時去問
