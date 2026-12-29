@@ -43,20 +43,21 @@ window.ARK_ROSTER = {
   ]
 };
 
-/* 網站訪客可以選的動物，每一種代表一項技能（技能來自 CG ARK 官方頁面）。
+/* 登船前選的動物，每一種代表一個興趣方向（2026-12-24 改成五種）。
+ * id 會存進資料庫，要改或新增的話 worker/src/index.js 的 SKILLS 也要一起改並重新部署。
  * animal 可選：beaver 海狸、bunny 兔子、giraffe 長頸鹿、fox 狐狸、parrot 鸚鵡、elephant 大象、monkey 猴子 */
 window.ARK_SKILLS = [
-  {id: 'modeling',  skill: '3D 建模',  animal: 'beaver',   name: '海狸',   why: '天生愛動手蓋東西', line: '一起來蓋模型！'},
-  {id: 'animation', skill: '動畫',     animal: 'bunny',    name: '兔子',   why: '一刻都靜不下來',   line: '動起來才好玩！'},
-  {id: 'lighting',  skill: '燈光',     animal: 'giraffe',  name: '長頸鹿', why: '離燈最近',         line: '這顆燈再高一點。'},
-  {id: 'vfx',       skill: '視覺特效', animal: 'fox',      name: '狐狸',   why: '最會變魔術',       line: '看我變出一團火！'},
-  {id: 'concept',   skill: '概念設計', animal: 'parrot',   name: '鸚鵡',   why: '滿腦子鮮豔的點子', line: '我畫給你看！'},
-  {id: 'vp',        skill: '虛擬製作', animal: 'elephant', name: '大象',   why: '撐得起整座攝影棚', line: 'LED 牆開起來！'},
-  {id: 'game',      skill: '遊戲開發', animal: 'monkey',   name: '猴子',   why: '最愛玩也最會玩',   line: '再玩一場就好！'}
+  {id: 'program',    skill: '程式設計',     animal: 'fox',    name: '狐狸', why: '腦筋動得最快',     line: '這個 bug 我來抓！'},
+  {id: 'gamedesign', skill: '遊戲設計',     animal: 'monkey', name: '猴子', why: '最愛玩也最會玩',   line: '再玩一場就好！'},
+  {id: 'art3d',      skill: '3D美術',       animal: 'beaver', name: '海狸', why: '天生愛動手蓋東西', line: '一起來蓋模型！'},
+  {id: 'art2d',      skill: '2D美術',       animal: 'parrot', name: '鸚鵡', why: '滿腦子鮮豔的點子', line: '我畫給你看！'},
+  {id: 'sound',      skill: '音樂音效設計', animal: 'bunny',  name: '兔子', why: '耳朵最長最靈',     line: '噓，你聽這個聲音！'}
 ];
 
 /* 其他一起搭船的動物（成對出現） */
 window.ARK_EXTRA_ANIMALS = [
+  {animal: 'giraffe', name: '長頸鹿', line: '這裡看得好遠！'},
+  {animal: 'elephant', name: '大象', line: '我會慢慢走，不踩到你。'},
   {animal: 'cow', name: '乳牛', line: '哞～'},
   {animal: 'panda', name: '熊貓', line: '船上有竹子嗎？'},
   {animal: 'penguin', name: '企鵝', line: '甲板好滑！'}

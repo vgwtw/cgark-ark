@@ -5,7 +5,7 @@
  *   POST /contacts           遊戲頁送出 {id, name, email, consent, nick, skill, title}
  *                            聯絡名單只進不出：這裡沒有讀取的路由，要看名單用 tools/export_contacts.py
  */
-const SKILLS = new Set(['modeling', 'animation', 'lighting', 'vfx', 'concept', 'vp', 'game']);
+const SKILLS = new Set(['program', 'gamedesign', 'art3d', 'art2d', 'sound', /* 舊版 */ 'modeling', 'animation', 'lighting', 'vfx', 'concept', 'vp', 'game']);
 
 function cors(req, env){
   const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);

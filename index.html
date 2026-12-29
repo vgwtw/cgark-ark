@@ -193,23 +193,19 @@ body.in-game{overflow:hidden}
 .vn-top{position:absolute;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(rgba(10,29,43,.9),rgba(10,29,43,0))}
 .vn-top b{display:block;font-family:var(--f-display);font-weight:400;font-size:22px;color:var(--lamp)}
 .vn-top span{font-size:13px;color:var(--ink)}
+.vn-top>div{max-width:34vw;text-wrap:balance}
 .vn-progress{font-family:var(--f-mono);font-size:13px;background:rgba(255,200,87,.15);border:1px solid rgba(255,200,87,.5);border-radius:999px;padding:4px 12px}
 .vn-loading{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-mono);color:var(--ink-dim);background:#16212c}
 .vn-hots{position:absolute;inset:0;pointer-events:none}
-.hot{position:absolute;left:0;top:0;pointer-events:auto;font:inherit;color:var(--ink);cursor:pointer;display:flex;gap:8px;align-items:center;background:rgba(16,42,58,.92);border:2px solid var(--c);border-radius:14px;padding:5px 12px 5px 5px;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap;transition:transform .12s,background .2s}
-.hot img{width:40px;height:50px;object-fit:cover;border-radius:9px;background:rgba(255,255,255,.08)}
-.hot b{display:block;font-family:var(--f-display);font-weight:400;font-size:16px}
-.hot small{display:block;font-size:11px;color:var(--ink-dim);max-width:150px;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:1100px){.hot small{display:none}}
-@media (max-width:560px){.hot{padding:3px;border-radius:12px}.hot span{display:none}.hot img{width:36px;height:44px}}
-.hot i{font-style:normal;font-weight:700;color:#0a1d2b;background:var(--c);border-radius:50%;width:22px;height:22px;display:none;place-items:center}
-.hot.done{opacity:.7}
+.hot{position:absolute;left:0;top:0;pointer-events:auto;font:inherit;font-size:14px;font-weight:700;line-height:1.35;color:var(--ink);cursor:pointer;display:flex;gap:6px;align-items:center;text-align:center;background:rgba(9,22,33,.88);border:2px solid var(--c);border-radius:12px;padding:5px 12px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.hot span{max-width:9.2em;text-wrap:balance}
+.hot i{font-style:normal;font-weight:700;color:#0a1d2b;background:var(--c);border-radius:50%;width:20px;height:20px;font-size:13px;display:none;place-items:center;flex:none}
 .hot.done i{display:grid}
 .hot:not(.done):hover,.hot:focus-visible{background:var(--c);color:#0a1d2b;outline:none}
-.hot:not(.done):hover small,.hot:focus-visible small{color:#0a1d2b}
-.hot:not(.done){animation:hotpulse 1.8s ease-in-out infinite}
+@media (max-width:1100px),(max-height:500px){.hot{font-size:12px;padding:3px 8px;border-radius:9px}}
+@media (max-width:560px){.hot{font-size:10px;padding:2px 4px;border-width:1px}.hot span{max-width:5.2em}.hot i{display:none!important}}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.vn-hint{position:absolute;left:50%;top:var(--wall,30%);transform:translate(-50%,-50%);z-index:2;pointer-events:none;background:rgba(10,29,43,.85);border:1px solid rgba(255,200,87,.6);color:var(--lamp);border-radius:999px;padding:8px 18px;font-weight:700;font-size:15px;white-space:nowrap;animation:hintbob 2.2s ease-in-out infinite}
+.vn-hint{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,0);z-index:4;pointer-events:none;background:rgba(10,29,43,.85);border:1px solid rgba(255,200,87,.6);color:var(--lamp);border-radius:999px;padding:8px 18px;font-weight:700;font-size:15px;white-space:nowrap;animation:hintbob 2.2s ease-in-out infinite}
 .vn-hint[hidden]{display:none}
 /* a mentor's own mini game, opened over the room; our bar stays above it so it never covers the game's buttons */
 /* a video a mentor plays in the middle of the talk */
@@ -219,27 +215,24 @@ body.in-game{overflow:hidden}
 .vn-video p{position:relative;margin:0;padding:24px;text-align:center;font-size:17px;color:var(--ink);z-index:1}
 /* upright phones: crop the empty forest at both sides so the symbols stay readable */
 @media (orientation:portrait){.vn-video video{left:-32.5%;width:165%;max-width:none}}
-.vn-finish{position:absolute;left:50%;top:var(--wall,30%);transform:translate(-50%,-50%);z-index:2;pointer-events:auto;white-space:nowrap}
+.vn-finish{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,0);z-index:4;pointer-events:auto;white-space:nowrap}
 .vn-finish[hidden]{display:none}
-@keyframes hintbob{50%{transform:translate(-50%,calc(-50% - 4px))}}
+@keyframes hintbob{50%{transform:translate(-50%,-4px)}}
 @media (prefers-reduced-motion:reduce){.vn-hint{animation:none}}
-/* mentors glow in 3D and are tapped directly; the buttons stay only for keyboard users */
-.vn-hots .hot{opacity:0}
-.vn-hots .hot:focus-visible{opacity:1}
 @keyframes hotpulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 35%,transparent),0 6px 20px rgba(0,0,0,.35)}}
 .vn-dialog{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,26%) minmax(0,1fr);align-items:end;pointer-events:auto;background:rgba(10,25,38,.5);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .vn-dialog[hidden]{display:none}
 /* while someone is talking, the room behind goes soft and dark */
 .stage.game canvas{transition:filter .35s}
-.stage.talking canvas{filter:blur(7px) brightness(.5) saturate(.6)}
+.stage.talking canvas:not(.vn-portrait){filter:blur(7px) brightness(.5) saturate(.6)}
 .vn-top{z-index:3}
-.vn-portrait{align-self:end;justify-self:center;width:min(92%,300px);max-height:56%;margin-bottom:20px;object-fit:contain;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--c) 55%,transparent));animation:slidein .45s cubic-bezier(.2,.8,.2,1)}
+.stage .vn-portrait{height:auto;cursor:inherit;align-self:end;justify-self:center;width:min(96%,440px);max-height:74%;transform-origin:50% 90%;margin-bottom:20px;object-fit:contain;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--c) 55%,transparent));animation:slidein .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes slidein{from{transform:translateX(-60px);opacity:0}}
-.vn-panel{margin:0 max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 0;background:rgba(16,42,58,.95);border:2px solid var(--c);border-radius:18px;padding:18px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:rise .35s ease-out}
+.vn-panel{margin:0 max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 0;min-height:calc(100% - var(--desk,70%) - 28px - env(safe-area-inset-bottom,0px));background:rgba(9,20,30,.97);border:2px solid var(--c);border-radius:18px;padding:18px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:rise .35s ease-out}
 @keyframes rise{from{transform:translateY(20px);opacity:0}}
 .vn-panel:focus{outline:none}
-.vn-name{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:6px}
-.vn-name b{font-family:var(--f-display);font-weight:400;font-size:24px;color:var(--c)}
+.vn-name{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-bottom:10px}
+.vn-name b{font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.35;color:#0a1622;background:var(--c);border-radius:9px;padding:2px 12px}
 .vn-name small{font-size:12px;color:var(--ink-dim)}
 .vn-text{font-size:18px;line-height:1.7;min-height:3.4em;margin:0 0 12px;white-space:pre-line}
 /* the only cue that a tap goes on: a small bobbing arrow, no wording */
@@ -258,8 +251,11 @@ body.in-game{overflow:hidden}
 /* long questions scroll inside the panel; name row stays put */
 .vn-panel{position:relative;box-sizing:border-box;min-width:0;max-height:calc(100% - 84px - env(safe-area-inset-top,0px));display:flex;flex-direction:column}
 .vn-scroll{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;margin:0 -6px;padding:0 6px 2px}
-.vn-tag{display:block;font-size:19px;line-height:1.4;color:var(--c);margin-bottom:4px}
+.vn-tag{display:block;font-size:1.08em;line-height:1.4;color:#ffe08a;margin-bottom:4px}
 .vn-tag[hidden]{display:none}
+.vn-scroll{flex:1 1 auto;font-size:18px}
+.vn-scroll.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 38px),transparent);mask-image:linear-gradient(#000 calc(100% - 38px),transparent)}
+@media (min-width:1000px) and (min-height:620px){.vn-scroll,.vn-text{font-size:21px}.vn-panel{padding:22px 28px 20px}.vn-name b{font-size:25px}.vn-name small,.vn-step,.vn-swap{font-size:14px}.vn-panel .opt{font-size:18px}}
 .vn-step{margin-left:auto;font-family:var(--f-mono);font-size:12px;color:var(--ink-dim)}
 .vn-swap{font:inherit;font-size:12px;color:var(--ink-dim);background:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px;cursor:pointer}
 .vn-swap:hover,.vn-swap:focus-visible{color:var(--ink);border-color:var(--c);outline:none}
@@ -301,14 +297,17 @@ body.in-game{overflow:hidden}
 @media (max-width:760px){
   .vn-dialog{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;align-items:stretch}
   .vn-dialog{padding-top:calc(64px + env(safe-area-inset-top,0px))}
-  .vn-portrait{max-height:min(100%,24vh);width:auto;height:auto;max-width:46%;margin-bottom:8px;align-self:end}
+  .stage .vn-portrait{max-height:min(100%,24vh);width:auto;height:auto;max-width:46%;margin-bottom:8px;align-self:end}
   .vn-pic{float:none;margin:0 0 8px}
   .vn-pic img{width:min(260px,70vw)}
-  .vn-panel{margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));max-height:66vh;max-height:66dvh}
+  .vn-top{flex-wrap:nowrap}
+  .vn-top>div{max-width:none;flex:1 1 0;min-width:0}
+  .vn-top b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vn-top button{flex:none}
+  .vn-top .snd.locked span{display:none}
+  .vn-hint,.vn-finish{bottom:calc(9% + env(safe-area-inset-bottom,0px))}
+  .vn-panel{min-height:0;margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));max-height:66vh;max-height:66dvh}
   .vn-text{font-size:16px}
-  .hot{padding:4px 8px 4px 4px}
-  .hot img{width:30px;height:38px}
-  .hot small{display:none}
   .vn-top div span{display:none}
 }
 
@@ -318,19 +317,23 @@ body.in-game{overflow:hidden}
   .vn-top b{font-size:18px}
   .vn-top div span{display:none}
   .vn-dialog{grid-template-columns:minmax(0,21%) minmax(0,1fr)}
-  .vn-portrait{max-height:48%;margin-bottom:12px}
+  .stage .vn-portrait{max-height:62%;margin-bottom:12px}
   .vn-pic img{width:200px}
   .vn-pic.icon img{width:60px}
   .vn-panel{margin-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:10px 14px 10px}
   .vn-name{margin-bottom:2px}
-  .vn-name b{font-size:19px}
+  .vn-name{margin-bottom:5px}
+  .vn-name b{font-size:16px;padding:1px 9px}
+  .vn-top b{max-width:32vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vn-hint,.vn-finish{bottom:calc(6px + env(safe-area-inset-bottom,0px));font-size:13px;padding:5px 14px}
   .vn-text{font-size:16px;line-height:1.55;min-height:3.1em;margin-bottom:8px}
   .vn-options{gap:6px}
   .vn-panel{max-height:calc(100% - 58px)}
   .c-card{box-sizing:border-box;max-height:calc(100% - 16px);overflow-y:auto;gap:4px;padding:12px 20px}
   .c-card h2{font-size:22px;margin:0}
   .c-card .btn{padding-top:7px;padding-bottom:7px}
-  .vn-tag{font-size:16px;margin-bottom:2px}
+  .vn-scroll{font-size:16px}
+  .vn-tag{margin-bottom:2px}
   .opt{font-size:14px;padding:6px 10px}
   /* questions need the room for their answers */
   .asking .vn-text{font-size:15px;line-height:1.45;min-height:0;margin-bottom:6px}
@@ -361,13 +364,13 @@ body.in-game{overflow:hidden}
 .snd.locked span{display:inline}
 .snd:hover,.snd:focus-visible{border-color:var(--lamp);outline:none}
 .stage.game > .snd{display:none}
-.vn-top .snd{position:static;animation:none}
+.vn-top .snd{position:static;animation:none;margin-left:auto}
 body.mode-screen .snd{bottom:auto;top:12px;right:auto;left:50%;transform:translateX(-50%)}
 body.mode-screen .snd.on{opacity:.35}
 body.mode-play .snd{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
 
 /* two pages: play.html = interview only (phones); index.html = broadcast ark (?screen = big-screen kiosk) */
-body.mode-play,body.mode-screen{overflow:hidden}
+body.mode-play,body.mode-screen,html:has(body.mode-play),html:has(body.mode-screen),html:has(body.in-game){overflow:hidden}
 body.mode-play .stage,body.mode-screen .stage{position:fixed;inset:0;height:auto;margin:0;border-radius:0;border:0;z-index:30}
 body.mode-play .stage-ui,body.mode-play .voyage,body.mode-play #tags,body.mode-play #bubbles,body.mode-play #landmarks,body.mode-play .edit-banner,body.mode-play #chooserSkip,body.mode-play .qr-card,body.mode-play .ticker,body.mode-play .news{display:none}
 body.mode-play .chooser{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px)}
@@ -465,7 +468,7 @@ body.mode-screen .ticker .tk{font-size:16px}
       <button class="btn vn-finish" id="vnFinish" type="button" hidden></button>
       <div class="vn-hots" id="vnHots" hidden></div>
       <div class="vn-dialog" id="vnDialog" hidden>
-        <img class="vn-portrait" id="vnPortrait" alt="">
+        <canvas class="vn-portrait" id="vnPortrait" width="520" height="644" aria-hidden="true"></canvas>
         <div class="vn-panel" id="vnPanel" tabindex="-1">
           <div class="vn-name"><b id="vnName"></b><small id="vnCourse"></small><span class="vn-step" id="vnStep"></span><button class="vn-swap" id="vnSwap" type="button">換一位聊</button></div>
           <div class="vn-scroll" id="vnScroll">
@@ -1717,8 +1720,8 @@ function build3D(){
     const scene = new THREE.Group(), root = new THREE.Group(), body = new THREE.Group(); body.name = 'body'; scene.add(root); root.add(body);
     [[-.34, .32], [.34, .32], [-.34, -.32], [.34, -.32]].forEach(([x, z]) => roundBox(.34, .36, .36, .09, legColor || bodyColor, root, x, .18, z));
     roundBox(1.26, 1.02, 1.24, .2, bodyColor, body, 0, .8, 0);
-    const open = new THREE.Group(), happy = new THREE.Group(); open.name = 'eyesOpen'; happy.name = 'eyesHappy'; happy.visible = false; body.add(open, happy);
-    build({root, body, open, happy, front:.62});
+    const open = new THREE.Group(), happy = new THREE.Group(); open.name = 'eyesOpen'; happy.name = 'eyesHappy'; happy.visible = false; const mouth = new THREE.Group(); mouth.name = 'mouthRest'; body.add(open, happy, mouth);
+    build({root, body, open, happy, mouth, front:.62});
     const Q = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z)).toArray();
     const pos = (t, ys) => new THREE.VectorKeyframeTrack('body.position', t, ys.flatMap(y => [0, y, 0]));
     const rot = (t, es) => new THREE.QuaternionKeyframeTrack('body.quaternion', t, es.flatMap(e => Q(...e)));
@@ -1741,8 +1744,8 @@ function build3D(){
       return cubePet(k => {
         roundBox(1.18, .42, 1.1, .16, '#eef4f8', k.body, 0, .5, .09);                                   // pale belly
         petEyes(k, .92, '#1d2530', '#ff8fa6');
-        arcLine(.2, .024, Math.PI, '#1d2530', k.body, 0, .7, k.front + .03, Math.PI);                   // grin
-        [-.12, 0, .12].forEach(x => { const t = new THREE.Mesh(new THREE.ConeGeometry(.045, .09, 4), mat('#ffffff')); t.rotation.x = Math.PI; t.position.set(x, .645 - (x ? .0 : .03), k.front + .035); k.body.add(t); });
+        arcLine(.2, .024, Math.PI, '#1d2530', k.mouth, 0, .7, k.front + .03, Math.PI);                  // grin
+        [-.12, 0, .12].forEach(x => { const t = new THREE.Mesh(new THREE.ConeGeometry(.045, .09, 4), mat('#ffffff')); t.rotation.x = Math.PI; t.position.set(x, .645 - (x ? .0 : .03), k.front + .035); k.mouth.add(t); });
         [-1, 1].forEach(s => { [0, .11, .22].forEach(o => box(k.body, .02, .2, .03, '#2f5f86', s * .632, .84, .2 - o));      // gills
           const f = wedge([[0, 0], [.42, -.2], [.1, -.32]], .1, '#3f78a5', k.body); f.scale.x = s; f.position.set(s * .58, .66, 0); f.rotation.y = s * .35; });
         const fin = wedge([[-.3, 0], [.28, 0], [-.22, .5]], .12, '#3f78a5', k.body); fin.rotation.y = -Math.PI / 2; fin.position.set(0, 1.28, -.16);
@@ -1761,7 +1764,7 @@ function build3D(){
           arcLine(.1, .024, Math.PI, '#fff6e4', k.happy, s * .26, .84, k.front + .018, 0); disc(.09, .05, '#ff9db0', k.happy, s * .4, .64, k.front + .012);
         });
         sphere(k.body, .085, '#3b2a20', 0, .73, k.front + .02).scale.y = .75;
-        arcLine(.15, .02, Math.PI * .8, '#3b2a20', k.body, 0, .68, k.front + .012, Math.PI * 1.1);
+        arcLine(.15, .02, Math.PI * .8, '#3b2a20', k.mouth, 0, .68, k.front + .012, Math.PI * 1.1);
         [-1, 1].forEach(s => { const a = roundBox(.24, .86, .3, .11, '#8d6e50', k.body, s * .7, .62, .2); a.rotation.z = s * .16;
           [-.07, 0, .07].forEach(o => box(k.body, .035, .13, .05, '#f3ead6', s * .77 + o, .16, .32));
           const w = wedge([[0, 0], [.5, .42], [.62, .1], [.44, -.12], [.5, -.4], [.1, -.22]], .03, '#cfeffb', k.body); w.scale.x = s; w.position.set(s * .5, .95, -.5); w.rotation.y = s * .3; });  // fairy wings
@@ -1775,7 +1778,7 @@ function build3D(){
         [-1, 1].forEach(s => { const r = new THREE.Mesh(new THREE.TorusGeometry(.215, .028, 8, 26), mat('#1d1a22')); r.position.set(s * .27, .9, k.front + .04); k.body.add(r);
           const e = wedge([[0, -.12], [.34, .16], [.02, .16]], .07, '#f0ac7c', k.body); e.scale.x = s; e.position.set(s * .6, .86, .1); });
         box(k.body, .13, .035, .03, '#1d1a22', 0, .93, k.front + .04);
-        sphere(k.body, .07, '#e79a6b', 0, .76, k.front + .03); arcLine(.12, .02, Math.PI * .8, '#8c3b2a', k.body, .02, .72, k.front + .012, Math.PI * 1.1);
+        sphere(k.body, .07, '#e79a6b', 0, .76, k.front + .03); arcLine(.12, .02, Math.PI * .8, '#8c3b2a', k.mouth, .02, .72, k.front + .012, Math.PI * 1.1);
         const curls = ['#e8501f', '#f26a2a', '#c93d18'];                                                                    // a big head of red curls
         for(let i = 0; i < 46; i++){ const a = i * 2.4, r = Math.sqrt((i + .5) / 46), x = Math.cos(a) * r * .66, z = Math.sin(a) * r * .62 - .06; sphere(k.body, .15 + (i % 3) * .025, curls[i % 3], x, 1.36 + (1 - r * r) * .2 + (i % 4) * .02, z); }
         [-1, 1].forEach(s => [[.62, 1.14, .1], [.64, 1.12, -.2], [.62, .95, -.42], [.3, 1.24, .6]].forEach(([x, y, z], i) => sphere(k.body, .15, curls[(i + 1) % 3], s * x, y, z)));
@@ -2473,8 +2476,90 @@ function build3D(){
       const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + .06, y1 - y0 + .06), new THREE.MeshStandardMaterial({map:tex, transparent:true, roughness:.9, metalness:0}));
       m.position.set(side * (x0 + x1) / 2, (y0 + y1) / 2, zEye + .006); g.add(m);
     });
-    body.add(g);
+    body.add(g); g.userData.skin = `rgb(${skin.join(',')})`;
     return g;
+  }
+  /* Expressions for the portrait beside the dialogue. mood: normal, happy, wow, smug; each with the mouth closed or open.
+     Eyes and mouth are drawn on two see-through planes laid over the face; the model's own eyes and mouth hide meanwhile.
+     Numbers are in the pets' own units: ey/ex = eye centre, my = mouth centre, z = just in front of the face. */
+  const FACES = {
+    shark:  {ex:.27, ey:.92, rx:.2,  ry:.165, z:.655, my:.58, mz:.672, ms:1.15, ink:'#1d2530', lid:'#3f78a5', teeth:true},
+    sloth:  {ex:.25, ey:.885, rx:.145, ry:.13, z:.715, my:.585, mz:.7, ms:.95, ink:'#1f1a16', lid:'#5d4632', brow:'#fff6e4'},
+    pig:    {ex:.27, ey:.92, rx:.2,  ry:.165, z:.655, my:.41, mz:.652, ms:.95, ink:'#33232b', lid:'#dd6f8c'},
+    pippin: {ex:.27, ey:.9,  rx:.185, ry:.16, z:.65, my:.655, mz:.665, ms:.72, ink:'#2a1c22', lid:'#e79a6b', browUp:.03},
+    monkey: {ex:.263, ey:.712, rx:.19, ry:.19, z:.645, my:.45, mz:.712, ms:.8, ink:'#3a3038', lid:'#c9764a', patch:true}
+  };
+  function drawEyes(g, f, mood, skin, W, H, u){   // u = pixels per unit, origin at the middle between the eyes
+    g.clearRect(0, 0, W, H);
+    [-1, 1].forEach(sd => {
+      const x = W / 2 + sd * f.ex * u, y = H / 2, rx = f.rx * u, ry = f.ry * u, brow = f.brow || f.ink;
+      if(f.patch){ g.fillStyle = skin; g.beginPath(); g.ellipse(x, y, .222 * u, .222 * u, 0, 0, 7); g.fill(); }
+      const k = mood === 'wow' ? 1.14 : 1, px = mood === 'wow' ? 0 : -sd * rx * .18 + rx * .12;
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y, rx * k, ry * k, 0, 0, 7); g.fill();
+      g.save(); g.clip();
+      g.fillStyle = f.ink; g.beginPath(); g.arc(x + px, y + (mood === 'smug' ? ry * .12 : 0), ry * (mood === 'wow' ? .42 : .66), 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(x + px + ry * .2, y - ry * (mood === 'wow' ? .16 : .1), ry * (mood === 'wow' ? .13 : .18), 0, 7); g.fill();
+      if(mood === 'smug'){ const inn = y - ry * (sd < 0 ? .02 : .22), out = y - ry * (sd < 0 ? .42 : .55);   // lids slant inwards, one lower than the other
+        g.beginPath(); g.moveTo(x - sd * rx * 1.2, inn); g.lineTo(x + sd * rx * 1.2, out); g.lineTo(x + sd * rx * 1.2, y - ry * 1.4); g.lineTo(x - sd * rx * 1.2, y - ry * 1.4); g.closePath();
+        g.fillStyle = f.lid; g.fill(); g.strokeStyle = f.ink; g.lineWidth = .022 * u; g.beginPath(); g.moveTo(x - sd * rx * 1.2, inn); g.lineTo(x + sd * rx * 1.2, out); g.stroke(); }
+      g.restore();
+      g.strokeStyle = brow; g.lineWidth = .034 * u; g.lineCap = 'round'; g.beginPath();
+      const up = (f.browUp || 0) * u;
+      if(mood === 'wow'){ const by = y - ry * 1.42 - up; g.moveTo(x - rx * .55, by + ry * .12); g.quadraticCurveTo(x, by - ry * .3, x + rx * .55, by + ry * .12); }
+      else if(sd < 0){ g.moveTo(x - rx * .7, y - ry * 1.28 - up); g.lineTo(x + rx * .7, y - ry * .98 - up); }
+      else { g.moveTo(x - rx * .7, y - ry * 1.3 - up); g.quadraticCurveTo(x, y - ry * 1.72 - up, x + rx * .75, y - ry * 1.4 - up); }
+      g.stroke();
+    });
+  }
+  function drawMouth(g, f, mood, open, skin, W, H, u){
+    g.clearRect(0, 0, W, H); const x = W / 2, y = H / 2, k = u * f.ms;
+    if(f.patch){ g.fillStyle = skin; g.beginPath(); g.ellipse(x, y, .19 * u, .115 * u, 0, 0, 7); g.fill(); }
+    g.strokeStyle = f.ink; g.lineWidth = .03 * u; g.lineCap = g.lineJoin = 'round';
+    const hole = P => { g.fillStyle = '#6b1f2f'; g.fill(P); g.save(); g.clip(P);
+      g.fillStyle = '#ff8fa0'; g.beginPath(); g.ellipse(x, y + .13 * k, .1 * k, .07 * k, 0, 0, 7); g.fill();
+      if(f.teeth && mood !== 'wow'){ g.fillStyle = '#fff'; [-.13, -.045, .045, .13].forEach(t => { g.beginPath(); g.moveTo(x + (t - .04) * k, y - .1 * k); g.lineTo(x + (t + .04) * k, y - .1 * k); g.lineTo(x + t * k, y + .005 * k); g.fill(); }); }
+      g.restore(); g.stroke(P); };
+    const P = new Path2D();
+    if(mood === 'wow'){ P.ellipse(x, y, (open ? .085 : .055) * k, (open ? .12 : .06) * k, 0, 0, 7); hole(P); return; }
+    if(mood === 'smug' && !open){ P.moveTo(x - .12 * k, y + .02 * k); P.quadraticCurveTo(x + .06 * k, y + .08 * k, x + .17 * k, y - .07 * k); g.stroke(P); return; }
+    if(mood === 'smug'){ P.moveTo(x - .11 * k, y); P.quadraticCurveTo(x + .04 * k, y - .01 * k, x + .17 * k, y - .08 * k); P.quadraticCurveTo(x + .13 * k, y + .12 * k, x + .01 * k, y + .1 * k); P.quadraticCurveTo(x - .08 * k, y + .09 * k, x - .11 * k, y); P.closePath(); hole(P); return; }
+    const w = (mood === 'happy' ? .18 : .125) * k, h = (mood === 'happy' ? .25 : .17) * k;
+    P.moveTo(x - w, y - .07 * k); P.quadraticCurveTo(x, y - .045 * k, x + w, y - .07 * k); P.bezierCurveTo(x + w * .95, y - .07 * k + h, x - w * .95, y - .07 * k + h, x - w, y - .07 * k); P.closePath(); hole(P);
+  }
+  function faceKit(wrap, species){
+    const f = FACES[species], body = wrap.getObjectByName('body'); if(!f || !body) return null;
+    const own = {open:wrap.getObjectByName('eyesOpen'), rest:wrap.getObjectByName('mouthRest')}, happy = happyFace(wrap, species), skin = (happy && happy.userData && happy.userData.skin) || '#e8a070';
+    const plane = (w, h, u, y, z) => { const c = document.createElement('canvas'); c.width = w * u; c.height = h * u; const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({map:tex, transparent:true, roughness:.9, metalness:0})); m.position.set(0, y, z); m.visible = false; body.add(m); return {m, tex, c, u, g:c.getContext('2d')}; };
+    const eyes = plane(1.24, .8, 360, f.ey, f.z), mouth = plane(.6, .4, 480, f.my, f.mz);
+    return (mood, open) => {
+      if(happy) happy.visible = mood === 'happy';
+      eyes.m.visible = mood === 'wow' || mood === 'smug'; if(own.open) own.open.visible = mood === 'normal';
+      if(eyes.m.visible){ drawEyes(eyes.g, f, mood, skin, eyes.c.width, eyes.c.height, eyes.u); eyes.tex.needsUpdate = true; }
+      mouth.m.visible = open || mood === 'wow' || mood === 'smug'; if(own.rest) own.rest.visible = !mouth.m.visible;
+      if(mouth.m.visible){ drawMouth(mouth.g, f, mood, open, skin, mouth.c.width, mouth.c.height, mouth.u); mouth.tex.needsUpdate = true; }
+    };
+  }
+  // show one frame of the talking portrait; every frame is rendered once, the first time it is needed
+  function showFace(o, mood, open){
+    const key = mood + (open ? '+' : ''); if(!o.frames[key]){ if(o.face) o.face(mood, open); o.frames[key] = renderPortrait(o.bust); }
+    const cv = $('#vnPortrait'), f = o.frames[key]; if(cv.width !== f.width){ cv.width = f.width; cv.height = f.height; }
+    const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(f, 0, 0);
+  }
+  const FACE_MOVE = {
+    happy: [{transform:'translateY(0)'}, {transform:'translateY(-16px)'}, {transform:'translateY(0)'}, {transform:'translateY(-7px)'}, {transform:'translateY(0)'}],
+    wow:   [{transform:'scale(1)'}, {transform:'scale(1.07) translateY(-8px)'}, {transform:'scale(1)'}],
+    smug:  [{transform:'rotate(0)'}, {transform:'rotate(-4deg)'}, {transform:'rotate(2deg)'}, {transform:'rotate(0)'}]
+  };
+  // the mouth flaps while the line is typing out, or for ms when the whole line is already there
+  function speak(o, mood, ms){
+    clearInterval(game.flap); const end = performance.now() + ms; let open = false;
+    if(mood !== game.mood && FACE_MOVE[mood] && !reduce && $('#vnPortrait').animate) $('#vnPortrait').animate(FACE_MOVE[mood], {duration:480, easing:'ease-out'});
+    game.mood = mood; showFace(o, mood, false); if(reduce) return;
+    game.flap = setInterval(() => {
+      if(game.current !== o || (!game.typing && performance.now() > end)){ clearInterval(game.flap); if(game.current === o) showFace(o, mood, false); return; }
+      open = !open; showFace(o, mood, open);
+    }, 130);
   }
   function mentorAt(e){
     if(!game.active || !$('#vnDialog').hidden || !$('#vnResult').hidden) return null;
@@ -2491,7 +2576,7 @@ function build3D(){
     const dl = new THREE.DirectionalLight('#fff4e0', .85); dl.position.set(3, 5, 6); ps.add(dl);
     ps.add(wrap); wrap.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(wrap), c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
-    const W = 420, Hh = 520, cam = new THREE.PerspectiveCamera(26, W / Hh, .05, 100), dist = Math.max(sz.y, sz.x) * 2.5;
+    const W = 520, Hh = 644, cam = new THREE.PerspectiveCamera(26, W / Hh, .05, 100), dist = Math.max(sz.y, sz.x) * 2.5;
     cam.position.set(c.x + dist * .32, c.y + sz.y * .12, c.z + dist); cam.lookAt(c.x, c.y + sz.y * .04, c.z);
     const rt = new THREE.WebGLRenderTarget(W, Hh);
     const prevClear = renderer.getClearColor(new THREE.Color()), prevAlpha = renderer.getClearAlpha();
@@ -2502,19 +2587,35 @@ function build3D(){
     const cx = cv.getContext('2d'), img = cx.createImageData(W, Hh);
     for(let y = 0; y < Hh; y++) img.data.set(buf.subarray((Hh - 1 - y) * W * 4, (Hh - y) * W * 4), y * W * 4);
     cx.putImageData(img, 0, 0);
-    return cv.toDataURL('image/png');
+    return cv;
   }
   async function buildRoom(){
     if(game.built) return;
     const S = new THREE.Scene(); S.background = new THREE.Color('#16212c');
     S.add(new THREE.HemisphereLight('#c9d8e6', '#3a2f28', .75));
     const key = new THREE.DirectionalLight('#ffe2b8', .55); key.position.set(4, 9, 8); S.add(key);
-    [-6, 0, 6].forEach(x => { const L = new THREE.PointLight('#ffd49a', .55, 14, 1.2); L.position.set(x, 4.6, 0); S.add(L); sphere(S, .16, '#fff2c8', x, 4.9, -.5, {emissive:'#ffd98a', ei:1}); });
+    [-6, 0, 6].forEach(x => { const L = new THREE.PointLight('#ffd49a', .55, 14, 1.2); L.position.set(x, 4.6, 0); S.add(L); });
     box(S, 34, .2, 40, '#7a5436', 0, -.1, 12);
     box(S, 34, 9, .2, '#33424f', 0, 4.4, -4.2);
-    const banner = canvasTex(1024, 180, g2 => { g2.fillStyle = '#1f3b63'; g2.fillRect(0, 0, 1024, 180); g2.fillStyle = '#ffc857'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.font = '700 70px "Noto Sans TC", sans-serif'; g2.fillText('夢想方舟 2027 登船面試', 512, 80); g2.fillStyle = '#e9f1f4'; g2.font = '700 30px "JetBrains Mono", monospace'; g2.fillText('CG ARK · INTERVIEW ROOM', 512, 145); });
-    panel(S, 10, 1.76, banner, 0, 6.6, -4.08);
-    const sea = canvasTex(256, 128, (g2, w, h) => { const gr = g2.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#173a52'); gr.addColorStop(.55, '#2a6f8f'); gr.addColorStop(1, '#123f58'); g2.fillStyle = gr; g2.fillRect(0, 0, w, h); g2.fillStyle = '#f4ecd4'; g2.beginPath(); g2.arc(190, 30, 10, 0, 7); g2.fill(); });
+    try{ await Promise.race([document.fonts.load('80px Huninn', '夢想方舟業界開發者我就問'), new Promise(ok => setTimeout(ok, 2500))]); }catch(err){ console.warn(err); }
+    // the backboard: a sunburst rising out of the harbour, with the title on it. The mentors sit in front of the lower half
+    const board = canvasTex(2048, 896, (g2, w, h) => {
+      const cx = w / 2, cy = h * .8, round = (x, y, a, b, q) => { g2.beginPath(); if(g2.roundRect) g2.roundRect(x, y, a, b, q); else g2.rect(x, y, a, b); };
+      const sky = g2.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#10263c'); sky.addColorStop(.62, '#1d4a66'); sky.addColorStop(1, '#2b6d86'); g2.fillStyle = sky; g2.fillRect(0, 0, w, h);
+      for(let i = 0; i < 26; i += 2){ const a = Math.PI + i * Math.PI / 25 - .02, b = a + Math.PI / 25; g2.fillStyle = 'rgba(255,200,87,.1)'; g2.beginPath(); g2.moveTo(cx, cy); g2.lineTo(cx + Math.cos(a) * 1500, cy + Math.sin(a) * 1500); g2.lineTo(cx + Math.cos(b) * 1500, cy + Math.sin(b) * 1500); g2.fill(); }
+      [[640, .16], [520, .22], [400, .3]].forEach(([q, al]) => { g2.strokeStyle = `rgba(255,200,87,${al})`; g2.lineWidth = 5; g2.beginPath(); g2.arc(cx, cy, q, Math.PI, 0); g2.stroke(); });
+      [['#2f7f97', .7, 26, 0], ['#1f5f7a', .78, 24, 1.6], ['#143f58', .87, 22, 3]].forEach(([c, y0, amp, ph]) => { g2.fillStyle = c; g2.beginPath(); g2.moveTo(0, h); for(let x = 0; x <= w; x += 8) g2.lineTo(x, h * y0 + Math.abs(Math.sin(x / 82 + ph)) * -amp); g2.lineTo(w, h); g2.fill(); });
+      g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.lineJoin = 'round';
+      g2.font = '192px Huninn, "Noto Sans TC", sans-serif'; if('letterSpacing' in g2) g2.letterSpacing = '26px';
+      g2.strokeStyle = '#0b1b2b'; g2.lineWidth = 30; g2.strokeText('夢想方舟', cx + 13, 150); g2.fillStyle = '#ffc857'; g2.fillText('夢想方舟', cx + 13, 150);
+      g2.save(); g2.translate(cx, 286); g2.rotate(-.018);
+      g2.fillStyle = '#0b1b2b'; round(-402, -44, 812, 106, 24); g2.fill(); g2.fillStyle = '#e4572e'; round(-410, -53, 820, 106, 24); g2.fill();
+      g2.font = '66px Huninn, "Noto Sans TC", sans-serif'; if('letterSpacing' in g2) g2.letterSpacing = '4px'; g2.fillStyle = '#fff6e0'; g2.fillText('業界開發者　我就問', 2, 4); g2.restore();
+      if('letterSpacing' in g2) g2.letterSpacing = '0px';
+      g2.strokeStyle = '#ffc857'; g2.lineWidth = 14; round(20, 20, w - 40, h - 40, 34); g2.stroke(); g2.strokeStyle = 'rgba(255,200,87,.4)'; g2.lineWidth = 4; round(42, 42, w - 84, h - 84, 22); g2.stroke();
+    });
+    const sea = canvasTex(256, 128, (g2, w, h) => { const gr = g2.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#173a52'); gr.addColorStop(.55, '#2a6f8f'); gr.addColorStop(1, '#123f58'); g2.fillStyle = gr; g2.fillRect(0, 0, w, h); });
+    game.board = [box(S, 16.3, 7.3, .1, '#0f1d2a', 0, 3.55, -4.12), panel(S, 16, 7, board, 0, 3.55, -4.04)];
     [-12, 12].forEach(x => { box(S, 5.2, 3.4, .12, '#1c2630', x, 4.2, -4.12); panel(S, 4.8, 3, sea, x, 4.2, -4.04); });
     box(S, 22, .5, 3.2, '#6b4a2e', 0, .2, -2.2);
     box(S, 20, .07, .5, '#d9c3a0', 0, .5, -.3);      // slim desk: low and shallow, so the mentors fill the picture
@@ -2532,12 +2633,13 @@ function build3D(){
       const hitBox = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.4, 2.4), new THREE.MeshBasicMaterial({visible:false}));
       hitBox.position.set(x, 2, -1.6); hitBox.userData.mentor = m.id; S.add(hitBox);
       const pa = makeAnimal(g, m.animal); dressMentor(pa.wrap, m.costume);
-      game.portraits[m.id] = renderPortrait(pa.wrap);
-      game.mentors.push({m, wrap:roomA.wrap, anim:roomA.anim, x, happy, hitBox, head:new THREE.Vector3(x, 3.5, -1.9)});
+      const o = {m, wrap:roomA.wrap, anim:roomA.anim, x, happy, hitBox, head:new THREE.Vector3(x, 3.12, -1.9), bust:pa.wrap, face:faceKit(pa.wrap, m.animal), frames:{}};
+      if(o.face) o.face('normal', false); o.frames.normal = renderPortrait(o.bust); game.portraits[m.id] = o.frames.normal.toDataURL('image/png');
+      game.mentors.push(o);
     }
     const cam = new THREE.PerspectiveCamera(40, 1, .1, 200); cam.position.set(0, 3.5, 12.5); cam.lookAt(0, 1.9, -1.2);
     game.scene = S; game.camera = cam; game.built = true;
-    $('#vnHots').innerHTML = game.mentors.map(o => `<button type="button" class="hot" data-id="${o.m.id}" style="--c:${o.m.color}"><img src="${game.portraits[o.m.id]}" alt=""><span><b>${esc(o.m.name)}</b><small>${esc(o.m.role)}</small></span><i aria-hidden="true">✓</i></button>`).join('');
+    $('#vnHots').innerHTML = game.mentors.map(o => `<button type="button" class="hot" data-id="${o.m.id}" style="--c:${o.m.color}"><span>${esc(o.m.role)}</span><i aria-hidden="true">✓</i></button>`).join('');
   }
   async function placePlayer(){
     if(game.player){ game.scene.remove(game.player.wrap); game.player = null; }
@@ -2555,16 +2657,15 @@ function build3D(){
     const {w, h} = viewSize(); if(Math.abs(game.camera.aspect - w / h) > .001){
       const cam = game.camera, asp = w / h; cam.aspect = asp; cam.fov = asp < .9 ? 50 : 40;
       const halfW = (game.mentors.length - 1) * 1.95 + 2.4, tan = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), dist = THREE.MathUtils.clamp(halfW / (tan * asp), 11, 54);
-      cam.position.set(0, 2.2 + dist * .1, dist); cam.lookAt(0, asp < .9 ? 2.4 : 1.9, -1.2); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); seatPlayer();
+      cam.position.set(0, 2.2 + dist * .1, dist); cam.lookAt(0, asp < .9 ? 2.4 : 1.9, -1.2); game.board.forEach(b => { b.position.y = asp < .9 ? 5.1 : 3.55; }); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); seatPlayer();
     }
     game.mentors.forEach(o => { if(o.cheer > 0) o.cheer -= dt; driveAnim(o.anim, o.cheer > 0 ? 'hop' : 'idle', dt, 1); o.wrap.visible = game.current !== o; });   // the one talking is already in front
     if(game.player) driveAnim(game.player.anim, 'idle', dt, 1);
-    const v3 = new THREE.Vector3(0, 4.1, -1.9).project(game.camera);
-    $('#vnLayer').style.setProperty('--wall', `${w < h ? h * .72 : (-v3.y * .5 + .5) * h}px`);   // the hint and the result button hang on the wall above the mentors; upright phones have room below
+    const v3 = new THREE.Vector3(0, .5, -.05).project(game.camera);
+    $('#vnLayer').style.setProperty('--desk', `${(-v3.y * .5 + .5) * h}px`);   // the talk panel reaches up to the desk
     document.querySelectorAll('#vnHots .hot').forEach((el, i) => {
       const o = game.mentors[i]; v3.copy(o.head).project(game.camera);
-      const lift = (i % 2) * (w < 560 ? 0 : w < 1100 ? 54 : 0);
-      el.style.transform = `translate(${(v3.x * .5 + .5) * w}px, ${(-v3.y * .5 + .5) * h - lift}px) translate(-50%,-100%)`;
+      el.style.transform = `translate(${(v3.x * .5 + .5) * w}px, ${(-v3.y * .5 + .5) * h}px) translate(-50%,-100%)`;
       el.classList.toggle('done', !!game.done[o.m.id]);
     });
   }
@@ -2575,14 +2676,14 @@ function build3D(){
     let i = 0, n = 0; game.typing = setInterval(() => { i += by; n += 1; el.textContent = text.slice(0, i); if(n % 2) snd('blip'); if(i >= text.length){ clearInterval(game.typing); game.typing = null; done && done(); } }, 26);
   }
   /* One page of dialogue. extra: next = what a tap anywhere does once the text is out; options = [{label, go}];
-     multi = pick several, then confirm; tag = bold first line; pic = a picture beside the text */
+     multi = pick several, then confirm; tag = bold first line; pic = a picture beside the text; mood = the mentor's face.
+     A question comes out whole, together with its answers; everything else types out. */
   function showLine(o, text, extra = {}){
     const m = o.m, buttons = extra.options || [];
     game.tap = null; if($('#vnDialog').hidden) game.openedAt = performance.now();
     $('#vnDialog').hidden = false; stage.classList.add('talking'); $('#vnHots').hidden = true; $('#vnHint').hidden = true; $('#vnFinish').hidden = true;
-    $('#vnPortrait').src = game.portraits[m.id];
-    $('#vnDialog').style.setProperty('--c', m.color);
-    $('#vnName').textContent = m.name; $('#vnCourse').textContent = m.role + (m.catch ? '，' + m.catch : '');
+        $('#vnDialog').style.setProperty('--c', m.color);
+    $('#vnName').textContent = m.role; $('#vnCourse').textContent = m.catch || '';
     $('#vnStep').textContent = game.step || '';
     $('#vnTag').hidden = !extra.tag; $('#vnTag').textContent = fillText(extra.tag || '');
     const pic = extra.pic; $('#vnPic').hidden = !pic;
@@ -2590,7 +2691,7 @@ function build3D(){
     $('#vnNext').hidden = true;
     $('#vnPanel').classList.toggle('asking', buttons.length > 1);
     const opts = $('#vnOptions'); opts.innerHTML = ''; opts.onclick = null; $('#vnScroll').scrollTop = 0; $('#vnPanel').focus({preventScroll:true});
-    typeText($('#vnText'), fillText(text), () => {
+    const line = fillText(text), ready = () => {
       const picked = new Set(), shownAt = performance.now();
       game.tap = extra.next || null; $('#vnNext').hidden = !extra.next;
       opts.innerHTML = buttons.map((b, i) => `<button type="button" class="opt" data-i="${i}"${extra.multi ? ' aria-pressed="false"' : ''}><kbd>${i + 1}</kbd><span>${esc(fillText(b.label))}</span></button>`).join('')
@@ -2602,8 +2703,14 @@ function build3D(){
         const i = +bt.dataset.i; picked.has(i) ? picked.delete(i) : picked.add(i);
         bt.setAttribute('aria-pressed', String(picked.has(i))); opts.querySelector('.go').disabled = !picked.size;
       };
-    });
+      moreCue();
+    };
+    const whole = buttons.length > 1; clearInterval(game.typing); game.typing = null;
+    if(whole){ $('#vnText').textContent = line; ready(); } else typeText($('#vnText'), line, ready);
+    speak(o, extra.mood || 'normal', whole ? Math.min(1800, line.length * 30) : 0);
   }
+  // small screens: a fade at the bottom while there is more to scroll to
+  function moreCue(){ const b = $('#vnScroll'); b.classList.toggle('more', b.scrollHeight - b.clientHeight - b.scrollTop > 12); }
   // a tap, click, right click or key press during a conversation: finish the sentence, then go to the next one
   function advance(){
     if($('#vnDialog').hidden || !$('#vnVideo').hidden || performance.now() - game.openedAt < 300) return;
@@ -2642,22 +2749,22 @@ function build3D(){
       try{ const r = await fetch(src); if(r.ok) game.media[src] = URL.createObjectURL(await r.blob()); }catch(err){ console.warn(err); }
     }
   }
+  const joinButton = () => IV.joinUrl ? [{label:'加入方舟', go:() => window.open(IV.joinUrl, '_blank', 'noopener')}] : [];
   function askQuestion(o, q, then){
-    const again = () => askQuestion(o, q, then), wrap = () => showPages(o, q.after, then);
-    const join = () => q.join && IV.joinUrl ? [{label:'加入方舟', go:() => window.open(IV.joinUrl, '_blank', 'noopener')}] : [];
-    const answer = (tag, reply, more) => showLine(o, reply, {tag, options:join(), next:() => showPages(o, more, wrap, {tag:q.moreTag})});
+    const again = () => askQuestion(o, q, then), wrap = () => showPages(o, q.after, then), join = () => q.join ? joinButton() : [];
+    const answer = (tag, reply, more, mood) => showLine(o, reply, {tag, mood, options:join(), next:() => showPages(o, more, wrap, {tag:q.moreTag})});
     const record = v => (game.answers[o.m.id] = game.answers[o.m.id] || []).push(v);
     if(q.multi){
-      showLine(o, q.ask, {options:q.options.map(op => ({label:op.text})), multi: picks => {
-        if(picks.join() === q.correct.join()){ record(picks); snd('chime'); answer('', q.right, q.more); return; }
+      showLine(o, q.ask, {mood:'smug', options:q.options.map(op => ({label:op.text})), multi: picks => {
+        if(picks.join() === q.correct.join()){ record(picks); snd('chime'); answer('', q.right, q.more, 'happy'); return; }
         const trap = picks.find(i => !q.correct.includes(i) && q.options[i].reply);
-        showLine(o, trap != null ? q.options[trap].reply : q.wrong, {next:again});
+        showLine(o, trap != null ? q.options[trap].reply : q.wrong, {mood:'smug', next:again});
       }});
       return;
     }
-    showLine(o, q.ask, {options:q.options.map((op, i) => ({label:op.text, go:() => {
-      if(q.correct && !q.correct.includes(i)){ showLine(o, op.reply, {tag:op.tag, options:join(), next:again}); return; }
-      record(i); snd('chime'); answer(op.tag, op.reply, op.more || q.more);
+    showLine(o, q.ask, {mood:'smug', options:q.options.map((op, i) => ({label:op.text, go:() => {
+      if(q.correct && !q.correct.includes(i)){ showLine(o, op.reply, {tag:op.tag, mood:op.mood, options:join(), next:again}); return; }
+      record(i); snd('chime'); answer(op.tag, op.reply, op.more || q.more, op.mood);
     }}))});
   }
   /* a mentor whose talk branches: walk through m.story, node by node (fields are explained in interview-data.js) */
@@ -2669,8 +2776,8 @@ function build3D(){
       game.step = n.step ? `第 ${n.step} / ${m.steps} 題` : '';
       if(n.done) finishMentor(o);
       if(n.video){ playVideo(val(n.video), next); return; }
-      const options = n.options && n.options.map(op => ({label:op.text, go:() => { Object.assign(s, op.set); game.answers[m.id] = {...s}; go(op.go || val(n.next)); }}));
-      showLine(o, val(n.say), {options, next: options ? null : next, pic:n.pic, tag:n.tag});
+      const options = n.join ? joinButton() : n.options && n.options.map(op => ({label:op.text, go:() => { Object.assign(s, op.set); game.answers[m.id] = {...s}; go(op.go || val(n.next)); }}));
+      showLine(o, val(n.say), {options, next: options && !n.join ? null : next, pic:n.pic, tag:n.tag, mood:val(n.mood)});
     };
     go('start');
   }
@@ -2683,14 +2790,14 @@ function build3D(){
   const doneCount = () => Object.keys(game.done).length;
   function openMentor(id){
     const o = game.mentors.find(o => o.m.id === id); if(!o || game.done[id]) return;
-    game.current = o; const m = o.m; snd('select'); game.answers[id] = []; game.step = '';
+    game.current = o; const m = o.m; snd('select'); game.answers[id] = []; game.step = ''; game.mood = '';
     $('#vnSwap').hidden = false;
     if(m.story){ preload(m); runStory(o); return; }
     const ask = k => {
       if(k < m.quiz.length){ game.step = `第 ${k + 1} / ${m.quiz.length} 題`; const q = m.quiz[k]; showPages(o, q.scene, () => askQuestion(o, q, () => ask(k + 1))); return; }
       game.step = ''; finishMentor(o);
       const t = playerType(); if(t) Object.assign(game.vars, {scent:t.scent, dirs:t.dirs.join('、')});
-      showPages(o, m.outro, leaveMentor);
+      showPages(o, m.outro, leaveMentor, {mood:'happy'});
     };
     showPages(o, m.greet, () => ask(0));
   }
@@ -2701,7 +2808,7 @@ function build3D(){
   function leaveMentor(){ closeDialog(); if(doneCount() === IV.mentors.length) showResult(); }
   const resetFaces = () => game.mentors.forEach(o => { if(o.happy) o.happy.visible = !!game.done[o.m.id]; });
   function closeDialog(){
-    clearInterval(game.typing); game.typing = game.tap = null; game.current = null; stage.classList.remove('talking'); $('#vnDialog').hidden = true; $('#vnHots').hidden = false;
+    clearInterval(game.typing); clearInterval(game.flap); game.typing = game.tap = null; game.current = null; stage.classList.remove('talking'); $('#vnDialog').hidden = true; $('#vnHots').hidden = false;
     const n = doneCount(), all = IV.mentors.length;
     $('#vnProgress').textContent = `已面試 ${n} / ${all}`;
     $('#vnHint').hidden = n > 0; $('#vnFinish').hidden = n < (IV.minMentors || all);
@@ -2709,13 +2816,13 @@ function build3D(){
   }
   function showResult(){
     const t = playerType(), met = IV.mentors.filter(m => game.done[m.id]), typed = met.find(m => m.typed);
-    game.vars.mentor = met.map(m => m.name).join('、'); game.vars.count = met.length;
+    game.vars.mentor = met.map(m => m.role).join('、'); game.vars.count = met.length;
     const title = t ? t.title : fillText(IV.fallback.title), text = fillText(t ? IV.typeText : IV.fallback.text);
     const picks = met.map(m => m === typed ? {m, name:t.dirs.join('、'), blurb:''} : {m, name:m.focus.name, blurb:m.focus.blurb});
     game.result = {title, picks:picks.map(p => p.name)};
     $('#vnHots').hidden = true; $('#vnHint').hidden = true; $('#vnFinish').hidden = true; $('#vnResult').hidden = false; document.body.classList.add('in-result'); snd('fanfare');
     $('#rTitle').textContent = title; $('#rText').textContent = text;
-    $('#rCourses').innerHTML = picks.map(p => `<li style="--c:${p.m.color}"><img src="${game.portraits[p.m.id]}" alt=""><div><small>${esc(p.m.name)}推薦</small><b>${esc(p.name)}</b><span>${esc(p.blurb)}</span></div></li>`).join('');
+    $('#rCourses').innerHTML = picks.map(p => `<li style="--c:${p.m.color}"><img src="${game.portraits[p.m.id]}" alt=""><div><small>${esc(p.m.role)}推薦</small><b>${esc(p.name)}</b><span>${esc(p.blurb)}</span></div></li>`).join('');
     $('#fTitle').textContent = IV.form.title; $('#fNote').textContent = IV.form.note; $('#fConsentText').textContent = IV.form.consent;
     // focus the heading, not the name field, so phones don't throw up the keyboard over the results
     $('#vnResult').scrollTop = 0; $('#rTitle').setAttribute('tabindex', '-1'); $('#rTitle').focus({preventScroll:true});
@@ -2757,6 +2864,7 @@ function build3D(){
   $('#vnFinish').onclick = () => { if(game.active) showResult(); };
   $('#vnSwap').onclick = () => { snd('tap'); closeDialog(); };
   $('#vnNext').onclick = advance;
+  $('#vnScroll').addEventListener('scroll', moreCue, {passive:true}); new ResizeObserver(moreCue).observe($('#vnScroll'));
   $('#vnDialog').addEventListener('click', e => { if(!e.target.closest('button, a')) advance(); });
   $('#vnLayer').addEventListener('contextmenu', e => { if($('#vnDialog').hidden) return; e.preventDefault(); if(!e.target.closest('.vn-options button, #vnSwap')) advance(); });
   $('#rotateOk').onclick = () => document.body.classList.add('rotate-ok');
