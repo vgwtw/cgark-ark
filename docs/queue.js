@@ -36,14 +36,28 @@
   function readLocal(){ try{ const l = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l : []; }catch(e){ return []; } }
   function writeLocal(l){ try{ localStorage.setItem(KEY, JSON.stringify(l.slice(-MAX))); }catch(e){} }
 
+  // weak venue wifi: try again a few times. The id stays the same, so the backend never stores anyone twice
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function post(e){
+    for(let i = 0; ; i++){
+      const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000);
+      let err;
+      try{
+        const r = await fetch(remote + '/entries', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(e), signal:stop.signal});
+        if(r.ok) return;
+        err = new Error('queue ' + r.status); err.final = r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429;
+      }catch(er){ err = er; }
+      finally{ clearTimeout(t); }
+      if(err.final || i >= 4) throw err;
+      await wait(1000 * 2 ** i);
+    }
+  }
+
   async function send(entry){
     const e = clean(entry);
     const l = readLocal(); l.push(e); writeLocal(l);
     if(bc) try{ bc.postMessage(e); }catch(er){}
-    if(remote){
-      const r = await fetch(remote + '/entries', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(e)});
-      if(!r.ok) throw new Error('queue ' + r.status);
-    }
+    if(remote) await post(e);
     return e;
   }
 
@@ -62,7 +76,10 @@
      回傳 {total()}：目前收過的人數（含 backlog）。 */
   function subscribe(cb, opt = {}){
     const seen = new Set(), backlogN = opt.backlog == null ? 12 : opt.backlog;
-    let total = 0, since = 0;
+    let total = 0, since = 0, floor = 1, page = 0;
+    // two phones can finish at the same moment and be stored out of order, so ask again for the last 10 seconds
+    // (seen drops the repeats). A full page (50) means more are waiting: read on from its last one.
+    const from = () => page || Math.max(floor, since - 10000);
     const deliver = (raw, backlog) => {
       const e = clean(raw); if(seen.has(e.id)) return;
       seen.add(e.id); total += 1; since = Math.max(since, e.at);
@@ -71,14 +88,19 @@
     if(remote){
       const poll = async first => {
         try{
-          const r = await fetch(remote + '/entries?' + (first ? 'limit=' + backlogN : 'since=' + since), {cache:'no-store'});
+          const r = await fetch(remote + '/entries?' + (first ? 'limit=' + backlogN : 'since=' + from()), {cache:'no-store'});
           if(r.ok){
             const d = await r.json();
-            if(first && d.total != null) total = Math.max(0, d.total - (d.entries || []).length);
-            (d.entries || []).forEach(e => deliver(e, first));
+            const list = d.entries || [], backlog = first;
+            if(first){
+              if(d.total != null) total = Math.max(0, d.total - list.length);
+              if(list.length) floor = Math.max(1, list[0].at - 1);   // anyone older is already in the total
+              first = false;
+            } else page = list.length >= 50 ? list[list.length - 1].at - 1 : 0;
+            list.forEach(e => deliver(e, backlog));
           }
         }catch(er){}
-        setTimeout(() => poll(false), Math.max(1500, CFG.pollMs || 4000));
+        setTimeout(() => poll(first), Math.max(1500, CFG.pollMs || 4000));
       };
       poll(true);
     } else {

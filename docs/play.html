@@ -406,6 +406,11 @@ body.mode-screen .news{font-size:24px;padding:12px 28px;bottom:70px}
 body.mode-screen .news small{font-family:inherit;font-size:19px;letter-spacing:.03em;margin-right:14px;opacity:.85}
 .ticker{position:absolute;left:12px;right:64px;bottom:58px;z-index:3;display:flex;gap:10px;align-items:center;pointer-events:none;overflow:hidden}
 .ticker:empty{display:none}
+.nk-off,body.names-off .nk{display:none}
+body.names-off .nk-off{display:inline}
+.names-note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;padding:12px 24px;border-radius:999px;background:rgba(9,20,30,.94);border:1px solid var(--lamp);color:var(--ink);font-size:20px;opacity:0;transition:opacity .2s;pointer-events:none}
+.names-note.show{opacity:1}
+body.names-off .stage::after{content:'';position:absolute;right:10px;bottom:10px;z-index:4;width:8px;height:8px;border-radius:50%;background:var(--lamp);opacity:.7;pointer-events:none}
 .ticker .tk-h{flex:none;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;color:var(--night);background:var(--lamp);border-radius:999px;padding:3px 10px;font-weight:700}
 .ticker .tk-l{display:flex;gap:8px;overflow:hidden;mask-image:linear-gradient(90deg,#000 85%,transparent)}
 .ticker .tk{flex:none;display:flex;gap:6px;align-items:center;background:rgba(10,29,43,.82);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-size:13px;color:var(--ink);animation:tkIn .6s cubic-bezier(.2,1.3,.4,1)}
@@ -462,6 +467,7 @@ body.mode-screen .ticker .tk{font-size:16px}
       <span class="count">已登船 <i id="boardCount">0</i> 人</span>
     </a>
     <div class="news" id="news" aria-live="polite"></div>
+    <div class="names-note" id="namesNote" role="status"></div>
     <div class="ticker" id="ticker" aria-label="最新登船名單"></div>
     <div class="chooser" id="chooser" role="dialog" aria-labelledby="chTitle">
       <h2 id="chTitle">上船之前，先來場面試！</h2>
@@ -527,6 +533,7 @@ body.mode-screen .ticker .tk{font-size:16px}
         <small>適合你的方向</small>
         <ul id="cCourses"></ul>
         <button class="btn ghost" type="button" disabled title="Discord 登入即將開放">用 Discord 登船領抽獎資格（即將開放）</button>
+        <button class="btn" id="cRetry" type="button" hidden>再送一次登船訊號</button>
         <button class="btn" id="cClose" type="button">在方舟上逛逛</button>
       </div>
     </div>
@@ -1477,12 +1484,20 @@ function build3D(){
   }
   // All Kenney models ship in one JSON bundle (base64 GLB), because artifacts do not serve .glb files.
   let bundle = null;
-  const getBundle = () => bundle || (bundle = fetch('models/kenney-models.json').then(r => { if(!r.ok) throw new Error('bundle ' + r.status); return r.json(); }));
-  const loadGLB = key => gltfCache[key] || (gltfCache[key] = getBundle().then(b => new Promise((res, rej) => {
+  // weak venue wifi: download again a few times before giving up
+  const fetchTry = async (url, read, left = 3) => {
+    try{ const r = await fetch(url); if(!r.ok) throw new Error(url + ' ' + r.status); return await read(r); }
+    catch(err){ if(!left) throw err; await new Promise(ok => setTimeout(ok, 1000 * 2 ** (3 - left))); return fetchTry(url, read, left - 1); }
+  };
+  const getBundle = () => bundle || (bundle = fetchTry('models/kenney-models.json', r => r.json()).catch(err => { bundle = null; throw err; }));
+  // the models' shared texture, fetched first so the loader finds it in the browser cache (the furniture has none)
+  const skins = {};
+  const getSkin = dir => dir === 'furniture' ? null : skins[dir] || (skins[dir] = fetchTry('models/' + dir + '/Textures/colormap.png', r => r.blob()).catch(err => { skins[dir] = null; throw err; }));
+  const loadGLB = key => gltfCache[key] || (gltfCache[key] = Promise.all([getBundle(), getSkin(key.split('/')[0])]).then(([b]) => new Promise((res, rej) => {
     const bin = atob(b[key]), bytes = new Uint8Array(bin.length);
     for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     gltfLoader.parse(bytes.buffer, 'models/' + key.slice(0, key.lastIndexOf('/') + 1), g => { prepMaterials(g.scene); res(g); }, rej);
-  })));
+  })).catch(err => { delete gltfCache[key]; throw err; }));
   const modelMixers = [];
   function instantiate(gltf, o){
     const obj = gltf.animations.length ? THREE.SkeletonUtils.clone(gltf.scene) : gltf.scene.clone(true);
@@ -1571,6 +1586,7 @@ function build3D(){
       sh.vertexShader = 'varying float vLY;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vLY = position.y;');
       sh.fragmentShader = 'varying float vLY;\nuniform vec4 uShirt;\nuniform vec4 uP0;\nuniform vec4 uP1;\nuniform vec4 uP2;\nuniform int uShirtMode;\nuniform int uPantsMode;\nuniform float uFreq;\n' +
         sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+#ifdef USE_MAP
   if(vUv.x > uShirt.x && vUv.x < uShirt.z && vUv.y > uShirt.y && vUv.y < uShirt.w){
     if(uShirtMode == 1) diffuseColor.rgb = mix(vec3(.95, .96, .97), vec3(.12, .23, .39), step(.55, fract(vLY * uFreq)));
     else if(uShirtMode == 2) diffuseColor.rgb = vec3(.95, .96, .97);
@@ -1581,7 +1597,8 @@ function build3D(){
   if(inP){
     if(uPantsMode == 1) diffuseColor.rgb = vec3(.12, .23, .39);
     else if(uPantsMode == 2) diffuseColor.rgb = vec3(.2, .21, .24);
-  }`);
+  }
+#endif`);
     };
     m.customProgramCacheKey = () => 'ark-outfit-' + key;
     uniformMats.set(key, m); return m;
@@ -2902,7 +2919,9 @@ function build3D(){
     const c = {nick, title, courses:result.picks, sent:null};
     if(window.ArkQueue){
       // only the nickname, animal and ending title go to the big screen; name and email went to the contact list only
-      c.sent = ArkQueue.send({nick, skill:skill.id, title}).then(() => true, err => { console.warn(err); return false; });
+      const entry = {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 10), nick, skill:skill.id, title};
+      c.send = () => c.sent = ArkQueue.send(entry).then(() => true, err => { console.warn(err); return false; });
+      c.send();
     }
     quitGame();
     chooseAnimal(skill.id, {nick, celebrate:c});
@@ -2917,7 +2936,19 @@ function build3D(){
     if(MODE === 'play'){
       $('#cTitle').textContent = `面試通過，${c.nick}！`;
       $('#cSub').textContent = `${c.title}。你的動物正在大螢幕的碼頭排隊登船，快去看！`;
-      if(c.sent) c.sent.then(ok => { if(!ok) $('#cSub').textContent = `${c.title}。登船訊號暫時送不出去，請稍後再試，或請工作人員協助。`; });
+      const again = $('#cRetry'), queued = $('#cSub').textContent; again.hidden = true; celebrate.now = c;
+      const watch = () => {
+        let done = false;
+        setTimeout(() => { if(!done && celebrate.now === c) $('#cSub').textContent = `${c.title}。網路有點慢，登船訊號送出中，請先不要關掉這一頁。`; }, 2500);
+        c.sent.then(ok => {
+          done = true;
+          if(celebrate.now !== c) return;   // already playing again
+          $('#cSub').textContent = ok ? queued : `${c.title}。登船訊號送不出去，請確認網路後再送一次。`;
+          again.hidden = ok; again.disabled = false; again.textContent = '再送一次登船訊號';
+        });
+      };
+      again.onclick = () => { again.disabled = true; again.textContent = '送出中…'; c.send(); watch(); };
+      if(c.sent) watch();
       $('#cClose').textContent = '換一隻動物再玩一次';
     }
     box_.hidden = false; snd('fanfare'); setTimeout(() => snd('pop'), 350);
@@ -3140,7 +3171,7 @@ function build3D(){
   function guestBoarded(p){
     snd('board');
     p.mode = 'roam'; p.lane = LANES.TOP; p.x = -10.6; p.z = 1.9; p.wait = .8; p.path = [];
-    say(p, `<b>${esc(p.nick)}</b>上船了！`, 3000, true);
+    say(p, `<b>${nk(p.nick)}</b>上船了！`, 3000, true);
     p.act = 'hop'; p.actT = 1.4;
     p.relocateAt = performance.now() + rand(15000, 35000);
     trimGuests();
@@ -3154,9 +3185,24 @@ function build3D(){
     const onDeck = guests.filter(g => !inWorld(g));
     while(onDeck.length > MAX_ON_DECK) removeGuest(onDeck.shift());
   }
+  /* emergency switch for a rude nickname: H on the big screen's keyboard turns every nickname into 新船員, H again brings
+     them back. Every nickname on this page goes through nk(), so CSS swaps old and new ones at once. Kept over a reload. */
+  const nk = n => `<span class="nk">${esc(n)}</span><span class="nk-off">新船員</span>`;
+  if(MODE === 'show'){
+    const KEY = 'ark-names-off', root = document.body.classList;
+    try{ if(localStorage.getItem(KEY) === '1') root.add('names-off'); }catch(err){}
+    let noteT = null;
+    document.addEventListener('keydown', e => {
+      if(e.code !== 'KeyH' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, select')) return;
+      const off = root.toggle('names-off');
+      try{ off ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); }catch(err){}
+      const el = $('#namesNote'); el.textContent = off ? '暱稱已全部隱藏，按 H 恢復' : '暱稱已恢復顯示';
+      el.classList.add('show'); clearTimeout(noteT); noteT = setTimeout(() => el.classList.remove('show'), 3000);
+    });
+  }
   const tickerItems = [];
   function addTicker(e, s){
-    tickerItems.unshift(`<span class="tk"><img src="models/pets/icons/animal-${s.animal}.png" alt=""><b>${esc(e.nick)}</b><small>${esc(s.name)}・${esc(s.skill)}</small></span>`);
+    tickerItems.unshift(`<span class="tk"><img src="models/pets/icons/animal-${s.animal}.png" alt=""><b>${nk(e.nick)}</b><small>${esc(s.name)}・${esc(s.skill)}</small></span>`);
     tickerItems.length = Math.min(tickerItems.length, 10);
     $('#ticker').innerHTML = `<span class="tk-h">最新登船</span><span class="tk-l">${tickerItems.join('')}</span>`;
   }
@@ -3173,14 +3219,14 @@ function build3D(){
       const a = makeAnimal(g, s.animal);
       const p = addMover({kind:'guest', species:s.animal, info:{name:s.name, skill:s.skill, line:s.line}, lane:LANES.TOP, x:0, z:2, speed:1.5, radius:a.radius, height:a.height, anim:a.anim, bubbleClass:'guest'});
       p.mesh = a.wrap; p.nick = e.nick; p.entry = e; p.relocateAt = Infinity;
-      p.bubble.innerHTML = `${esc(e.nick)}・${esc(s.skill)}`;
+      p.bubble.innerHTML = `${nk(e.nick)}・${esc(s.skill)}`;
       guests.push(p);
       if(backlog || !dockedForQueue()){
         placeOnDeck(p);
-        if(!backlog) say(p, `<b>${esc(e.nick)}</b>上船了！`, 3000, true);
+        if(!backlog) say(p, `<b>${nk(e.nick)}</b>上船了！`, 3000, true);
       } else {
         const mi = line.findIndex(q => q.mystery);
-        scene.add(a.wrap); p.mode = 'queue'; p.bubble.textContent = e.nick;
+        scene.add(a.wrap); p.mode = 'queue'; p.bubble.innerHTML = nk(e.nick);
         if(mi >= 0){
           // the front-most silhouette steps forward as this player's animal
           const m = line[mi]; line[mi] = p;
@@ -3191,7 +3237,7 @@ function build3D(){
           const sp = queueSlot(p); p.wx = sp[0] - 4; p.wy = sp[1]; p.wz = sp[2] - 4; p.yaw = p.targetYaw = Math.PI / 2;
         }
         p.bubble.classList.add('show');
-        showNews('新船員', `${e.nick}（${s.name}・${s.skill}）面試通過，到碼頭排隊登船！`, 4200); snd('chime');
+        showNews('新船員', '', 4200, `${nk(e.nick)}（${esc(s.name)}・${esc(s.skill)}）面試通過，到碼頭排隊登船！`); snd('chime');
       }
       trimGuests();
     }).catch(err => console.warn(err));
@@ -3253,7 +3299,7 @@ function build3D(){
       // the ark left (or is leaving): players still waiting hop straight on board; the crowd stays on the quay
       for(let i = line.length - 1; i >= 0; i--){
         const p = line[i]; if(p.mystery) continue;
-        line.splice(i, 1); p.bubble.classList.remove('next'); placeOnDeck(p, LANES.TOP); say(p, `<b>${esc(p.nick)}</b>趕上船了！`, 2600, true);
+        line.splice(i, 1); p.bubble.classList.remove('next'); placeOnDeck(p, LANES.TOP); say(p, `<b>${nk(p.nick)}</b>趕上船了！`, 2600, true);
       }
       return;
     }
@@ -3264,7 +3310,7 @@ function build3D(){
     const head = line[0], sp = GANG_FOOT;
     if(head.mystery || now - lastRelease < (reduce ? 400 : 2600) || Math.hypot(head.wx - sp[0], head.wz - sp[2]) > 1.5) return;
     lastRelease = now; line.shift(); head.bubble.classList.remove('next');
-    head.bubble.innerHTML = `${esc(head.nick)}・${esc(head.info.skill)}`;
+    head.bubble.innerHTML = `${nk(head.nick)}・${esc(head.info.skill)}`;
     head.mode = 'board'; head.route = GANG_ROUTE.map(w => w.slice());
     if(reduce){ head.route = []; finishBoarding(head); }
     fillCrowd(true);
@@ -3308,8 +3354,8 @@ function build3D(){
 
   /* ---- news banner ---- */
   let newsT = null;
-  function showNews(tag, text, ms = 6000){
-    const el = $('#news'); el.innerHTML = `<small>${esc(tag)}</small>${esc(text)}`; el.classList.add('show');
+  function showNews(tag, text, ms = 6000, html){
+    const el = $('#news'); el.innerHTML = `<small>${esc(tag)}</small>${html || esc(text)}`; el.classList.add('show');
     clearTimeout(newsT); newsT = setTimeout(() => el.classList.remove('show'), ms);
   }
 
