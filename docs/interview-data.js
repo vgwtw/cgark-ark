@@ -7,7 +7,7 @@
  *   greet  開場白，一個字串一頁
  *   quiz   題目清單（見下）
  *   outro  結尾，一個字串一頁
- *   focus  面試結果頁上這位業師帶出的方向 {name, blurb}
+ *   outroVideo  結尾說完後播的一支短片（可省略），點一下可以跳過；videos 要一起寫，才會先載入
  *
  * 每一題：
  *   scene   題目前的過場台詞，一個字串一頁（可省略）
@@ -104,7 +104,6 @@ window.ARK_INTERVIEW = {
     {
       id: 'sloth', animal: 'sloth', color: '#7bb661',
       name: '樹懶業師', role: '數字遊戲團隊的仙女遊戲設計師',
-      focus: {name: '聲音設計 × 劇本', blurb: '明年的課程把遊戲、動畫、互動三個領域放在一起，並開設聲音設計與劇本結合的課程。'},
       greet: [
         '你來找我講話，就是想挖我做遊戲十多年來的精華吧......想模擬我的思路可以，但我先測試你對遊戲設計的想法到哪裡。',
         '先來看看如果團隊設計的玩法不同意你的故事，你會怎麼做。'
@@ -161,11 +160,10 @@ window.ARK_INTERVIEW = {
       outro: ['立刻加入夢想方舟的 Discord！這裡有好多業界開發者夥伴等著你٩(ˊᗜˋ*)و']
     },
 
-    /* ───────────── 豬 ───────────── */
+    /* ───────────── 龍 ───────────── */
     {
-      id: 'pig', animal: 'pig', color: '#ef7f9b',
-      name: '豬業師', role: '離開拳頭遊戲的藝術總監', catch: '現在只剩遊戲與我',
-      focus: {name: '遊戲美術', blurb: '課程待填。'},
+      id: 'dragon', animal: 'dragon', color: '#ef7f9b',
+      name: '龍業師', role: '離開拳頭遊戲的藝術總監', catch: '現在只剩遊戲與我',
       greet: ['我可是很專業的。你找上我，至少代表你眼光不錯。廢話不多說，我來秤秤你的斤兩有多重。'],
       quiz: [
         {
@@ -243,15 +241,14 @@ window.ARK_INTERVIEW = {
           ]
         }
       ],
-      // 原稿最後還有一句「有可愛妹子的地方就有我，來夢想方舟有機會找得到我滴。」，公開活動用詞待 PM 確認，先不放
-      outro: ['現在你應該知道我有多專業了吧。']
+      outro: ['現在你應該知道我有多專業了吧。', '有可愛妹子的地方就有我，來夢想方舟有機會找得到我滴。'],
+      outroVideo: 'dragon/vanish.mp4', videos: ['dragon/vanish.mp4']
     },
 
     /* ───────────── 猴子 ───────────── */
     {
-      id: 'monkey', animal: 'monkey', color: '#f2a541', costume: 'douli',
+      id: 'monkey', animal: 'monkey-mentor', color: '#f2a541',
       name: '猴子業師', role: '3A 遊戲公司創意長', catch: '這裡有什麼好貨嗎',
-      focus: {name: '從作品到商品', blurb: '從作品出發，拆解 UI/UX、範疇取捨、數據判讀到發行落地的完整商業路徑。'},
       greet: [
         '只要有人的地方就有恩怨，有恩怨就會有江湖。人就是江湖！',
         '做遊戲跟在江湖生存一樣困難，你想踏入這險境，不妨讓我先來幫你健康檢查。'
@@ -354,7 +351,6 @@ window.ARK_INTERVIEW = {
     {
       id: 'pippin', animal: 'pippin', color: '#e8622c',
       name: 'Pippin', role: '美術總監',
-      focus: {name: '《一登場即征服》、《架構力訓練》', blurb: ''},
       steps: 4,
       videos: ['pippin/stars.mp4', 'pippin/stars-after.mp4', 'pippin/stars-move.mp4', 'pippin/stars-pause.mp4'],
       pictures: ['star', 'star-big', 'wolf-awake', 'wolf-sleeping'].map(n => `pippin/${n}.webp`),
@@ -437,6 +433,13 @@ window.ARK_INTERVIEW = {
   /* 沒有找鯊魚業師聊的玩家看到的結果（草稿） */
   fallback: {title: '闖過 {count} 關的新船員', text: '{nick}，你跟 {mentor} 聊完了。想知道自己是哪一型的開發者，下次記得找獨立遊戲團隊幕後黑手聊聊。'},
   typeText: '{nick}，你身上有「{scent}」的氣味。這種人在圈子裡很搶手，也很容易做出獨特的東西。',
+
+  /* 面試結果頁和登船卡片上的課程預告 */
+  plan: {
+    title: '2027年夢想方舟規劃中的課程',
+    courses: ['UE 關卡設計實戰', '泥巴娛樂Ｘ戰鬥企劃養成', '遊戲互動聲音設計實戰', '劇情製造：角色、世界與敘事'],
+    note: '追蹤Discord鎖定最新消息'
+  },
 
   /* 填資料頁 */
   form: {
