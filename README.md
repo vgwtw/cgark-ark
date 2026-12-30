@@ -38,7 +38,7 @@
 - `minMentors` 是至少要聊幾位才能填資料抽獎；`joinUrl` 填入 Discord 邀請連結後，樹懶業師最後一題會出現「加入方舟」按鈕，填完資料後會出現「加入 Discord 參加抽獎」按鈕。網站不會檢查玩家有沒有真的加入，抽獎時由主辦核對。
 - 對話時點畫面任何地方（左鍵、右鍵、手機點一下、空白鍵）就跳下一句，沒有「繼續」類按鈕；`more` 會接在回應後面自動講完。
 - **Pippin** 的對話有分支，寫在 `story`（欄位說明在檔案開頭）。四支數星星影片和對話裡的小圖在 `docs/pippin/`，由 `python3 tools/make_pippin_media.py <03-art 資料夾>` 從業師交接包的圖素產生。
-- 面試場景是碼頭的斜俯視畫面（`buildDock`，鏡頭角度在 `VIEW`）。五位業師都是 `index.html` 裡用程式做的模型（`HOMEMADE`，臉部表情在 `FACES`）；玩家選的動物是 Kenney 模型。
+- 玩家動物的毛色在 `index.html` 的 `COATS`，改完要跑 `python3 tools/make_pet_icons.py` 更新小圖。業師名條用 `role` 裡的 `|` 標出可換行的地方。面試場景是碼頭的斜俯視畫面（`buildDock`，鏡頭角度在 `VIEW`）。五位業師都是 `index.html` 裡用程式做的模型（`HOMEMADE`，臉部表情在 `FACES`）；玩家選的動物是 Kenney 模型。
 - 填寫的姓名、Email、學校、科系和 Discord 帳號會存進聯絡名單，送不出去時會請玩家再按一次；自動核對 Discord 會員的登入功能還沒做。這個 repo 是公開的，填入的姓名和台詞也會公開。
 
 ## 資料夾

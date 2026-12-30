@@ -205,11 +205,12 @@ body.in-game{overflow:hidden}
 .vn-hots{position:absolute;inset:0;pointer-events:none}
 .hot{position:absolute;left:0;top:0;pointer-events:auto;font:inherit;font-size:14px;font-weight:700;line-height:1.35;color:var(--ink);cursor:pointer;display:flex;gap:6px;align-items:center;text-align:center;background:rgba(9,22,33,.88);border:2px solid var(--c);border-radius:12px;padding:5px 12px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .hot span{max-width:9.2em;text-wrap:balance}
+.hot span,.vn-name b{word-break:keep-all;overflow-wrap:normal;line-break:strict}
 .hot i{font-style:normal;font-weight:700;color:#0a1d2b;background:var(--c);border-radius:50%;width:20px;height:20px;font-size:13px;display:none;place-items:center;position:absolute;right:-6px;top:-10px}
 .hot.done i{display:grid}
 .hot:not(.done):hover,.hot:focus-visible{background:var(--c);color:#0a1d2b;outline:none}
-@media (max-width:1100px),(max-height:500px){.hot{font-size:11.5px;line-height:1.25;padding:3px 7px;border-radius:8px}.hot span{max-width:7.3em}}
-@media (max-width:560px){.hot{font-size:10px;padding:2px 4px;border-width:1px}.hot span{max-width:5.2em}.hot i{display:none!important}}
+@media (max-width:1100px),(max-height:500px){.hot{font-size:12px;line-height:1.3;padding:2px 7px;border-radius:9px}.hot span{max-width:7.3em}}
+@media (max-width:560px){.hot{font-size:11px;line-height:1.35;padding:3px 6px;border-width:1px;border-radius:7px}.hot i{display:none!important}}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .vn-hint{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,0);z-index:4;pointer-events:none;background:rgba(10,29,43,.85);border:1px solid rgba(255,200,87,.6);color:var(--lamp);border-radius:999px;padding:8px 18px;font-weight:700;font-size:15px;white-space:nowrap;animation:hintbob 2.2s ease-in-out infinite}
 .vn-hint[hidden]{display:none}
@@ -218,9 +219,13 @@ body.in-game{overflow:hidden}
 .vn-video{position:absolute;inset:0;z-index:9;pointer-events:auto;display:grid;place-items:center;overflow:hidden;background:#0b162b}
 .vn-video[hidden]{display:none}
 .vn-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.vn-video.framed{background:none;cursor:pointer;padding:64px 16px 24px}   /* a closing clip: a small window, with the quay still in view around it */
+.vn-video.framed video{position:static;width:min(100%,760px,calc((100vh - 130px) * 16 / 9));width:min(100%,760px,calc((100dvh - 130px) * 16 / 9));height:auto;aspect-ratio:16/9;background:#0b162b;object-fit:cover;border:4px solid var(--c,#ffc857);border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.5);box-sizing:border-box}
+.vn-video.framed p{position:absolute;padding:12px 18px;border-radius:12px;background:rgba(9,20,30,.92)}.vn-video.framed p:empty{display:none}
+.stage:has(.vn-video.framed:not([hidden])) .vn-dialog{visibility:hidden}
 .vn-video p{position:relative;margin:0;padding:24px;text-align:center;font-size:17px;color:var(--ink);z-index:1}
 /* upright phones: crop the empty forest at both sides so the symbols stay readable */
-@media (orientation:portrait){.vn-video:not(.whole) video{left:-32.5%;width:165%;max-width:none}}
+@media (orientation:portrait){.vn-video:not(.framed) video{left:-32.5%;width:165%;max-width:none}}
 .vn-finish{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,0);z-index:4;pointer-events:auto;white-space:nowrap}
 .vn-finish[hidden]{display:none}
 @keyframes hintbob{50%{transform:translate(-50%,-4px)}}
@@ -231,6 +236,7 @@ body.in-game{overflow:hidden}
 /* while someone is talking, the room behind goes soft and dark */
 .stage.game canvas{transition:filter .35s}
 .stage.talking canvas:not(.vn-portrait){filter:blur(7px) brightness(.5) saturate(.6)}
+.stage.talking:has(.vn-video.framed:not([hidden])) canvas:not(.vn-portrait){filter:none}
 .vn-top{z-index:3}
 .stage .vn-portrait{height:auto;cursor:inherit;align-self:end;justify-self:center;width:min(96%,440px);max-height:74%;transform-origin:50% 90%;margin-bottom:20px;object-fit:contain;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--c) 55%,transparent));animation:slidein .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes slidein{from{transform:translateX(-60px);opacity:0}}
@@ -271,6 +277,10 @@ body.in-game{overflow:hidden}
 .opt{font:inherit;font-size:16px;color:var(--ink);text-align:left;cursor:pointer;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .opt kbd{font-family:var(--f-mono);font-size:12px;background:var(--c);color:#0a1d2b;border-radius:6px;padding:1px 7px;flex:none}
 .opt:hover,.opt:focus-visible{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);outline:none}
+/* a button that is not an answer is only as wide as it needs to be */
+.vn-options .opt.go,.vn-options .opt:only-child{justify-self:center;justify-content:center;min-width:9em;padding-left:24px;padding-right:24px;border-radius:999px;font-weight:700}
+.vn-options .opt.go:not(:disabled){background:var(--c);border-color:var(--c);color:#0a1d2b}
+.vn-options .opt.go:not(:disabled):is(:hover,:focus-visible){filter:brightness(1.12)}
 .vn-result{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:start;padding:calc(76px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));background:rgba(10,29,43,.78)}
 .vn-card{box-sizing:border-box;width:min(620px,100%);min-width:0;background:var(--panel);border:1px solid rgba(255,200,87,.5);border-radius:20px;padding:22px}
 .eyebrow2{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:var(--lamp)}
@@ -314,6 +324,7 @@ body.in-result #vnIntro{display:none}
   .vn-top button{flex:none}
   .vn-top .snd.locked span{display:none}
   .vn-hint,.vn-finish{bottom:calc(9% + env(safe-area-inset-bottom,0px))}
+  .vn-hint{font-size:13px;padding:6px 14px}
   .vn-panel{min-height:0;margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));max-height:66vh;max-height:66dvh}
   .vn-text{font-size:16px}
   .vn-top div span{display:none}
@@ -334,7 +345,7 @@ body.in-result #vnIntro{display:none}
   .vn-name{margin-bottom:5px}
   .vn-name b{font-size:16px;padding:1px 9px}
   .vn-top b{max-width:32vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .vn-hint,.vn-finish{bottom:calc(6px + env(safe-area-inset-bottom,0px));font-size:13px;padding:5px 14px}
+  .vn-hint,.vn-finish{left:auto;right:max(12px,env(safe-area-inset-right,0px));transform:none;animation:none;bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:13px;padding:5px 14px}   /* bottom right: the first mentor's name tag is at the bottom left */
   .vn-text{font-size:16px;line-height:1.55;min-height:3.1em;margin-bottom:8px}
   .vn-options{gap:6px}
   .vn-panel{max-height:calc(100% - 58px)}
@@ -1499,9 +1510,11 @@ function build3D(){
     catch(err){ if(!left) throw err; await new Promise(ok => setTimeout(ok, 1000 * 2 ** (3 - left))); return fetchTry(url, read, left - 1); }
   };
   const getBundle = () => bundle || (bundle = fetchTry('models/kenney-models.json', r => r.json()).catch(err => { bundle = null; throw err; }));
-  // the models' shared texture, fetched first so the loader finds it in the browser cache (the furniture has none)
-  const skins = {};
-  const getSkin = dir => dir === 'furniture' ? null : skins[dir] || (skins[dir] = fetchTry('models/' + dir + '/Textures/colormap.png', r => r.blob()).catch(err => { skins[dir] = null; throw err; }));
+  // the models' shared texture, fetched once per folder (the furniture has none)
+  const skins = {}, skinURL = {};
+  // hand the loader the picture we already hold: asking the network again for every model sometimes failed, and that model stayed white
+  gltfLoader.manager.setURLModifier(url => { const m = /models\/(\w+)\/Textures\/colormap\.png$/.exec(url); return m && skinURL[m[1]] || url; });
+  const getSkin = dir => dir === 'furniture' ? null : skins[dir] || (skins[dir] = fetchTry('models/' + dir + '/Textures/colormap.png', r => r.blob()).then(b => { skinURL[dir] = URL.createObjectURL(b); }).catch(err => { skins[dir] = null; throw err; }));
   const loadGLB = key => gltfCache[key] || (gltfCache[key] = Promise.all([getBundle(), getSkin(key.split('/')[0])]).then(([b]) => new Promise((res, rej) => {
     const bin = atob(b[key]), bytes = new Uint8Array(bin.length);
     for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -1739,11 +1752,11 @@ function build3D(){
      ms = mouth size; the rest are colours. Units are the models' own (see townsfolk). */
   const FACE_W = 1.26, FACE_H = .98, FACE_Y = 1.47, FACE_PX = 460;
   const FACES = {
-    shark:  {ex:.3,  ey:1.58, rx:.125, ry:.165, drop:.2,  tilt:.1,  my:1.27, ms:1.1, ink:'#1e2836', iris:'#3f7fae', lid:'#4f82a7', brow:'#2f5673', cheek:'#8fb0c6', teeth:true},
-    sloth:  {ex:.25, ey:1.56, rx:.105, ry:.13,  drop:.24, tilt:-.12, my:1.25, ms:.85, ink:'#2b1f19', iris:'#8a5a34', lid:'#6d5039', brow:'#8a6a4c', cheek:'#f2a79b', patch:'#7a5b42', lash:true},
-    pippin: {ex:.27, ey:1.55, rx:.105, ry:.14,  drop:.06, tilt:0,   my:1.27, ms:.9, ink:'#33211c', iris:'#5f7d3a', lid:'#e2a57c', brow:'#b8441c', cheek:'#ee8f78', freckles:'#d08a62'},
-    monkey: {ex:.235, ey:1.59, rx:.105, ry:.15, drop:.1,  tilt:-.04, my:1.25, ms:1,  ink:'#2f211b', iris:'#a8642c', lid:'#dba57c', brow:'#6b4029', cheek:'#ef9a80'},
-    dragon: {ex:.3,  ey:1.57, rx:.135, ry:.135, drop:.26, tilt:.2,  my:1.22, ms:.95, ink:'#1f1a33', iris:'#e0a92e', lid:'#dd6f8c', brow:'#a9b0ca', cheek:'#ff6f91', slit:true, fang:true}
+    shark:  {ex:.37, ey:1.64, rx:.115, ry:.12, drop:.4, tilt:.2, my:1.16, ms:1.35, ink:'#1b2229', iris:'#c79a3e', lid:'#465a66', brow:'#2c3b45', cheek:'#5b7180', teeth:true, calm:.8},
+    sloth:  {ex:.26, ey:1.57, rx:.11, ry:.115, drop:.42, tilt:-.1, my:1.2, ms:.95, ink:'#2a211c', iris:'#7d8f4e', lid:'#5d4a3a', brow:'#5a4636', cheek:'#c99a80', patch:'#6a5342', lash:true, calm:.82},
+    pippin: {ex:.265, ey:1.56, rx:.1, ry:.115, drop:.26, tilt:.04, my:1.21, ms:1, ink:'#2d1e1a', iris:'#5f7440', lid:'#cf9470', brow:'#8f3a1c', cheek:'#d98a70', freckles:'#b87a58', calm:.84},
+    monkey: {ex:.24, ey:1.62, rx:.105, ry:.11, drop:.36, tilt:.1, my:1.2, ms:1.15, ink:'#2a1e19', iris:'#a8742c', lid:'#b98a66', brow:'#4a2f22', cheek:'#cf9474', calm:.82},
+    dragon: {ex:.33, ey:1.62, rx:.13, ry:.12, drop:.34, tilt:.2, my:1.22, ms:1, ink:'#2a1a26', iris:'#e0a92e', lid:'#c85d7b', brow:'#a9b0ca', cheek:'#e5809a', slit:true, fang:true, calm:.88}
   };
   function drawFace(g, f, mood, open){
     const u = FACE_PX, W = FACE_W * u, H = FACE_H * u, X = x => W / 2 + x * u, Y = y => H / 2 - (y - FACE_Y) * u;
@@ -1757,11 +1770,11 @@ function build3D(){
       else {
         g.fillStyle = '#fffdf8'; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill();
         g.save(); g.clip();
-        const ix = x - sd * rx * .12, iw = rx * (wow ? .56 : .76), ih = ry * (wow ? .58 : .86), iy = y + ry * (wow ? 0 : .06);
+        const ix = x - sd * rx * .12, iw = rx * (wow ? .56 : .76) * (f.calm || 1), ih = ry * (wow ? .58 : .86) * (f.calm || 1), iy = y + ry * (wow ? 0 : .06);
         const ig = g.createLinearGradient(0, iy - ih, 0, iy + ih); ig.addColorStop(0, f.ink); ig.addColorStop(.42, f.iris); ig.addColorStop(1, f.iris); g.fillStyle = ig; g.beginPath(); g.ellipse(ix, iy, iw, ih, 0, 0, 7); g.fill();
         g.strokeStyle = f.ink; g.lineWidth = .012 * u; g.stroke();
         g.fillStyle = f.ink; g.beginPath(); g.ellipse(ix, iy, iw * (f.slit ? .26 : .52), ih * (f.slit ? .74 : .56), 0, 0, 7); g.fill();
-        g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ix - iw * .32, iy - ih * .3, iw * .3, ih * .27, 0, 0, 7); g.fill(); g.globalAlpha = .75; g.beginPath(); g.arc(ix + iw * .36, iy + ih * .45, iw * .15, 0, 7); g.fill(); g.globalAlpha = 1;
+        g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ix - iw * .32, iy - ih * .3, iw * .3, ih * .27, 0, 0, 7); g.fill(); g.globalAlpha = .75; if(!f.calm){ g.beginPath(); g.arc(ix + iw * .36, iy + ih * .45, iw * .15, 0, 7); g.fill(); } g.globalAlpha = 1;
         g.restore();
         const drop = wow ? 0 : mood === 'smug' ? Math.max(.34, f.drop + .1) + (sd < 0 ? .08 : 0) : f.drop, ly = y - ry + 2 * ry * drop, sl = f.tilt * ry * .7;
         g.save(); g.beginPath(); g.ellipse(x, y, rx + 1, ry + 1, 0, 0, 7); g.clip();
@@ -1831,13 +1844,16 @@ function build3D(){
   /* o: skin, top / sleeve / hand / leg / shoe colours, skirt (wider hem), muzzle: [[x, y, z, rx, ry, rz, colour], …] added to the front of the head */
   function townsfolk(o, dress){
     const scene = new THREE.Group(), root = new THREE.Group(), body = new THREE.Group(); body.name = 'body'; scene.add(root); root.add(body);
-    [-1, 1].forEach(s => { cyl(root, .125, .13, .3, o.leg, s * .17, .2, 0); blob(root, o.shoe || o.leg, s * .175, .075, .06, .15, .09, .21); });
+    // o.build: {leg: extra leg length, torso: stretch, head: head size}; the plain build is the round one
+    const B = o.build || {leg:0, torso:1, head:1}, trunk = new THREE.Group(), head = new THREE.Group(); body.add(trunk, head);
+    trunk.position.y = B.leg; trunk.scale.y = B.torso; head.scale.set(B.head * (B.slim || 1), B.head, B.head); head.position.y = B.leg + .98 * B.torso - .98 * B.head;
+    [-1, 1].forEach(s => { cyl(root, .125, .13, .3 + B.leg, o.leg, s * .17, .2 + B.leg / 2, 0); blob(root, o.shoe || o.leg, s * .175, .075, .06, .15, .09, .21); });
     const hem = o.skirt ? .56 : .41, prof = [[0, .24], [hem - .05, .24], [hem, .3], [o.skirt ? .45 : .42, .48], [.35, .76], [.26, .98], [0, 1.02]].map(([x, y]) => new THREE.Vector2(x, y));
-    const torso = new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(prof).getPoints(28), 32), mat(o.top)); torso.scale.z = .84; body.add(torso);
-    [-1, 1].forEach(s => { const arm = new THREE.Group(); arm.position.set(s * .3, .86, .02); arm.rotation.z = s * (o.arm || .5); body.add(arm);
+    const torso = new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(prof).getPoints(28), 32), mat(o.top)); torso.scale.z = .84; trunk.add(torso);
+    [-1, 1].forEach(s => { const arm = new THREE.Group(); arm.position.set(s * .3, .86, .02); arm.rotation.z = s * (o.arm || .5); trunk.add(arm);
       cyl(arm, .085, .115, .4, o.sleeve || o.top, 0, -.2, 0); sphere(arm, .087, o.sleeve || o.top, 0, 0, 0); blob(arm, o.hand || o.skin, 0, -.45, 0, .115, .12, .115); });
-    roundBox(HEAD.w, HEAD.h, HEAD.d, HEAD.r, o.skin, body, 0, HEAD.y, 0);
-    const bumps = o.muzzle || []; bumps.forEach(([x, y, z, rx, ry, rz, c]) => blob(body, c, x, y, z, rx, ry, rz));
+    roundBox(HEAD.w, HEAD.h, HEAD.d, HEAD.r, o.skin, head, 0, HEAD.y, 0);
+    const bumps = o.muzzle || []; bumps.forEach(([x, y, z, rx, ry, rz, c]) => blob(head, c, x, y, z, rx, ry, rz));
     const surf = (x, y) => {   // how far forward the face is at (x, y)
       const dx = Math.max(0, Math.abs(x) - HEAD.w / 2 + HEAD.r), dy = Math.max(0, Math.abs(y - HEAD.y) - HEAD.h / 2 + HEAD.r);
       let z = HEAD.d / 2 - HEAD.r + Math.sqrt(Math.max(0, HEAD.r * HEAD.r - dx * dx - dy * dy));
@@ -1846,8 +1862,8 @@ function build3D(){
     };
     const geo = new THREE.PlaneGeometry(FACE_W, FACE_H, 52, 40), P = geo.attributes.position;
     for(let i = 0; i < P.count; i++){ const x = P.getX(i), y = P.getY(i) + FACE_Y; P.setXYZ(i, x, y, surf(x, y) + .012); } geo.computeVertexNormals();
-    [['eyesOpen', 'normal'], ['eyesHappy', 'happy']].forEach(([name, mood]) => { const m = new THREE.Mesh(geo, faceMaterial(o.face, mood)); m.name = name; m.visible = mood === 'normal'; m.renderOrder = 1; body.add(m); });
-    dress({root, body, surf}); root.remove(body); fuse(root); fuse(body); root.add(body);
+    [['eyesOpen', 'normal'], ['eyesHappy', 'happy']].forEach(([name, mood]) => { const m = new THREE.Mesh(geo, faceMaterial(o.face, mood)); m.name = name; m.visible = mood === 'normal'; m.renderOrder = 1; head.add(m); });
+    dress({root, body, surf, trunk, head}); root.remove(body); fuse(root); fuse(body); root.add(body);
     const Q = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z)).toArray();
     const pos = (t, ys) => new THREE.VectorKeyframeTrack('body.position', t, ys.flatMap(y => [0, y, 0]));
     const rot = (t, es) => new THREE.QuaternionKeyframeTrack('body.quaternion', t, es.flatMap(e => Q(...e)));
@@ -1860,75 +1876,153 @@ function build3D(){
     ]};
   }
   const lapels = (k, color, z = .33) => [-1, 1].forEach(s => { const l = wedge([[.02, 0], [.2, .4], [.34, .3], [.24, .16]], .03, color, k.body); l.scale.x = s; l.position.set(0, .56, z); l.rotation.x = -.2; });
+  // an open coat: a shell round the back and sides, down to the knees
+  const coatShell = (T, color, pts, gap = .5) => { const c = new THREE.Mesh(new THREE.LatheGeometry(pts.map(q => new THREE.Vector2(...q)), 40, gap, Math.PI * 2 - gap * 2), new THREE.MeshLambertMaterial({color, side:THREE.DoubleSide})); c.scale.z = .88; T.add(c); return c; };
+  // a lock of fur or hair, thick at the root (x, y, z) and pointed at the far end; dir = where it points
+  const lock = (parent, color, at, dir, len, w) => { const g = new THREE.SphereGeometry(1, 10, 8), P = g.attributes.position; for(let i = 0; i < P.count; i++){ const y = P.getY(i), t = Math.max(0, (y + .2) / 1.2); P.setX(i, P.getX(i) * (1 - t * .8)); P.setZ(i, P.getZ(i) * (1 - t * .8)); } g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat(color)), v = new THREE.Vector3(...dir).normalize(); m.scale.set(w, len / 2, w); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v); m.position.set(at[0] + v.x * len * .4, at[1] + v.y * len * .4, at[2] + v.z * len * .4); parent.add(m); return m; };
   const HOMEMADE = {
-    shark(){   // black coat, red tie, fedora: works behind the scenes
-      return townsfolk({face:'shark', skin:'#5d92b8', top:'#2a2f3a', leg:'#1d212a', shoe:'#14171d', arm:.48, muzzle:[[0, 1.27, .12, .62, .34, .56, '#edf3f6']]}, k => {
-        const shirt = wedge([[-.13, .4], [.13, .4], [0, .04]], .02, '#f4f1ea', k.body); shirt.position.set(0, .56, .315); shirt.rotation.x = -.2;
-        const tie = wedge([[-.045, .36], [.045, .36], [.06, .1], [0, .02], [-.06, .1]], .02, '#b8372f', k.body); tie.position.set(0, .56, .345); tie.rotation.x = -.2;
-        lapels(k, '#3d4454', .345); [.44, .34].forEach(y => blob(k.body, '#c9a463', .07, y, .36, .025, .025, .015));
-        const fin = wedge([[-.34, 0], [.26, 0], [-.26, .5]], .1, '#4a7ba0', k.body); fin.rotation.y = -Math.PI / 2; fin.position.set(0, 1.62, -.68); fin.rotation.x = 0;
-        const tail = wedge([[0, 0], [.46, .46], [.3, .04], [.38, -.3]], .09, '#4a7ba0', k.body); tail.position.set(.2, .5, -.42); tail.rotation.y = .5;
-        [-1, 1].forEach(s => { const f = wedge([[0, .1], [.34, -.06], [.05, -.16]], .07, '#4a7ba0', k.body); f.scale.x = s; f.position.set(s * .7, 1.42, -.06); f.rotation.y = s * .4; });
-        const hat = new THREE.Group(); k.body.add(hat); hat.position.set(.02, 2.02, -.02); hat.rotation.set(-.06, 0, -.1);
-        const brim = cyl(hat, .72, .74, .05, '#23272f', 0, 0, 0, {seg:36}); brim.scale.z = .9; cyl(hat, .4, .5, .3, '#23272f', 0, .16, 0, {seg:32}); blob(hat, '#23272f', 0, .3, 0, .4, .08, .4); cyl(hat, .485, .505, .1, '#b8372f', 0, .07, 0, {seg:32});
+    shark(){   // works behind the scenes: slate skin, long snout, gills and a scar, an open trench coat over a waistcoat
+      const SKIN = '#5b7180', DARK = '#445763', COAT = '#6b5a47', FOLD = '#7d6a54', HAT = '#3a3632';
+      return townsfolk({face:'shark', build:{leg:.26, torso:1.3, head:.78, slim:.88}, skin:SKIN, top:'#2f3338', sleeve:COAT, leg:'#26292e', shoe:'#17181b', arm:.62,
+        muzzle:[[0, 1.19, .16, .56, .25, .6, '#d5d6cf'], [0, 1.46, .2, .43, .22, .72, SKIN]]}, k => {
+        const T = k.trunk, H = k.head;
+        const shirt = wedge([[-.12, .42], [.12, .42], [0, .1]], .02, '#e6e0d2', T); shirt.position.set(0, .56, .315); shirt.rotation.x = -.2;
+        const tie = wedge([[-.04, .36], [.035, .37], [.05, .16], [.005, .08], [-.045, .16]], .02, '#8e3a30', T); tie.position.set(.01, .56, .34); tie.rotation.set(-.2, 0, .07);
+        [.6, .5, .4].forEach(y => blob(T, '#a98d5b', 0, y, .37, .02, .016, .012));
+        // the coat: a wide open shell round the back and sides, lapels, turned-up collar, belt ends
+        const coat = new THREE.Mesh(new THREE.LatheGeometry([[.54, .06], [.5, .3], [.44, .55], [.385, .8], [.3, .99]].map(q => new THREE.Vector2(...q)), 40, .5, Math.PI * 2 - 1), new THREE.MeshLambertMaterial({color:COAT, side:THREE.DoubleSide})); coat.scale.z = .88; T.add(coat);
+        [-1, 1].forEach(s => { const l = wedge([[.05, -.02], [.17, .4], [.35, .34], [.3, .2], [.34, .15]], .035, FOLD, T); l.scale.x = s; l.position.set(s * .02, .56, .35); l.rotation.set(-.2, s * .3, 0);
+          const c = wedge([[0, 0], [.32, .02], [.36, .24], [.06, .2]], .035, FOLD, T); c.scale.x = s; c.position.set(s * .07, .9, .27); c.rotation.y = s * .75;
+          const cuff = cyl(T, .118, .125, .07, FOLD, s * .52, .55, .02); cuff.rotation.z = s * .62;
+          // gills, side fins
+          [0, .1, .2].forEach(d => tube(H, '#37474f', [[s * .735, 1.62, .2 - d], [s * .752, 1.48, .16 - d], [s * .725, 1.34, .2 - d]], .02, {seg:8}));
+          const f = wedge([[0, .1], [.3, -.1], [.03, -.12]], .06, DARK, H); f.scale.x = s; f.position.set(s * .66, 1.4, -.4); f.rotation.y = s * .6;
+          blob(H, '#2b363d', s * .13, 1.51, .885, .03, .016, .02); });
+        tube(H, '#a9b6bb', [[.47, 1.84, .5], [.5, 1.74, .55], [.5, 1.52, .585], [.48, 1.45, .59]], .01, {seg:10});   // an old scar across one eye
+        const fin = wedge([[-.34, 0], [.26, 0], [-.3, .52]], .09, DARK, H); fin.rotation.y = -Math.PI / 2; fin.position.set(0, 1.5, -.7);
+        const tail = wedge([[0, 0], [.4, .44], [.27, .04], [.34, -.28]], .08, DARK, T); tail.position.set(.3, .3, -.5); tail.rotation.y = .5;
+        // fedora with a pinched crown, pulled down a little
+        const hat = new THREE.Group(); H.add(hat); hat.position.set(.01, 2.03, -.05); hat.rotation.set(.05, 0, -.06);
+        const brim = new THREE.Mesh(new THREE.LatheGeometry([[.44, .03], [.62, .0], [.8, .05], [.81, .075], [.62, .035], [.44, .07]].map(q => new THREE.Vector2(...q)), 40), mat(HAT)); brim.scale.z = .92; hat.add(brim);
+        const crown = cyl(hat, .4, .5, .34, HAT, 0, .19, 0, {seg:32}); crown.scale.z = 1.05; [-1, 1].forEach(s => blob(hat, HAT, s * .16, .36, 0, .22, .11, .38)); cyl(hat, .487, .51, .1, '#8e3a30', 0, .09, 0, {seg:32}).scale.z = 1.05;
       });
     },
-    sloth(){   // the fairy designer: mint dress, gauzy wings, flower crown
-      return townsfolk({face:'sloth', skin:'#9c7a59', top:'#a9d8c2', sleeve:'#8a6a4c', hand:'#8a6a4c', leg:'#8a6a4c', skirt:true, arm:.42, muzzle:[[0, 1.46, .13, .59, .46, .53, '#ecdcbe']]}, k => {
-        blob(k.body, '#4a342a', 0, 1.4, .665, .085, .06, .05);
-        cyl(k.body, .27, .3, .07, '#f7efe0', 0, .95, 0).scale.z = .86; cyl(k.body, .385, .395, .05, '#6fae93', 0, .62, 0, {seg:32}).scale.z = .86; blob(k.body, '#f3b8c4', .14, .64, .335, .06, .05, .035);
-        [-1, 1].forEach(s => { [[.55, .55, 1], [-.35, .4, .8]].forEach(([a, up, q]) => { const w = blob(k.body, '#d8f0f3', s * .52, .7 + up * .5, -.42, .42 * q, .2 * q, .025); w.rotation.set(0, s * .35, s * a); }); });
-        const C = ['#f3a9b8', '#fff4dc', '#f6d27c', '#d9b8e8'];
-        tube(k.body, '#7fae72', Array.from({length:14}, (_, i) => { const a = i / 14 * Math.PI * 2; return [Math.sin(a) * .53, 1.97, Math.cos(a) * .44]; }), .035, {closed:true, seg:48});
-        for(let i = 0; i < 11; i++){ const a = i / 11 * Math.PI * 2, x = Math.sin(a) * .54, z = Math.cos(a) * .45, f = new THREE.Group(); f.position.set(x, 1.99, z); f.rotation.y = a; k.body.add(f);
-          for(let p = 0; p < 5; p++){ const b = p / 5 * Math.PI * 2; blob(f, C[i % 4], Math.cos(b) * .055, Math.sin(b) * .055, .03, .045, .045, .025); } blob(f, i % 4 === 2 ? '#fff4dc' : '#f0b95a', 0, 0, .05, .032, .032, .025); }
-        [[-.1, .3], [.04, .1], [.16, -.3]].forEach(([x, r]) => { const t = blob(k.body, '#8a6a4c', x, 2.1, .12, .05, .14, .06); t.rotation.z = r; });
+    sloth(){   // the fairy designer, ten years on: long sage gown, shawl, dragonfly wings, a laurel crown
+      const FUR = '#7d6650', DARK = '#665240', GOWN = '#55705f', SHAWL = '#96605a';
+      return townsfolk({face:'sloth', build:{leg:.24, torso:1.28, head:.78, slim:.9}, skin:FUR, top:GOWN, sleeve:GOWN, hand:FUR, leg:DARK, arm:.4, muzzle:[[0, 1.44, .14, .56, .44, .52, '#dccbaa']]}, k => {
+        const T = k.trunk, H = k.head;
+        blob(H, '#3a2a22', 0, 1.4, .665, .085, .055, .05);
+        const gown = new THREE.Mesh(new THREE.LatheGeometry([[.6, -.02], [.57, .02], [.47, .25], [.38, .5], [.34, .62], [.36, .68]].map(q => new THREE.Vector2(...q)), 40), new THREE.MeshLambertMaterial({color:GOWN, side:THREE.DoubleSide})); gown.scale.z = .88; T.add(gown);
+        for(let i = 0; i < 9; i++){ const a = (i / 8 - .5) * 2.6; tube(T, '#47604f', [[Math.sin(a) * .36, .58, Math.cos(a) * .32], [Math.sin(a) * .47, .3, Math.cos(a) * .415], [Math.sin(a) * .59, .02, Math.cos(a) * .52]], .011, {seg:8}); }
+        cyl(T, .365, .37, .05, '#b7924f', 0, .62, 0, {seg:32}).scale.z = .88; blob(T, '#d9b26a', 0, .62, .325, .05, .04, .025);
+        // shawl over the shoulders, pinned at the front
+        const sh = new THREE.Mesh(new THREE.LatheGeometry([[.475, .72], [.43, .82], [.35, .92], [.25, 1.0]].map(q => new THREE.Vector2(...q)), 40), new THREE.MeshLambertMaterial({color:SHAWL, side:THREE.DoubleSide})); sh.scale.z = .86; T.add(sh);
+        for(let i = 0; i < 26; i++){ const a = i / 26 * Math.PI * 2; cyl(T, .008, .012, .07, SHAWL, Math.sin(a) * .475, .695, Math.cos(a) * .41, {seg:5}); }
+        blob(T, '#d9b26a', 0, .86, .345, .045, .036, .025);
+        // two pairs of slim wings
+        [-1, 1].forEach(s => [[.62, .86, 1.25], [.08, .66, 1.05]].forEach(([a, y, q]) => { const g = new THREE.Group(); g.position.set(s * .1, y, -.38); g.rotation.set(0, s * .3, s * a); T.add(g); const w = blob(g, '#cfe3dc', s * .5 * q, 0, 0, .52 * q, .15 * q, .014); w.rotation.z = 0; tube(g, '#8fb0a4', [[0, 0, .012], [s * .5 * q, .015, .018], [s * .98 * q, 0, .01]], .01, {seg:8}); }));
+        // shaggy cheeks and fringe
+        [-1, 1].forEach(s => { [[.66, 1.72, .12, .34], [.7, 1.56, .1, .38], [.69, 1.4, .08, .36], [.6, 1.24, .1, .3]].forEach(([x, y, z, l]) => { lock(H, DARK, [s * x, y, z], [s * .45, -1, .05], l, .1); lock(H, FUR, [s * (x - .02), y - .04, z - .24], [s * .55, -1, -.1], l, .11); });
+          blob(H, '#d9b26a', s * .78, 1.12, .12, .03, .045, .03); });
+        [[-.34, -.5], [-.17, -.32], [0, .1], [.17, .42], [.34, .55]].forEach(([x, d]) => lock(H, DARK, [x, 2.08, .32], [d, -.55, .55], .3, .09));
+        // laurel, with only a few small flowers
+        for(let i = 0; i < 22; i++){ const a = i / 22 * Math.PI * 2, l = blob(H, i % 2 ? '#7d9260' : '#5f7a4d', Math.sin(a) * .575, 2.0 + (i % 2 ? .035 : -.02), Math.cos(a) * .47, .085, .035, .02); l.rotation.set(0, a, i % 2 ? .5 : -.35); }
+        [[-.75, '#e9dcc0'], [-.45, '#d79a92'], [.62, '#e9dcc0']].forEach(([a, c]) => { const f = new THREE.Group(); f.position.set(Math.sin(a) * .6, 2.02, Math.cos(a) * .49); f.rotation.y = a; H.add(f); for(let p = 0; p < 5; p++){ const b = p / 5 * Math.PI * 2; blob(f, c, Math.cos(b) * .05, Math.sin(b) * .05, .03, .042, .042, .02); } blob(f, '#c79a4e', 0, 0, .05, .028, .028, .02); });
       });
     },
-    pippin(){   // the art director from the mentor's own pixel game: red curls, round glasses, green tunic
-      return townsfolk({face:'pippin', skin:'#f1bb93', top:'#87913b', leg:'#5b4630', shoe:'#3f3022', arm:.5}, k => {
-        blob(k.body, '#e8a27c', 0, 1.43, .61, .07, .06, .06);
-        [-1, 1].forEach(s => { const r = new THREE.Mesh(new THREE.TorusGeometry(.225, .024, 10, 36), mat('#2a2426')); r.position.set(s * .27, 1.55, .625); r.rotation.y = s * .2; k.body.add(r);
-          const e = blob(k.body, '#e9ae85', s * .75, 1.48, 0, .1, .14, .08); e.rotation.z = s * -.3; });
-        tube(k.body, '#2a2426', [[-.05, 1.57, .66], [0, 1.59, .68], [.05, 1.57, .66]], .02);
-        cyl(k.body, .28, .31, .08, '#f0e2c0', 0, .95, 0).scale.z = .86; cyl(k.body, .435, .44, .07, '#6b4a2e', 0, .52, 0, {seg:32}).scale.z = .85; box(k.body, .11, .09, .03, '#e0b04a', 0, .52, .385);
-        const curls = ['#d9531f', '#e66a2c', '#c5431b'];
-        for(let i = 0; i < 74; i++){ const y = 1 - (i + .5) / 74 * 1.15, r = Math.sqrt(1 - y * y), a = i * 2.39996, x = Math.sin(a) * r, z = Math.cos(a) * r;
-          const Y = 1.62 + y * .56; if(z > .25 && Y < 1.94) continue; sphere(k.body, .17 + (i % 3) * .025, curls[i % 3], x * .76, Y, z * .6 - .06, {ws:12, hs:8}); }
-        const pen = new THREE.Group(); pen.position.set(.86, 1.62, .34); pen.rotation.set(1.2, 0, -.25); k.body.add(pen); cyl(pen, .03, .03, .42, '#f2bd45', 0, 0, 0, {seg:8}); cyl(pen, .008, .03, .08, '#f3dcb6', 0, .25, 0, {seg:8}); cyl(pen, .031, .031, .05, '#e58a92', 0, -.23, 0, {seg:8});
+    pippin(){   // the art director from the mentor's own pixel game: red curls, round glasses, green tunic, a satchel of brushes
+      const SKIN = '#e0aa84', TUNIC = '#6f7a38', EDGE = '#57602b', LEATHER = '#6a4a31', LINEN = '#ddcfae';
+      return townsfolk({face:'pippin', build:{leg:.24, torso:1.28, head:.78, slim:.88}, skin:SKIN, top:TUNIC, sleeve:LINEN, hand:SKIN, leg:'#4d3f30', shoe:'#3a2c20', arm:.5}, k => {
+        const T = k.trunk, H = k.head;
+        blob(H, '#cf8f6c', 0, 1.41, .62, .065, .07, .085);
+        [-1, 1].forEach(s => { const r = new THREE.Mesh(new THREE.TorusGeometry(.19, .018, 10, 36), mat('#2a2426')); r.position.set(s * .265, 1.55, .645); r.rotation.y = s * .2; H.add(r); tube(H, '#2a2426', [[s * .45, 1.57, .6], [s * .66, 1.58, .4], [s * .76, 1.56, .08]], .014, {seg:8});
+          const e = blob(H, '#d79d78', s * .76, 1.47, 0, .09, .15, .08); e.rotation.z = s * -.3;
+          const cuff = cyl(T, .12, .126, .08, '#c6b690', s * .46, .52, .02); cuff.rotation.z = s * .5; const boot = cyl(k.root, .15, .14, .2, '#3a2c20', s * .17, .2, 0); boot.scale.z = 1.05; });
+        tube(H, '#2a2426', [[-.08, 1.57, .69], [0, 1.6, .705], [.08, 1.57, .69]], .015);
+        // sleeveless tunic with a flared hem, laced collar, belt
+        const hem = new THREE.Mesh(new THREE.LatheGeometry([[.5, .1], [.47, .3], [.425, .5]].map(q => new THREE.Vector2(...q)), 40), new THREE.MeshLambertMaterial({color:TUNIC, side:THREE.DoubleSide})); hem.scale.z = .87; T.add(hem);
+        tube(T, EDGE, Array.from({length:20}, (_, i) => { const a = i / 20 * Math.PI * 2; return [Math.sin(a) * .5, .11, Math.cos(a) * .435]; }), .02, {closed:true, seg:48});
+        [-1, 1].forEach(s => { const cap = blob(T, EDGE, s * .3, .86, .02, .125, .1, .13); cap.rotation.z = s * -.5; const c = wedge([[0, 0], [.2, .02], [.24, .15], [.02, .14]], .03, LINEN, T); c.scale.x = s; c.position.set(s * .03, .87, .29); c.rotation.set(-.25, s * .6, 0); });
+        [.8, .73, .66].forEach(y => { tube(T, LINEN, [[-.05, y, .33 + (.8 - y) * .3], [.05, y + .05, .325 + (.8 - y) * .3]], .01, {seg:4}); tube(T, LINEN, [[.05, y, .33 + (.8 - y) * .3], [-.05, y + .05, .325 + (.8 - y) * .3]], .01, {seg:4}); });
+        cyl(T, .435, .44, .07, LEATHER, 0, .49, 0, {seg:32}).scale.z = .87; roundBox(.12, .09, .04, .018, '#b98f45', T, 0, .49, .39);
+        // satchel: strap across the chest, bag on the hip with brushes and a rolled drawing
+        tube(T, LEATHER, [[-.25, .96, .16], [-.14, .82, .31], [.08, .64, .4], [.3, .5, .37], [.47, .4, .2]], .026, {seg:24}); tube(T, LEATHER, [[-.25, .96, .16], [-.2, .94, -.2], [.1, .7, -.38], [.4, .46, -.2], [.5, .38, .06]], .026, {seg:24});
+        const bag = new THREE.Group(); bag.position.set(.52, .26, .14); bag.rotation.y = 1.15; T.add(bag); roundBox(.36, .27, .15, .06, LEATHER, bag); roundBox(.38, .15, .17, .06, '#7d5a3d', bag, 0, .08, .01); roundBox(.05, .06, .03, .014, '#b98f45', bag, 0, .01, .1);
+        [[-.1, .16, '#c9a463'], [-.03, .22, '#8e3a30'], [.05, .18, '#c9a463']].forEach(([x, h, c], i) => { cyl(bag, .012, .012, h + .1, c, x, .13 + h / 2, -.02, {seg:6}); blob(bag, i === 1 ? '#3b4a5a' : '#4a3426', x, .2 + h, -.02, .02, .04, .02); }); cyl(bag, .035, .035, .34, '#ece2c8', .12, .22, -.03, {seg:10});
+        // curls: smaller and more of them, in quieter reds
+        const curls = ['#a8431f', '#bd5426', '#8f361b'];
+        for(let i = 0; i < 118; i++){ const y = 1 - (i + .5) / 118 * 1.25, r = Math.sqrt(1 - y * y), a = i * 2.39996, x = Math.sin(a) * r, z = Math.cos(a) * r;
+          const Y = 1.62 + y * .52; if(z > .22 && Y < 1.93) continue; sphere(H, .115 + (i * 7 % 5) * .016, curls[i % 3], x * .75, Y, z * .6 - .05, {ws:10, hs:7}); }
+        [[-.3, 1.93, .57, .1], [-.14, 1.96, .6, .09], [.06, 1.95, .61, .1], [.24, 1.92, .59, .085]].forEach(([x, y, z, r], i) => sphere(H, r, curls[(i + 1) % 3], x, y, z, {ws:10, hs:7}));
+        const pen = new THREE.Group(); pen.position.set(.84, 1.62, .28); pen.rotation.set(1.25, 0, -.2); H.add(pen); cyl(pen, .024, .024, .4, '#c99a3f', 0, 0, 0, {seg:8}); cyl(pen, .006, .024, .07, '#e6cfa6', 0, .235, 0, {seg:8});
       });
     },
-    'monkey-mentor'(){   // creative lead: straw hat, olive jacket, scarf
-      const FUR = '#9a6240', SKIN = '#f0c39c';
-      return townsfolk({face:'monkey', skin:FUR, top:'#66744f', hand:SKIN, leg:'#4a4238', shoe:'#8d6a45', arm:.5, muzzle:[[-.22, 1.58, .15, .35, .33, .52, SKIN], [.22, 1.58, .15, .35, .33, .52, SKIN], [0, 1.29, .17, .48, .29, .55, SKIN]]}, k => {
-        [-1, 1].forEach(s => { blob(k.body, FUR, s * .8, 1.5, -.02, .23, .25, .12); blob(k.body, SKIN, s * .82, 1.5, .06, .15, .17, .08); });
-        blob(k.body, '#c98a68', 0, 1.42, .69, .06, .04, .04);
-        tube(k.body, FUR, [[0, .42, -.32], [.25, .3, -.6], [.6, .42, -.62], [.7, .72, -.55], [.56, .84, -.5], [.48, .7, -.5]], .05, {seg:32});
-        const shirt = wedge([[-.12, .4], [.12, .4], [0, .1]], .02, '#f1e7d0', k.body); shirt.position.set(0, .56, .315); shirt.rotation.x = -.2; lapels(k, '#7c8b62', .335);
-        tube(k.body, '#c8563c', Array.from({length:12}, (_, i) => { const a = i / 12 * Math.PI * 2; return [Math.sin(a) * .29, .95, Math.cos(a) * .25]; }), .065, {closed:true, seg:36}); const knot = wedge([[-.06, 0], [.06, 0], [.1, -.26], [-.03, -.24]], .04, '#c8563c', k.body); knot.position.set(.1, .92, .31); knot.rotation.z = .12;
-        const hat = new THREE.Group(); k.body.add(hat); hat.position.set(0, 2.14, -.04); hat.rotation.set(-.1, 0, -.05);
-        const cone = new THREE.Mesh(new THREE.LatheGeometry([[.98, -.12], [.96, -.08], [.6, .1], [.3, .26], [.08, .38], [0, .4]].map(q => new THREE.Vector2(...q)), 40), new THREE.MeshLambertMaterial({color:'#dcb871', side:THREE.DoubleSide})); hat.add(cone);
-        [[.97, -.1], [.72, .035], [.45, .185]].forEach(([r, y]) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, .014, 6, 44), mat('#b98f4c')); t.rotation.x = Math.PI / 2; t.position.y = y + .004; hat.add(t); });
+    'monkey-mentor'(){   // creative lead: weathered straw hat, field jacket, scarf, grey in the beard
+      const FUR = '#7a4f38', DARK = '#5e3b2a', SKIN = '#d6a582', COAT = '#59624a', FOLD = '#6b7559', RED = '#a4493a';
+      return townsfolk({face:'monkey', build:{leg:.24, torso:1.28, head:.78, slim:.9}, skin:FUR, top:'#cdbd9b', sleeve:COAT, hand:SKIN, leg:'#4b4338', shoe:'#5b4330', arm:.6, muzzle:[[-.2, 1.62, .15, .33, .27, .52, SKIN], [.2, 1.62, .15, .33, .27, .52, SKIN], [0, 1.27, .2, .43, .26, .58, SKIN]]}, k => {
+        const T = k.trunk, H = k.head;
+        [-1, 1].forEach(s => { blob(H, FUR, s * .8, 1.52, -.04, .19, .22, .1); blob(H, SKIN, s * .82, 1.52, .03, .12, .15, .07); blob(H, '#4a2f25', s * .05, 1.43, .765, .022, .014, .014);
+          // sideburns
+          [[.6, 1.5, .34, .3], [.58, 1.34, .36, .3], [.48, 1.2, .4, .28]].forEach(([x, y, z, l], i) => lock(H, i % 2 ? FUR : DARK, [s * x, y, z], [s * .25, -1, .15], l, .09));
+          const l = wedge([[.04, .02], [.16, .4], [.33, .35], [.28, .22], [.32, .17]], .035, FOLD, T); l.scale.x = s; l.position.set(s * .02, .54, .35); l.rotation.set(-.2, s * .3, 0);
+          roundBox(.2, .17, .05, .024, FOLD, T, s * .33, .34, .36).rotation.y = s * .72; roundBox(.21, .055, .06, .024, COAT, T, s * .335, .42, .37).rotation.y = s * .72;
+          const cuff = cyl(T, .118, .125, .08, FOLD, s * .5, .56, .02); cuff.rotation.z = s * .6; });
+        coatShell(T, COAT, [[.49, .14], [.47, .32], [.43, .55], [.385, .8], [.3, .99]], .42);
+        cyl(T, .425, .435, .06, '#5b4330', 0, .46, 0, {seg:32}).scale.z = .86; roundBox(.1, .085, .04, .018, '#c2a05c', T, 0, .46, .375);
+        // goatee, a little grey
+        [[-.12, '#8a7362'], [0, '#b5a797'], [.12, '#8a7362'], [-.06, '#a09080'], [.06, '#a09080']].forEach(([x, c], i) => lock(H, c, [x, 1.05, .6 - (i > 2 ? .06 : 0)], [x * .4, -1, .25], .26, .07));
+        tube(T, RED, Array.from({length:12}, (_, i) => { const a = i / 12 * Math.PI * 2; return [Math.sin(a) * .29, .95 - Math.max(0, Math.cos(a)) * .05, Math.cos(a) * .27]; }), .062, {closed:true, seg:36}); [[.06, .36, .12], [.14, .28, .3]].forEach(([x, l, t]) => { const w = wedge([[-.055, 0], [.055, 0], [.08, -l], [-.06, -l + .03]], .025, RED, T); w.position.set(x, .9, .345); w.rotation.set(-.1, 0, t); });
+        tube(T, FUR, [[0, .42, -.32], [.25, .2, -.62], [.62, .28, -.66], [.74, .58, -.58], [.6, .7, -.52], [.52, .58, -.52]], .045, {seg:32});
+        const hat = new THREE.Group(); H.add(hat); hat.position.set(0, 2.1, -.06); hat.rotation.set(.02, 0, -.09);
+        hat.add(new THREE.Mesh(new THREE.LatheGeometry([[.98, -.1], [.96, -.06], [.6, .09], [.3, .24], [.08, .36], [0, .38]].map(q => new THREE.Vector2(...q)), 40), new THREE.MeshLambertMaterial({color:'#bf9f62', side:THREE.DoubleSide})));
+        [[.97, -.08], [.8, -.0], [.62, .085], [.45, .17], [.28, .255]].forEach(([r, y]) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, .012, 6, 44), mat('#94753f')); t.rotation.x = Math.PI / 2; t.position.y = y + .004; hat.add(t); });
+        for(let i = 0; i < 14; i++){ const a = i / 14 * Math.PI * 2; tube(hat, '#94753f', [[Math.sin(a) * .1, .36, Math.cos(a) * .1], [Math.sin(a) * .6, .1, Math.cos(a) * .6], [Math.sin(a) * .96, -.055, Math.cos(a) * .96]], .007, {seg:6}); }
       });
     },
-    dragon(){   // the handsome one: silver hair, golden horns, a well-cut black coat
-      const GOLD = '#d9a93c', HAIR = '#cdd2e4', SKIN = '#f093aa', DARK = '#dd6f8c', INK = '#23202e';
-      return townsfolk({face:'dragon', skin:SKIN, top:INK, leg:'#2f2b3d', shoe:'#17151f', arm:.45, muzzle:[[0, 1.27, .16, .43, .24, .54, '#f7aabd']]}, k => {
-        [-1, 1].forEach(s => { blob(k.body, '#b34f6b', s * .13, 1.38, .655, .035, .022, .02);
-          tube(k.body, GOLD, [[s * .44, 1.96, .02], [s * .66, 2.12, -.02], [s * .84, 2.16, -.12], [s * .95, 2.3, -.22]], .07); const tip = new THREE.Mesh(new THREE.ConeGeometry(.07, .2, 10), mat('#f3dca0')); tip.position.set(s * 1.0, 2.38, -.27); tip.rotation.set(-.5, 0, s * -.45); k.body.add(tip);
-          const ear = wedge([[0, -.12], [.42, .16], [.36, -.04], [.3, -.16], [.04, -.22]], .05, DARK, k.body); ear.scale.x = s; ear.position.set(s * .68, 1.56, -.08); ear.rotation.y = s * .35;
-          const wing = wedge([[0, 0], [.3, .5], [.82, .62], [.7, .34], [.78, .12], [.54, .1], [.5, -.14], [.28, -.04]], .04, DARK, k.body); wing.scale.x = s; wing.position.set(s * .22, .7, -.4); wing.rotation.y = s * .3;
-          const col = wedge([[0, 0], [.34, .1], [.44, .34], [.16, .22]], .04, '#38334a', k.body); col.scale.x = s; col.position.set(s * .08, .82, .3); col.rotation.y = s * .5; });
-        const shirt = wedge([[-.13, .4], [.13, .4], [0, .04]], .02, '#f3f0f6', k.body); shirt.position.set(0, .56, .315); shirt.rotation.x = -.2; lapels(k, '#3a354c', .335); blob(k.body, GOLD, .2, .72, .365, .035, .035, .02); blob(k.body, GOLD, .04, .46, .365, .025, .025, .015);
-        // hair: a cap at the back, a long fringe swept across the forehead
-        blob(k.body, HAIR, 0, 1.72, -.17, .74, .5, .56);
-        [[-.5, 1.93, .34, .16, .3, .95], [-.3, 2.02, .4, .17, .36, 1.12], [-.04, 2.04, .42, .18, .42, 1.25], [.24, 2.0, .38, .17, .4, 1.0], [.48, 1.86, .3, .15, .34, .62], [.63, 1.66, .2, .1, .3, .24], [-.64, 1.74, .18, .1, .26, -.18]].forEach(([x, y, z, w, l, a]) => { const h = blob(k.body, HAIR, x, y, z, w, l, .17); h.rotation.set(-.25, 0, a); });
-        tube(k.body, SKIN, [[0, .42, -.3], [.3, .3, -.62], [.72, .36, -.6], [.86, .66, -.5]], .075, {seg:24}); const spade = wedge([[-.14, 0], [0, .28], [.14, 0], [0, .06]], .05, GOLD, k.body); spade.position.set(.88, .7, -.48); spade.rotation.z = -.2;
+    dragon(){   // the handsome one: swept silver hair, long horns, a black coat with a high collar over a wine waistcoat
+      const GOLD = '#c79a3c', HAIR = '#c3c8d8', SHADE = '#a4aabf', SKIN = '#f093aa', DARK = '#dd6f8c', INK = '#24212c', FOLD = '#393446';
+      return townsfolk({face:'dragon', build:{leg:.32, torso:1.32, head:.76, slim:.86}, skin:SKIN, top:'#5a2b3c', sleeve:INK, leg:'#26232d', shoe:'#17151c', arm:.56, muzzle:[[0, 1.28, .17, .38, .22, .62, '#f7aabd']]}, k => {
+        const T = k.trunk, H = k.head;
+        const shirt = wedge([[-.12, .42], [.12, .42], [0, .14]], .02, '#efeaf0', T); shirt.position.set(0, .56, .315); shirt.rotation.x = -.2; blob(T, GOLD, 0, .9, .3, .035, .035, .025);
+        [.62, .52, .42].forEach(y => blob(T, GOLD, 0, y, .37, .02, .016, .012)); tube(T, GOLD, [[.03, .52, .375], [.12, .45, .385], [.22, .5, .35]], .009, {seg:10});
+        coatShell(T, INK, [[.57, -.02], [.52, .25], [.44, .55], [.385, .8], [.3, .99]]);
+        [-1, 1].forEach(s => { const l = wedge([[.05, -.06], [.16, .4], [.36, .36], [.3, .2], [.35, .14]], .035, FOLD, T); l.scale.x = s; l.position.set(s * .02, .56, .35); l.rotation.set(-.2, s * .3, 0);
+          const c = wedge([[0, 0], [.32, .02], [.42, .3], [.08, .2]], .035, FOLD, T); c.scale.x = s; c.position.set(s * .08, .9, .26); c.rotation.y = s * .75;
+          const cuff = cyl(T, .118, .126, .06, GOLD, s * .49, .57, .02); cuff.rotation.z = s * .56;
+          blob(H, '#b34f6b', s * .11, 1.39, .7, .026, .016, .02);
+          // horns sweep up and back
+          tube(H, GOLD, [[s * .42, 1.98, .06], [s * .62, 2.2, -.04], [s * .72, 2.42, -.22], [s * .7, 2.62, -.46]], .062, {seg:18}); lock(H, '#ecd79c', [s * .7, 2.6, -.44], [s * -.03, .62, -.75], .26, .06); [[.56, 2.13, .0], [.665, 2.29, -.1], [.715, 2.44, -.24]].forEach(([x, y, z]) => blob(H, '#a87f2c', s * x, y, z, .07, .02, .07));
+          const ear = wedge([[0, -.1], [.46, .12], [.36, -.06], [.32, -.18], [.04, -.2]], .05, DARK, H); ear.scale.x = s; ear.position.set(s * .66, 1.56, -.14); ear.rotation.y = s * .55;
+          const wing = wedge([[0, 0], [.34, .56], [.94, .7], [.78, .36], [.84, .08], [.58, .08], [.52, -.2], [.28, -.06]], .035, DARK, T); wing.scale.x = s; wing.position.set(s * .22, .66, -.42); wing.rotation.y = s * .35; });
+        // hair combed back from the forehead, one strand loose
+        blob(H, HAIR, 0, 1.76, -.2, .72, .48, .54);
+        [-.5, -.34, -.17, 0, .17, .34, .5].forEach((x, i) => lock(H, i % 2 ? SHADE : HAIR, [x * .95, 1.96 - Math.abs(x) * .16, .47], [x * .5 + .3, .62, -.75], .78, .18));
+        [-1, 1].forEach(s => [[.68, 1.86, .1], [.71, 1.7, -.06], [.68, 1.52, -.24]].forEach(([x, y, z], i) => lock(H, i % 2 ? SHADE : HAIR, [s * x, y, z], [s * .15, -.75, -.6], .46, .12)));
+        lock(H, HAIR, [.1, 2.04, .5], [.42, -.75, .3], .42, .055);
+        tube(T, SKIN, [[0, .36, -.32], [.3, .18, -.66], [.76, .2, -.66], [.92, .5, -.56]], .06, {seg:24}); const spade = wedge([[-.12, 0], [0, .28], [.12, 0], [0, .06]], .04, GOLD, T); spade.position.set(.94, .54, -.54); spade.rotation.z = -.2;
       });
     }
   };
   Object.keys(HOMEMADE).forEach(k => Object.defineProperty(petLib, k, {configurable:true, get(){ const v = Promise.resolve().then(HOMEMADE[k]); Object.defineProperty(petLib, k, {value:v}); return v; }}));
-  const loadPet = key => petLib[key] || (petLib[key] = loadGLB('pets/animal-' + key));
+  /* Fur colours of the animals a player can pick, so no two look alike. The Kenney pets share one palette picture; the fur of each is
+     one 32 x 128 swatch of it (x, y), a gradient from light to dark, repainted here. After a change run tools/make_pet_icons.py for the small pictures. */
+  const COATS = {
+    monkey: {at:[160, 256], from:'#a06a4a', to:'#5c3524'},
+    beaver: {at:[160, 256], from:'#6fb6dc', to:'#2f6a9c'},
+    parrot: {at:[96, 128], from:'#7ccf5c', to:'#2f8a48'},
+    bunny:  {at:[160, 256], from:'#fffaf2', to:'#cfc3cc'}
+  };
+  function wearCoat(g, c){
+    const done = new Map();
+    g.scene.traverse(o => { if(!o.isMesh || !o.material.map) return; const old = o.material;
+      if(!done.has(old)){ const im = old.map.image, cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const x = cv.getContext('2d'), k = im.width / 512; x.drawImage(im, 0, 0);
+        const y0 = c.at[1] * k, gr = x.createLinearGradient(0, y0, 0, y0 + 128 * k); gr.addColorStop(0, c.from); gr.addColorStop(1, c.to); x.fillStyle = gr; x.fillRect(c.at[0] * k, y0, 32 * k, 128 * k);
+        const t = new THREE.CanvasTexture(cv), m = old.clone(); ['flipY', 'encoding', 'wrapS', 'wrapT', 'magFilter', 'minFilter'].forEach(q => { t[q] = old.map[q]; }); m.map = t; done.set(old, m); }
+      o.material = done.get(old); });
+    return g;
+  }
+  const loadPet = key => petLib[key] || (petLib[key] = loadGLB('pets/animal-' + key).then(g => COATS[key] ? wearCoat(g, COATS[key]) : g));
   const PAIR_PLAN = {TOP:['giraffe','cow','penguin'], A:['beaver','parrot'], B:['fox','monkey','panda'], C:['elephant','bunny']};
   function animalInfo(key){
     const s = SKILLS.find(s => s.animal === key); if(s) return {name:s.name, skill:s.skill, line:s.line};
@@ -2338,6 +2432,8 @@ function build3D(){
 
   /* ================= 登船面試：interview game ================= */
   const IV = window.ARK_INTERVIEW || null;
+  // "|" in a role marks where the name tag may break onto a new line; everywhere else the text stays together
+  ((IV && IV.mentors) || []).forEach(m => { m.roleParts = m.role.split('|'); m.role = m.roleParts.join(''); });
   if(IV) $('#chNeed').textContent = Math.min(IV.minMentors || IV.mentors.length, IV.mentors.length);
   const game = {active:false, built:false, scene:null, camera:null, mentors:[], player:null, done:{}, answers:{}, vars:{}, nick:'', skill:null, current:null, typing:null, tap:null, media:{}, openedAt:0, still:''};
   const fillText = str => String(str || '').replace(/\{(\w+)\}/g, (all, k) => k === 'nick' ? game.nick : game.vars[k] != null ? game.vars[k] : all);
@@ -2405,7 +2501,7 @@ function build3D(){
   /* The interview happens on the quay beside the moored ark, looked down on at a slant: the ship runs from lower left to upper right
      behind a row of mentors, each at a desk of their own. Same outline and colours as the broadcast ark, seen from outside.
      x runs along the ship, z out towards the road; the mentors stand at z 0. */
-  const VIEW = {turn:THREE.MathUtils.degToRad(27), tilt:THREE.MathUtils.degToRad(32), fov:16, gap:4.05};
+  const VIEW = {turn:THREE.MathUtils.degToRad(27), tilt:THREE.MathUtils.degToRad(32), fov:5, gap:4.05};
   function buildDock(S0){
     S0.background = new THREE.Color('#2b6783');
     S0.add(new THREE.HemisphereLight('#f4f3ff', '#a08c80', .8));
@@ -2493,7 +2589,7 @@ function build3D(){
       const hitBox = new THREE.Mesh(new THREE.BoxGeometry(2.9, 3, 2.6), new THREE.MeshBasicMaterial({visible:false}));
       hitBox.position.set(x, 1.5, .7); hitBox.userData.mentor = m.id; S.add(hitBox);
       const pa = makeAnimal(g, m.animal);
-      const o = {m, wrap:roomA.wrap, anim:roomA.anim, x, happy, hitBox, tag:game.deskAt(x), bust:pa.wrap, face:faceKit(pa.wrap, m.id), frames:{}};
+      const o = {m, wrap:roomA.wrap, anim:roomA.anim, x, happy, hitBox, tag:game.deskAt(x), bust:pa.wrap, face:faceKit(pa.wrap, FACES[m.animal] ? m.animal : m.id), frames:{}};
       if(o.face) o.face('normal', false); o.frames.normal = renderPortrait(o.bust);
       game.mentors.push(o);
     }
@@ -2505,7 +2601,7 @@ function build3D(){
     const ring = new THREE.Mesh(new THREE.RingGeometry(1.12, 1.32, 48), new THREE.MeshBasicMaterial({color:'#ff7a2f'})); ring.rotation.x = -Math.PI / 2; ring.position.set(1.9, .04, 5.7); S.add(ring); game.ring = ring;
     const cam = new THREE.PerspectiveCamera(VIEW.fov, 1, 10, 400);
     game.scene = S; game.camera = cam; game.built = true;
-    $('#vnHots').innerHTML = game.mentors.map(o => `<button type="button" class="hot" data-id="${o.m.id}" style="--c:${o.m.color}"><span>${esc(o.m.role)}</span><i aria-hidden="true">✓</i></button>`).join('');
+    $('#vnHots').innerHTML = game.mentors.map(o => `<button type="button" class="hot" data-id="${o.m.id}" style="--c:${o.m.color}"><span>${o.m.roleParts.map(esc).join('<wbr>')}</span><i aria-hidden="true">✓</i></button>`).join('');
   }
   async function placePlayer(){
     if(game.player){ game.scene.remove(game.player.wrap); game.player = null; }
@@ -2520,9 +2616,11 @@ function build3D(){
   }
   // far away with a narrow lens, so the slanted view stays almost free of perspective. The frame always holds the whole row
   function aimCamera(w, h){
-    const cam = game.camera, asp = w / h, row = (game.mentors.length - 1) * VIEW.gap * Math.cos(VIEW.turn) + 5.6, tall = Math.max(asp > 1.9 ? 13.2 : 15, row / asp), dist = tall / 2 / Math.tan(THREE.MathUtils.degToRad(VIEW.fov / 2));
-    const at = new THREE.Vector3(.3, 1.3, asp < .9 ? .8 : 0), c = Math.cos(VIEW.tilt);
-    cam.aspect = asp; cam.near = dist * .4; cam.far = dist * 3; cam.position.set(at.x - Math.sin(VIEW.turn) * c * dist, at.y + Math.sin(VIEW.tilt) * dist, at.z + Math.cos(VIEW.turn) * c * dist); cam.lookAt(at);
+    // phones look along the quay at a steeper slant: the mentors step up the screen, so their name tags have room and never cover each other
+    const cam = game.camera, asp = w / h, tallScreen = asp < .9, phone = tallScreen || h < 500, turn = tallScreen ? THREE.MathUtils.degToRad(50) : phone ? THREE.MathUtils.degToRad(38) : VIEW.turn;
+    const row = (game.mentors.length - 1) * VIEW.gap * Math.cos(turn) + (tallScreen ? 3.9 : 5.6), tall = Math.max(phone && !tallScreen ? 12.4 : 15, row / asp), dist = tall / 2 / Math.tan(THREE.MathUtils.degToRad(VIEW.fov / 2));
+    const at = new THREE.Vector3(tallScreen ? .45 : .3, phone && !tallScreen ? 1.6 : 1.3, tallScreen ? .8 : 0), c = Math.cos(VIEW.tilt);
+    cam.aspect = asp; cam.near = dist * .4; cam.far = dist * 3; cam.position.set(at.x - Math.sin(turn) * c * dist, at.y + Math.sin(VIEW.tilt) * dist, at.z + Math.cos(turn) * c * dist); cam.lookAt(at);
     cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   }
   function updateGame(dt){
@@ -2550,7 +2648,7 @@ function build3D(){
     game.tap = null; if($('#vnDialog').hidden) game.openedAt = performance.now();
     $('#vnDialog').hidden = false; stage.classList.add('talking'); $('#vnHots').hidden = true; $('#vnHint').hidden = true; $('#vnFinish').hidden = true;
         $('#vnDialog').style.setProperty('--c', m.color);
-    $('#vnName').textContent = m.role; $('#vnCourse').textContent = m.catch || '';
+    $('#vnName').innerHTML = m.roleParts.map(esc).join('<wbr>'); $('#vnCourse').textContent = m.catch || '';
     $('#vnStep').textContent = game.step || '';
     $('#vnTag').hidden = !extra.tag; $('#vnTag').textContent = fillText(extra.tag || '');
     const pic = extra.pic; $('#vnPic').hidden = !pic;
@@ -2590,7 +2688,7 @@ function build3D(){
     next();
   }
   /* a full-screen clip in the middle of a talk; if it can't play, a tap tries once more, then a tap skips it */
-  function playVideo(src, then, skip){   // skip: a tap may end the clip early
+  function playVideo(src, then, skip){   // skip: a closing clip, in a small window over the quay; a tap may end it early
     const box = $('#vnVideo'), v = $('#vnVid'), msg = $('#vnVidMsg'); let tries = 0, timer = 0, over = false;
     const close = () => { over = true; clearTimeout(timer); v.onended = v.onerror = v.onplaying = v.ontimeupdate = box.onclick = null; document.removeEventListener('visibilitychange', wake); v.pause(); v.removeAttribute('src'); v.load(); box.hidden = true; game.stopVideo = null; };
     const end = () => { if(over) return; close(); then(); };
@@ -2606,7 +2704,7 @@ function build3D(){
     };
     v.onended = end; v.onerror = fail; v.ontimeupdate = () => { if(v.currentTime > 0){ clearTimeout(timer); msg.textContent = ''; box.onclick = skip ? () => { snd('tap'); end(); } : null; v.ontimeupdate = null; } };
     document.addEventListener('visibilitychange', wake);
-    box.classList.toggle('whole', !!skip); box.hidden = false; game.stopVideo = close; load();
+    box.classList.toggle('framed', !!skip); if(game.current) box.style.setProperty('--c', game.current.m.color); box.hidden = false; game.stopVideo = close; load();
   }
   // fetch a mentor's clips and pictures while the talk is still warming up
   async function preload(m){
