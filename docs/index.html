@@ -141,6 +141,15 @@ body.mode-screen .sc-logo{display:block}
   .panel{top:auto;width:100%;height:min(52vh,520px);border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(105%);padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
   .panel h2{font-size:24px}
 }
+/* phones held sideways: the panel stays at the side at any width, so there is room to read */
+@media (max-height:500px) and (orientation:landscape){
+  .panel{top:0;bottom:0;height:auto;width:min(56%,420px);border-top:0;border-left:1px solid var(--line);border-radius:0;padding-top:10px;padding-bottom:8px}
+  .panel:not(.open){transform:translateX(105%)}
+  .panel h2{font-size:20px;margin-top:2px}
+  .panel-body{margin-top:8px}
+  .panel-nav{padding-top:8px;margin-top:6px}
+}
+body.mode-cabins .qr-card{display:none}
 
 /* voyage, picker, route, editor */
 .voyage{position:absolute;left:12px;top:12px;max-width:min(420px,calc(100% - 24px));background:rgba(10,29,43,.78);border:1px solid var(--line);border-radius:12px;padding:8px 12px;pointer-events:none}
@@ -312,6 +321,26 @@ body.in-result #vnIntro{display:none}
 .c-card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-weight:700}
 .c-card .btn{justify-content:center;text-decoration:none}
 .c-card .btn:disabled{opacity:.55;cursor:not-allowed}
+/* after the form: two steps tick themselves off, the third (Discord) is lit and waiting */
+.c-pet{justify-self:center;width:72px;height:72px;margin-top:-58px;border-radius:50%;background:#1d4257;border:3px solid var(--lamp);padding:6px;box-sizing:border-box}
+.c-steps{list-style:none;margin:6px 0 2px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);font-size:14px;color:var(--ink-dim)}
+.c-steps li{position:relative;display:grid;justify-items:center;gap:5px;transition:color .3s}
+.c-steps li+li::before{content:"";position:absolute;top:15px;right:calc(50% + 20px);width:calc(100% - 40px);height:3px;border-radius:2px;background:linear-gradient(90deg,#4fc38a 50%,rgba(255,255,255,.18) 50%) 100% 0/200% 100%;transition:background-position .4s}
+.c-steps li.done::before,.c-steps li.now::before{background-position:0 0}
+.c-steps i{width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:2px solid rgba(255,255,255,.3);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px}
+.c-steps li:nth-child(1) i::before{content:"1"}.c-steps li:nth-child(2) i::before{content:"2"}
+.c-steps li.done{color:var(--ink)}
+.c-steps li.done i{background:#4fc38a;border-color:#4fc38a;color:#0a1d2b;animation:tickin .45s cubic-bezier(.2,1.6,.4,1)}
+.c-steps li.done i::before{content:"✓"}
+.c-steps li.now{color:var(--lamp);font-weight:700}
+.c-steps li.now i{border-color:var(--lamp);color:var(--lamp);animation:ringout 1.5s ease-out infinite}
+.c-card .c-next{font-size:17px;font-weight:700;line-height:1.4;margin:2px 0 4px;text-wrap:balance}
+.c-next b{color:var(--lamp)}.c-next>*{display:inline-block}
+.c-card.ready #cJoin{animation:nudge 2.4s ease-in-out infinite}
+@keyframes tickin{from{transform:scale(.3)}60%{transform:scale(1.25)}to{transform:none}}
+@keyframes ringout{from{box-shadow:0 0 0 0 rgba(255,200,87,.6)}to{box-shadow:0 0 0 13px rgba(255,200,87,0)}}
+@keyframes nudge{0%,60%,100%{transform:none;box-shadow:0 0 0 0 rgba(255,200,87,0)}75%{transform:scale(1.03);box-shadow:0 0 22px 2px rgba(255,200,87,.55)}}
+@media (prefers-reduced-motion:reduce){.c-steps i,.c-card.ready #cJoin{animation:none!important}}
 @media (max-width:760px){
   .vn-dialog{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;align-items:stretch}
   .vn-dialog{padding-top:calc(64px + env(safe-area-inset-top,0px))}
@@ -351,6 +380,8 @@ body.in-result #vnIntro{display:none}
   .c-card{box-sizing:border-box;max-height:calc(100% - 16px);overflow-y:auto;gap:4px;padding:12px 20px}
   .c-card h2{font-size:22px;margin:0}
   .c-card{width:min(600px,100%)}
+  .c-pet{position:absolute;left:20px;top:12px;margin:0;width:52px;height:52px;padding:4px}
+  .c-card p{font-size:15px}
   .c-card ul{grid-template-columns:1fr 1fr;font-size:15px}
   .c-card small{margin-top:2px}
   .c-card .btn{padding-top:7px;padding-bottom:7px}
@@ -541,13 +572,17 @@ body.mode-screen .ticker .tk{font-size:16px}
     <div class="celebrate" id="celebrate" hidden>
       <canvas id="confetti" aria-hidden="true"></canvas>
       <div class="c-card" role="dialog" aria-labelledby="cTitle">
+        <img class="c-pet" id="cPet" alt="" width="72" height="72" hidden>
         <h2 id="cTitle"></h2>
         <p id="cSub"></p>
+        <ol class="c-steps" id="cSteps" hidden><li><i aria-hidden="true"></i><span>完成面試</span></li><li><i aria-hidden="true"></i><span>資料已送出</span></li><li><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></i><span>加入社群</span></li></ol>
+        <p class="c-next" id="cNext" role="status" hidden></p>
         <small id="cPlanTitle"></small>
         <ul id="cCourses"></ul>
         <p class="rnote" id="cPlanNote"></p>
-        <a class="btn" id="cJoin" target="_blank" rel="noopener" hidden>加入 Discord 參加抽獎</a>
+        <a class="btn" id="cJoin" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>加入 Discord</a>
         <button class="btn" id="cRetry" type="button" hidden>再送一次登船訊號</button>
+        <a class="btn ghost" id="cCabins" target="_blank" rel="noopener" hidden>逛逛方舟的課程艙房</a>
         <button class="btn" id="cClose" type="button">在方舟上逛逛</button>
       </div>
     </div>
@@ -644,6 +679,9 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const QS = new URLSearchParams(location.search);
 const MODE = window.ARK_MODE || (QS.has('play') ? 'play' : 'show');
 const SCREEN = MODE === 'show' && QS.has('screen');
+// ?cabins: a player reading the cabins on their own phone after the interview; the show must not close what they read
+const READING = MODE === 'show' && !SCREEN && QS.has('cabins');
+document.body.classList.toggle('mode-cabins', READING);
 document.body.classList.add('mode-' + MODE); if(SCREEN) document.body.classList.add('mode-screen');
 if(MODE === 'play'){ document.title = '登船面試｜夢想方舟 CG ARK'; }
 else $('#chooser').hidden = true;
@@ -2857,7 +2895,7 @@ function build3D(){
     if(!game.active || game.result !== play) return;   // left the page meanwhile
     $('#entryForm').reset(); try{ localStorage.removeItem('ark-interview-entry'); }catch(er){}   // older versions kept a copy on the phone
     const nick = game.nick, skill = game.skill, result = game.result, title = result.title;
-    const c = {nick, title, sent:null};
+    const c = {nick, title, animal:skill.animal, sent:null};
     if(window.ArkQueue){
       // only the nickname, animal and ending title go to the big screen; name, email, school, department and Discord account went to the contact list only
       const entry = {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 10), nick, skill:skill.id, title};
@@ -2876,7 +2914,22 @@ function build3D(){
     $('#cPlanTitle').textContent = IV.plan.title; $('#cPlanNote').textContent = IV.plan.note;
     $('#cCourses').innerHTML = IV.plan.courses.map(n => `<li>${esc(n)}</li>`).join('');
     if(MODE === 'play'){
-      $('#cTitle').textContent = `面試通過，${c.nick}！`;
+      $('#cTitle').textContent = `面試完成，${c.nick}！`;
+      // the courses were on the result page already; here the one thing left to do gets the room
+      ['#cPlanTitle', '#cCourses', '#cPlanNote'].forEach(s => { $(s).hidden = true; });
+      if(c.animal){ $('#cPet').src = `models/pets/icons/animal-${c.animal}.png`; $('#cPet').hidden = false; }
+      const steps = [...$('#cSteps').children], card = $('.c-card'), next = $('#cNext');
+      steps.forEach(li => { li.className = ''; }); card.classList.remove('ready'); $('#cSteps').hidden = false;
+      steps[2].hidden = !IV.joinUrl; $('#cSteps').style.gridTemplateColumns = `repeat(${IV.joinUrl ? 3 : 2},1fr)`;
+      const at = (ms, f) => reduce ? f() : setTimeout(f, ms);
+      at(700, () => { steps[0].className = 'done'; snd('ding'); });
+      at(1300, () => { steps[1].className = 'done'; snd('ding'); });
+      if(IV.joinUrl){
+        next.innerHTML = '<b>只差最後一步，</b><span>就能參加抽獎！</span>'; next.hidden = false;
+        at(1900, () => { steps[2].className = 'now'; card.classList.add('ready'); snd('chime'); });
+        // we can't see whether they really joined, so never tick it for them
+        $('#cJoin').onclick = () => { next.innerHTML = '<span><b>按下「接受邀請」</b>就完成了！</span><span>沒成功的話，再按一次按鈕</span>'; };
+      }
       $('#cSub').textContent = `${c.title}。你的動物正在大螢幕的碼頭排隊登船，快去看！`;
       const again = $('#cRetry'), queued = $('#cSub').textContent; again.hidden = true; celebrate.now = c;
       const watch = () => {
@@ -2884,7 +2937,7 @@ function build3D(){
         setTimeout(() => { if(!done && celebrate.now === c) $('#cSub').textContent = `${c.title}。網路有點慢，登船訊號送出中，請先不要關掉這一頁。`; }, 2500);
         c.sent.then(ok => {
           done = true;
-          if(celebrate.now !== c) return;   // already playing again
+          if(celebrate.now !== c) return;
           $('#cSub').textContent = ok ? queued : `${c.title}。登船訊號送不出去，請確認網路後再送一次。`;
           again.hidden = ok; again.disabled = false; again.textContent = '再送一次登船訊號';
         });
@@ -2892,7 +2945,8 @@ function build3D(){
       again.onclick = () => { again.disabled = true; again.textContent = '送出中…'; c.send(); watch(); };
       if(c.sent) watch();
       if(IV.joinUrl){ $('#cJoin').href = IV.joinUrl; $('#cJoin').hidden = false; }
-      $('#cClose').classList.add('ghost'); $('#cClose').textContent = '換一隻動物再玩一次';
+      // the ark page, straight into the first course cabin; a new tab, so this page can finish sending and keeps its Discord button
+      $('#cCabins').href = 'index.html?cabins#' + (CABINS.find(c => c.course) || CABINS[0]).id; $('#cCabins').hidden = false; $('#cClose').hidden = true;
     }
     box_.hidden = false; snd('fanfare'); setTimeout(() => snd('pop'), 350);
     const cv = $('#confetti'), cx = cv.getContext('2d'), {w, h} = viewSize();
@@ -2909,14 +2963,7 @@ function build3D(){
     };
     requestAnimationFrame(step);
   }
-  $('#cClose').onclick = () => {
-    $('#celebrate').hidden = true;
-    if(MODE === 'play'){
-      $('#entryForm').reset(); $('#fError').textContent = '';
-      pickedSkill = null; document.querySelectorAll('#chooserGrid .pick').forEach(x => x.setAttribute('aria-pressed', 'false')); refreshStart();
-      $('#chooser').hidden = false;
-    }
-  };
+  $('#cClose').onclick = () => { $('#celebrate').hidden = true; };
 
   /* ---------- camera framing ---------- */
   const OVER_TARGET = new THREE.Vector3(1, 4.2, 0);
@@ -2952,7 +2999,7 @@ function build3D(){
   function applyOffset(){
     const {w, h} = viewSize();
     const panelOpen = $('#panel').classList.contains('open');
-    if(panelOpen && innerWidth > 760){
+    if(panelOpen && (innerWidth > 760 || matchMedia('(max-height:500px) and (orientation:landscape)').matches)){
       const r = stage.getBoundingClientRect(), overlap = Math.max(0, r.right - (innerWidth - $('#panel').offsetWidth));
       const s = Math.min(overlap, w * .5);
       offX = s > 4 ? s : 0; offY = 0;
@@ -3175,6 +3222,7 @@ function build3D(){
     }).catch(err => console.warn(err));
   }
   function wakeForGuest(){
+    if(READING && $('#panel').classList.contains('open')) return;
     // a new boarder beats whatever the screen was doing: drop the drag pause, close the cabin panel
     director.pausedUntil = 0;
     if($('#panel').classList.contains('open')) close();
@@ -3380,7 +3428,7 @@ function build3D(){
     // boarded guests wander off to the lower decks when nobody is watching the gangway
     if(director.mode !== 'queue') guests.forEach(g => { if(g.mode === 'roam' && g.relocateAt < now){ g.relocateAt = Infinity; if(Math.random() < .7) placeOnDeck(g); } });
     // nobody has touched the screen for a while: tidy up whatever a visitor left (open panel, tour) and go back to the show
-    if(!editMode && now - director.lastInput > 45000 && $('#panel').classList.contains('open')){
+    if(!editMode && !READING && now - director.lastInput > 45000 && $('#panel').classList.contains('open')){
       close();
       director.pausedUntil = 0; director.until = now + 1500; director.lastInput = now;
     }
@@ -3516,7 +3564,7 @@ document.addEventListener('keydown', e => {
   if(e.key === 'ArrowLeft') openCabin(current - 1);
 });
 
-function fromHash(){ const i = CABINS.findIndex(c => c.id === location.hash.slice(1)); if(i >= 0){ $('#chooser').hidden = true; openCabin(i, true); } }
+function fromHash(){ const i = CABINS.findIndex(c => c.id === location.hash.slice(1)); if(i >= 0){ $('#chooser').hidden = true; openCabin(i, !READING); } }
 addEventListener('hashchange', fromHash);
 addEventListener('resize', () => window.__ark && window.__ark.applyOffset());
 fromHash();

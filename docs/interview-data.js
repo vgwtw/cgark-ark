@@ -38,7 +38,7 @@ window.ARK_INTERVIEW = {
   title: '登船面試',
   intro: '五位業師在面試間等你。點一位開始聊，聊完兩位就可以填資料抽獎，想多聊幾位也可以。',
   minMentors: 2,      // 至少聊完幾位業師，才會出現「結束面試，填資料抽獎」按鈕（改數字時，上面 intro 的「兩位」也要改）
-  joinUrl: 'https://discord.gg/V7zwE8FSK',        // 夢想方舟 Discord 邀請連結（2027-01-22 到期，之後要換）；填了之後，填完資料才會出現「加入 Discord 參加抽獎」按鈕
+  joinUrl: 'https://discord.gg/V7zwE8FSK',        // 夢想方舟 Discord 邀請連結（2027-01-22 到期，之後要換）；填了之後，填完資料才會出現「加入 Discord」按鈕
 
   mentors: [
     /* ───────────── 鯊魚 ───────────── */
