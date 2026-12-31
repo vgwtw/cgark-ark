@@ -27,7 +27,6 @@ body{font-family:var(--f-body);font-size:15px;line-height:1.65}
 .brand h1{display:flex;align-items:center;gap:.32em}
 .brand h1 img{height:1.5em;width:auto;flex:none;margin:.1em 0 .15em}
 .p-logo{display:block;height:26px;width:auto;margin-bottom:10px}
-.vn-logo{height:40px;width:auto;flex:none}
 .ch-logo{display:block;height:34px;width:auto;margin:0 auto 10px}
 .sc-logo{display:none;height:52px;width:auto;margin:4px 2px 8px}
 body.mode-screen .sc-logo{display:block}
@@ -226,6 +225,8 @@ body.in-game{overflow:hidden}
 .stage.talking canvas:not(.vn-portrait){filter:blur(7px) brightness(.5) saturate(.6)}
 .stage.talking:has(.vn-video.framed:not([hidden])) canvas:not(.vn-portrait){filter:none}
 .vn-top{z-index:3}
+#vnLayer:has(.vn-result:not([hidden])) .vn-top>div{visibility:hidden}   /* the title would sit on top of the scrolling form */
+#entryForm [type=submit]{justify-content:center;text-align:center}
 .stage .vn-portrait{height:auto;cursor:inherit;align-self:end;justify-self:center;width:min(96%,440px);max-height:74%;transform-origin:50% 90%;margin-bottom:20px;object-fit:contain;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--c) 55%,transparent));animation:slidein .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes slidein{from{transform:translateX(-60px);opacity:0}}
 .vn-panel{margin:0 max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 0;min-height:calc(100% - var(--desk,70%) - 28px - env(safe-area-inset-bottom,0px));background:rgba(9,20,30,.97);border:2px solid var(--c);border-radius:18px;padding:18px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:rise .35s ease-out}
@@ -305,8 +306,6 @@ body.in-result #vnIntro{display:none}
   .vn-pic{float:none;margin:0 0 8px}
   .vn-pic img{width:min(260px,70vw)}
   .vn-top{flex-wrap:nowrap}
-  .vn-logo{height:26px}
-  .vn-logo+div b{display:none}
   .vn-top>div{max-width:none;flex:1 1 0;min-width:0}
   .vn-top b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .vn-top button{flex:none}
@@ -322,7 +321,6 @@ body.in-result #vnIntro{display:none}
 @media (max-height:500px) and (orientation:landscape){
   .vn-top{padding-top:6px;padding-bottom:6px}
   .vn-top b{font-size:18px}
-  .vn-logo{height:28px}
   .vn-top div span{display:none}
   .vn-dialog{grid-template-columns:minmax(0,21%) minmax(0,1fr)}
   .stage .vn-portrait{max-height:62%;margin-bottom:12px}
@@ -476,7 +474,7 @@ body.mode-screen .ticker .tk{font-size:16px}
       <button class="linkbtn" id="chooserSkip" type="button">先逛逛方舟，晚點再面試</button>
     </div>
     <div class="vn" id="vnLayer" hidden>
-      <div class="vn-top"><img src="cgark-logotype.svg" alt="夢想方舟 CGARK" width="1161" height="266" class="vn-logo"><div><b id="vnTitle">登船面試</b><span id="vnIntro"></span></div><span class="vn-progress sr-only" id="vnProgress" aria-live="polite"></span><button class="btn ghost" id="vnQuit" type="button">離開面試</button></div>
+      <div class="vn-top"><div><b id="vnTitle">登船面試</b><span id="vnIntro"></span></div><span class="vn-progress sr-only" id="vnProgress" aria-live="polite"></span><button class="btn ghost" id="vnQuit" type="button">離開面試</button></div>
       <div class="vn-loading" id="vnLoading">業師們正在就座…</div>
       <div class="vn-hint" id="vnHint" hidden>點一位業師，開始面試</div>
       <button class="btn vn-finish" id="vnFinish" type="button" hidden></button>
@@ -518,7 +516,7 @@ body.mode-screen .ticker .tk{font-size:16px}
             <label class="ff" for="fDept"><span>科系</span><input id="fDept" type="text" autocomplete="off" maxlength="60" aria-describedby="fSchoolNote" required></label>
             <p class="fnote" id="fSchoolNote">已經畢業的話，請填畢業的學校和科系；沒有科系請填「無」。</p>
             <label class="ff" for="fDiscord"><span>Discord 帳號</span><input id="fDiscord" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" aria-describedby="fDiscordNote" required></label>
-            <p class="fnote" id="fDiscordNote">抽獎核對用，請填使用者名稱（不是顯示名稱）；還沒有帳號請填「無」。</p>
+            <p class="fnote" id="fDiscordNote">必填，抽獎核對用。請填使用者名稱（英文、數字、底線或句點），不是顯示名稱。還沒有帳號？<a href="https://discord.com/register" target="_blank" rel="noopener">先免費註冊</a></p>
             <label class="fc" for="fConsent"><input id="fConsent" type="checkbox"> <span id="fConsentText"></span></label>
             <p class="ferr" id="fError" role="alert"></p>
             <button class="btn" type="submit">送出，登船！</button>
@@ -2834,8 +2832,8 @@ function build3D(){
   /* the boarding form */
   $('#entryForm').addEventListener('submit', async e => {
     e.preventDefault(); const go = $('#entryForm [type=submit]'); if(go.disabled) return;
-    const name = $('#fName').value.trim(), email = $('#fEmail').value.trim(), school = $('#fSchool').value.trim(), dept = $('#fDept').value.trim(), discord = $('#fDiscord').value.trim(), ok = $('#fConsent').checked;
-    const err = !name ? '請填寫姓名。' : !/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(email) ? 'Email 格式看起來不對，請再確認一次。' : !school ? '請填寫學校。' : !dept ? '請填寫科系，沒有的話填「無」。' : !discord ? '請填寫 Discord 帳號，還沒有的話填「無」。' : !ok ? '請勾選同意，我們才能寄送課程資訊給你。' : '';
+    const name = $('#fName').value.trim(), email = $('#fEmail').value.trim(), school = $('#fSchool').value.trim(), dept = $('#fDept').value.trim(), discord = $('#fDiscord').value.normalize('NFKC').trim().replace(/^@/, '').toLowerCase(), ok = $('#fConsent').checked;
+    const err = !name ? '請填寫姓名。' : !/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(email) ? 'Email 格式看起來不對，請再確認一次。' : !school ? '請填寫學校。' : !dept ? '請填寫科系，沒有的話填「無」。' : !discord ? '請填寫 Discord 帳號，抽獎時會用來核對。' : !/^(?!.*\.\.)[a-z0-9_.]{2,32}$/.test(discord) || /^(none|null|nil|na|no)$/.test(discord) ? 'Discord 帳號看起來不對，請填使用者名稱（英文、數字、底線或句點），不是顯示名稱。' : !ok ? '請勾選同意，我們才能寄送課程資訊給你。' : '';
     $('#fError').textContent = err; if(err) return;
     // the contact list first: if it can't be saved, stay here and let the player press again (same id, so never twice)
     const play = game.result, label = go.textContent; play.id = play.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
