@@ -268,6 +268,7 @@ body.in-game{overflow:hidden}
 .opt:hover,.opt:focus-visible{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);outline:none}
 /* a button that is not an answer is only as wide as it needs to be */
 .vn-options .opt.go,.vn-options .opt:only-child{justify-self:center;justify-content:center;min-width:9em;padding-left:24px;padding-right:24px;border-radius:999px;font-weight:700}
+.vn-options .opt:only-child kbd{display:none}
 .vn-options .opt.go:not(:disabled){background:var(--c);border-color:var(--c);color:#0a1d2b}
 .vn-options .opt.go:not(:disabled):is(:hover,:focus-visible){filter:brightness(1.12)}
 .vn-result{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:start;padding:calc(76px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));background:rgba(10,29,43,.78)}
@@ -465,7 +466,7 @@ body.mode-screen .ticker .tk{font-size:16px}
     <div class="chooser" id="chooser" role="dialog" aria-labelledby="chTitle">
       <img src="cgark-logotype.svg" alt="夢想方舟 CGARK" width="1161" height="266" class="ch-logo">
       <h2 id="chTitle">上船之前，先來場面試！</h2>
-      <p>取個暱稱，再選一個你最想學的技能，那隻動物就是你。五位業師在面試間等你，聊完 <span id="chNeed">3</span> 位就能填資料、加入 Discord 參加抽獎。</p>
+      <p>取個暱稱，再選一個你最想學的技能，那隻動物就是你。五位業師在面試間等你，聊完 <span id="chNeed">2</span> 位就能填資料、加入 Discord 參加抽獎。</p>
       <form id="startForm" novalidate>
         <label class="nickf" for="nick"><span>你的暱稱</span><input id="nick" type="text" maxlength="12" autocomplete="nickname" placeholder="例如：小島"></label>
         <div class="picks" id="chooserGrid" role="group" aria-label="選擇你的興趣動物"></div>
@@ -2646,7 +2647,7 @@ function build3D(){
     const opts = $('#vnOptions'); opts.innerHTML = ''; opts.onclick = null; $('#vnScroll').scrollTop = 0; $('#vnPanel').focus({preventScroll:true});
     const line = fillText(text), ready = () => {
       const picked = new Set(), shownAt = performance.now();
-      game.tap = extra.next || null; $('#vnNext').hidden = !extra.next;
+      game.tap = extra.next || null; $('#vnNext').hidden = !extra.next || !!extra.ending;
       opts.innerHTML = buttons.map((b, i) => `<button type="button" class="opt" data-i="${i}"${extra.multi ? ' aria-pressed="false"' : ''}><kbd>${i + 1}</kbd><span>${esc(fillText(b.label))}</span></button>`).join('')
         + (extra.multi ? '<button type="button" class="opt go" disabled><span>選好了</span></button>' : '');
       opts.onclick = e => {
@@ -2670,9 +2671,9 @@ function build3D(){
     if(game.typing){ game.fullText(); return; }
     const go = game.tap; if(!go) return; game.tap = null; snd('tap'); go();
   }
-  function showPages(o, list, then, extra){
+  function showPages(o, list, then, extra, last){   // last: extras for the final page only
     let i = 0;
-    const next = () => { if(!list || i >= list.length) return then(); showLine(o, list[i++], {...extra, next}); };
+    const next = () => { if(!list || i >= list.length) return then(); const text = list[i++]; showLine(o, text, {...extra, ...(i === list.length ? last : {}), next}); };
     next();
   }
   /* a full-screen clip in the middle of a talk; if it can't play, a tap tries once more, then a tap skips it */
@@ -2702,10 +2703,11 @@ function build3D(){
       try{ const r = await fetch(src); if(r.ok) game.media[src] = URL.createObjectURL(await r.blob()); }catch(err){ console.warn(err); }
     }
   }
-  const joinButton = () => IV.joinUrl ? [{label:'加入方舟', go:() => window.open(IV.joinUrl, '_blank', 'noopener')}] : [];
+  // the last line of some talks: a button back to the quay (the Discord link waits until the form is sent)
+  const endTalk = () => ({options:[{label:'結束對話', go:leaveMentor}], ending:true});
   function askQuestion(o, q, then){
-    const again = () => askQuestion(o, q, then), wrap = () => showPages(o, q.after, then), join = () => q.join ? joinButton() : [];
-    const answer = (tag, reply, more, mood) => showLine(o, reply, {tag, mood, options:join(), next:() => showPages(o, more, wrap, {tag:q.moreTag})});
+    const again = () => askQuestion(o, q, then), wrap = () => showPages(o, q.after, then);
+    const answer = (tag, reply, more, mood) => showLine(o, reply, {tag, mood, next:() => showPages(o, more, wrap, {tag:q.moreTag})});
     const record = v => (game.answers[o.m.id] = game.answers[o.m.id] || []).push(v);
     if(q.multi){
       showLine(o, q.ask, {mood:'smug', options:q.options.map(op => ({label:op.text})), multi: picks => {
@@ -2716,7 +2718,7 @@ function build3D(){
       return;
     }
     showLine(o, q.ask, {mood:'smug', options:q.options.map((op, i) => ({label:op.text, go:() => {
-      if(q.correct && !q.correct.includes(i)){ showLine(o, op.reply, {tag:op.tag, mood:op.mood, options:join(), next:again}); return; }
+      if(q.correct && !q.correct.includes(i)){ showLine(o, op.reply, {tag:op.tag, mood:op.mood, next:again}); return; }
       record(i); snd('chime'); answer(op.tag, op.reply, op.more || q.more, op.mood);
     }}))});
   }
@@ -2729,8 +2731,8 @@ function build3D(){
       game.step = n.step ? `第 ${n.step} / ${m.steps} 題` : '';
       if(n.done) finishMentor(o);
       if(n.video){ playVideo(val(n.video), next); return; }
-      const options = n.join ? joinButton() : n.options && n.options.map(op => ({label:op.text, go:() => { Object.assign(s, op.set); game.answers[m.id] = {...s}; go(op.go || val(n.next)); }}));
-      showLine(o, val(n.say), {options, next: options && !n.join ? null : next, pic:n.pic, tag:n.tag, mood:val(n.mood)});
+      const options = n.options && n.options.map(op => ({label:op.text, go:() => { Object.assign(s, op.set); game.answers[m.id] = {...s}; go(op.go || val(n.next)); }}));
+      showLine(o, val(n.say), {options, next: options ? null : next, pic:n.pic, tag:n.tag, mood:val(n.mood), ...(n.endButton ? endTalk() : {})});
     };
     go('start');
   }
@@ -2750,7 +2752,7 @@ function build3D(){
       if(k < m.quiz.length){ game.step = `第 ${k + 1} / ${m.quiz.length} 題`; const q = m.quiz[k]; showPages(o, q.scene, () => askQuestion(o, q, () => ask(k + 1))); return; }
       game.step = ''; finishMentor(o);
       const t = playerType(); if(t) Object.assign(game.vars, {scent:t.scent, dirs:t.dirs.join('、')});
-      showPages(o, m.outro, () => m.outroVideo ? playVideo(m.outroVideo, leaveMentor, true) : leaveMentor(), {mood:'happy'});
+      showPages(o, m.outro, () => m.outroVideo ? playVideo(m.outroVideo, leaveMentor, true) : leaveMentor(), {mood:'happy'}, m.endButton ? endTalk() : {});
     };
     showPages(o, m.greet, () => ask(0));
   }
